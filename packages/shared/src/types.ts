@@ -54,6 +54,34 @@ export interface InventoryItem {
   caughtAt: string;
 }
 
+/** Status gerbang entry Season per akun (connect wallet + bayar). */
+export type EntryStatusKind =
+  | "free_beta" // gate mati: beta gratis
+  | "owner"     // wallet owner (maks 2): bypass, tidak perlu bayar
+  | "paid"      // pembayaran terverifikasi on-chain
+  | "pending"   // bukti bayar terkirim, belum terverifikasi
+  | "unpaid";   // gate aktif, belum bayar
+
+export interface EntryStatus {
+  gateEnabled: boolean;
+  status: EntryStatusKind;
+  canPlay: boolean;
+  isOwner: boolean;
+  walletAddress: string | null;
+  season: string;
+  payment: {
+    configured: boolean;
+    chainId: number | null;
+    recipient: string | null;
+    minWei: string | null;
+  };
+  latestPayment: {
+    txHash: string;
+    status: "pending" | "verified" | "rejected";
+    createdAt: string;
+  } | null;
+}
+
 export interface LeaderboardEntry {
   rank: number;
   playerId: string;
