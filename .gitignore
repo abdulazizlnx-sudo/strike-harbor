@@ -77,3 +77,9 @@ $RECYCLE.BIN/
 *.temp
 tmp/
 temp/
+
+# Database lokal SQLite (jangan commit save pemain)
+data/
+*.db
+*.db-shm
+*.db-wal
