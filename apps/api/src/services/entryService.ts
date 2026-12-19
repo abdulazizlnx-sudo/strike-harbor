@@ -1,22 +1,47 @@
-import type { EntryStatus } from "@strike-harbor/shared";
+import type { EntryQuote, EntryStatus } from "@strike-harbor/shared";
 import type { Env } from "../config/env.js";
-import type { GameDb, PlayerRow } from "../db/database.js";
+import type { EntryQuoteRow, GameDb, PlayerRow } from "../db/database.js";
 
 /**
  * Gerbang entry Season: 2 wallet owner bypass, sisanya bayar.
  * Beta: ENTRY_GATE_ENABLED=false (default) -> semua free_beta.
- * Pembayaran hanya ditandai paid setelah verifikasi on-chain via RPC
- * yang dikonfigurasi pemilik (ENTRY_RPC_URL/CHAIN_ID/RECIPIENT/MIN_WEI).
- * Parameter chain tidak di-hardcode/dikarang di sini.
+ *
+ * Harga entry = ENTRY_PRICE_USD (default $2) mengikuti harga ETH/USD
+ * terkini: GET /entry/quote mengonversi $2 -> wei (dibulatkan ke atas,
+ * penerima terima bersih >= $2; gas dibayar pengirim terpisah di
+ * atasnya) dan menyimpan quote per akun+season selama
+ * ENTRY_QUOTE_TTL_SECONDS (default 300). Sumber harga default Coinbase
+ * spot (publik, tanpa API key); ENTRY_PRICE_SOURCE_URL bisa diganti
+ * (parser menerima bentuk Coinbase, CoinGecko, dan {price} generik).
+ * Sumber mati + ENTRY_MIN_WEI terisi = quote fallback berlabel
+ * "fallback_min_wei"; tanpa fallback = error jujur, harga tidak dikarang.
+ *
+ * Chain keputusan pemilik: Robinhood Chain mainnet 4663. Alamat
+ * penerima/owner hanya dari env server, tidak di-hardcode di repo.
  */
+export const ROBINHOOD_CHAIN_ID = 4663;
+export const ROBINHOOD_PUBLIC_RPC_URL = "https://rpc.mainnet.chain.robinhood.com";
+export const ROBINHOOD_EXPLORER_URL = "https://robinhoodchain.blockscout.com";
+
 export function isOwnerWallet(env: Env, address: string | null): boolean {
   return !!address && env.ownerWallets.includes(address.toLowerCase());
 }
 
+export function fallbackMinWei(env: Env): bigint | null {
+  return /^\d+$/.test(env.entryMinWei) && BigInt(env.entryMinWei) > 0n
+    ? BigInt(env.entryMinWei) : null;
+}
+
+export function quoteModeConfigured(env: Env): boolean {
+  return env.entryPriceUsd > 0 && !!env.entryPriceSourceUrl;
+}
+
+/** Terkonfigurasi bila RPC/chain/recipient ada DAN (quote mode ATAU
+ *  fallback ENTRY_MIN_WEI). MinWei tidak lagi wajib. */
 export function paymentConfigured(env: Env): boolean {
   return !!env.entryRpcUrl && env.entryChainId !== null
     && /^0x[0-9a-f]{40}$/.test(env.entryRecipient)
-    && /^\d+$/.test(env.entryMinWei) && BigInt(env.entryMinWei) > 0n;
+    && (quoteModeConfigured(env) || fallbackMinWei(env) !== null);
 }
 
 export function entryStatus(env: Env, db: GameDb, player: PlayerRow): EntryStatus {
@@ -41,6 +66,8 @@ export function entryStatus(env: Env, db: GameDb, player: PlayerRow): EntryStatu
       chainId: env.entryChainId,
       recipient: env.entryRecipient || null,
       minWei: env.entryMinWei || null,
+      priceUsd: env.entryPriceUsd,
+      quoteTtlSeconds: env.entryQuoteTtlSeconds,
     },
     latestPayment: latest ? {
       txHash: String(latest.tx_hash),
@@ -49,6 +76,151 @@ export function entryStatus(env: Env, db: GameDb, player: PlayerRow): EntryStatu
     } : null,
   };
 }
+
+// --- Harga ETH/USD -------------------------------------------------------
+
+export class PriceUnavailableError extends Error {
+  readonly code = "PRICE_UNAVAILABLE";
+}
+
+interface CachedPrice { price: string; fetchedAtMs: number }
+const priceCache = new Map<string, CachedPrice>();
+
+/** Parse defensif: Coinbase {data:{amount}}, CoinGecko {ethereum:{usd}},
+ *  generik {price|usd|amount} (string/number). Null bila tidak masuk akal. */
+export function parseEthUsdPrice(json: unknown): string | null {
+  const j = json as Record<string, unknown> | null;
+  const candidates: unknown[] = [
+    (j?.data as Record<string, unknown> | undefined)?.amount,
+    (j?.ethereum as Record<string, unknown> | undefined)?.usd,
+    j?.price, j?.usd, j?.amount,
+  ];
+  for (const c of candidates) {
+    const raw = typeof c === "number" ? String(c)
+      : typeof c === "string" ? c.trim() : "";
+    if (!/^\d+(\.\d+)?$/.test(raw)) continue;
+    const n = Number(raw);
+    // Sanitas: ETH/USD di luar 1..1.000.000 dianggap respons rusak.
+    if (Number.isFinite(n) && n >= 1 && n <= 1_000_000) return raw;
+  }
+  return null;
+}
+
+export async function fetchEthUsdPrice(env: Env): Promise<string> {
+  const url = env.entryPriceSourceUrl;
+  if (!url) throw new PriceUnavailableError("ENTRY_PRICE_SOURCE_URL kosong");
+  const ttlMs = env.entryPriceCacheSeconds * 1000;
+  const cached = priceCache.get(url);
+  if (cached && ttlMs > 0 && Date.now() - cached.fetchedAtMs < ttlMs) {
+    return cached.price;
+  }
+  let price: string | null = null;
+  try {
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    price = parseEthUsdPrice(await res.json());
+  } catch (e) {
+    throw new PriceUnavailableError(
+      `sumber harga ETH tidak tersedia: ${e instanceof Error ? e.message : e}`);
+  }
+  if (!price) throw new PriceUnavailableError("respons sumber harga ETH tidak valid");
+  priceCache.set(url, { price, fetchedAtMs: Date.now() });
+  return price;
+}
+
+// --- Matematika quote (BigInt eksak, tanpa float) ------------------------
+
+function parseDecimal(raw: string): { num: bigint; scale: number } {
+  const [int, frac = ""] = raw.split(".");
+  return { num: BigInt(int + frac), scale: frac.length };
+}
+
+/** wei = ceil(priceUsd / ethUsdPrice * 1e18) -> penerima terima >= $priceUsd. */
+export function quoteWei(priceUsd: string, ethUsdPrice: string): bigint {
+  const p = parseDecimal(priceUsd);
+  const e = parseDecimal(ethUsdPrice);
+  const numerator = p.num * 10n ** BigInt(e.scale) * 10n ** 18n;
+  const denominator = e.num * 10n ** BigInt(p.scale);
+  return (numerator + denominator - 1n) / denominator;
+}
+
+export function weiToEthString(wei: bigint): string {
+  const s = wei.toString().padStart(19, "0");
+  const int = s.slice(0, -18);
+  const frac = s.slice(-18).replace(/0+$/, "");
+  return frac ? `${int}.${frac}` : int;
+}
+
+function toEntryQuote(row: EntryQuoteRow, paymentRequired: boolean): EntryQuote {
+  const isRobinhood = row.chain_id === ROBINHOOD_CHAIN_ID;
+  return {
+    id: row.id,
+    season: row.season,
+    priceUsd: Number(row.price_usd),
+    ethUsdPrice: row.eth_usd_price === null ? null : Number(row.eth_usd_price),
+    amountWei: row.amount_wei,
+    amountEth: weiToEthString(BigInt(row.amount_wei)),
+    chainId: row.chain_id,
+    recipient: row.recipient,
+    quotedAt: row.created_at,
+    expiresAt: row.expires_at,
+    source: row.source,
+    paymentRequired,
+    publicRpcUrl: isRobinhood ? ROBINHOOD_PUBLIC_RPC_URL : null,
+    explorerUrl: isRobinhood ? ROBINHOOD_EXPLORER_URL : null,
+  };
+}
+
+/**
+ * Buat + simpan quote untuk akun. Owner/free_beta/paid tetap boleh
+ * quote (info harga) dengan paymentRequired=false.
+ * Lempar PriceUnavailableError bila sumber mati dan tidak ada fallback.
+ */
+export async function createEntryQuote(
+  env: Env, db: GameDb, player: PlayerRow,
+): Promise<EntryQuote> {
+  if (env.entryChainId === null || !/^0x[0-9a-f]{40}$/.test(env.entryRecipient)) {
+    throw Object.assign(
+      new Error("ENTRY_CHAIN_ID/ENTRY_RECIPIENT belum dikonfigurasi pemilik"),
+      { code: "PAYMENT_NOT_CONFIGURED", status: 503 });
+  }
+  const status = entryStatus(env, db, player);
+  const paymentRequired = status.status === "unpaid" || status.status === "pending";
+  const now = new Date();
+  const base = {
+    player_id: player.id,
+    season: env.entrySeason,
+    price_usd: String(env.entryPriceUsd),
+    chain_id: env.entryChainId,
+    recipient: env.entryRecipient,
+    created_at: now.toISOString(),
+    expires_at: new Date(now.getTime() + env.entryQuoteTtlSeconds * 1000).toISOString(),
+  };
+  let row: EntryQuoteRow;
+  try {
+    if (!quoteModeConfigured(env)) throw new PriceUnavailableError("quote mode mati");
+    const ethUsdPrice = await fetchEthUsdPrice(env);
+    row = db.createEntryQuote({
+      ...base,
+      eth_usd_price: ethUsdPrice,
+      amount_wei: quoteWei(base.price_usd, ethUsdPrice).toString(),
+      source: env.entryPriceSourceUrl,
+    });
+  } catch (e) {
+    const fallback = fallbackMinWei(env);
+    if (!(e instanceof PriceUnavailableError) || fallback === null) throw e;
+    row = db.createEntryQuote({
+      ...base, eth_usd_price: null,
+      amount_wei: fallback.toString(), source: "fallback_min_wei",
+    });
+  }
+  return toEntryQuote(row, paymentRequired);
+}
+
+// --- Verifikasi pembayaran ------------------------------------------------
 
 async function rpc(env: Env, method: string, params: unknown[]): Promise<unknown> {
   const res = await fetch(env.entryRpcUrl, {
@@ -64,18 +236,60 @@ async function rpc(env: Env, method: string, params: unknown[]): Promise<unknown
 }
 
 export type PaymentVerdict =
-  | { outcome: "verified"; amountWei: string; chainId: number }
-  | { outcome: "pending"; reason: string }
-  | { outcome: "rejected"; reason: string };
+  | { outcome: "verified"; amountWei: string; chainId: number; detail: Record<string, unknown> }
+  | { outcome: "pending"; reason: string; detail?: Record<string, unknown> }
+  | { outcome: "rejected"; reason: string; detail?: Record<string, unknown> };
 
 /**
- * Verifikasi tx pembayaran entry on-chain. Pending bila config belum
- * lengkap / tx belum ditemukan / RPC gagal (manual review) — tidak
- * pernah menandai paid tanpa bukti. Rejected bila tx ada tapi jelas
- * bukan pembayaran entry yang sah (pengirim/penerima/nilai/status).
+ * Ambang wei yang berlaku untuk tx ini, urutan:
+ * 1. Quote akun yang masa berlakunya mencakup waktu blok tx
+ *    (eth_getBlockByNumber) — bayar dalam TTL, kirim bukti belakangan
+ *    tetap sah.
+ * 2. Quote terakhir yang belum kedaluwarsa saat verifikasi (dan blok
+ *    tidak mendahului quote, bila waktu blok diketahui).
+ * 3. Fallback ENTRY_MIN_WEI bila terisi (berlabel jelas di detail).
+ * Tanpa ketiganya: tidak ada ambang -> ditolak, minta quote baru.
+ */
+function applicableThreshold(
+  env: Env, db: GameDb, playerId: string, blockTimeIso: string | null,
+): { wei: bigint; detail: Record<string, unknown> } | null {
+  const quoteDetail = (q: EntryQuoteRow, via: string) => ({
+    via, quoteId: q.id, priceUsd: q.price_usd, ethUsdPrice: q.eth_usd_price,
+    quoteAmountWei: q.amount_wei, quoteSource: q.source,
+    quotedAt: q.created_at, quoteExpiresAt: q.expires_at, blockTime: blockTimeIso,
+  });
+  // Timestamp blok granularitas detik, quote milidetik: blok di detik
+  // yang sama dengan pembuatan quote bisa terlihat "sebelum" quote.
+  // Toleransi 1 detik di kedua ujung perbandingan.
+  const blockPlus1s = blockTimeIso
+    ? new Date(Date.parse(blockTimeIso) + 1000).toISOString() : null;
+  if (blockPlus1s) {
+    const covering = db.entryQuoteCovering(playerId, env.entrySeason, blockPlus1s);
+    if (covering) {
+      return { wei: BigInt(covering.amount_wei), detail: quoteDetail(covering, "quote_block_time") };
+    }
+  }
+  const latest = db.latestEntryQuote(playerId, env.entrySeason);
+  if (latest && latest.expires_at >= new Date().toISOString()
+    && (!blockPlus1s || blockPlus1s >= latest.created_at)) {
+    return { wei: BigInt(latest.amount_wei), detail: quoteDetail(latest, "quote_latest") };
+  }
+  const fallback = fallbackMinWei(env);
+  if (fallback !== null) {
+    return { wei: fallback, detail: { via: "fallback_min_wei", blockTime: blockTimeIso } };
+  }
+  return null;
+}
+
+/**
+ * Verifikasi tx pembayaran entry on-chain terhadap quote akun.
+ * Pending bila config belum lengkap / tx belum ditemukan / RPC gagal
+ * (manual review) — tidak pernah menandai paid tanpa bukti. Rejected
+ * bila tx ada tapi jelas bukan pembayaran entry yang sah
+ * (pengirim/penerima/status/nilai di bawah quote/tanpa quote valid).
  */
 export async function verifyEntryPayment(
-  env: Env, txHash: string, expectedFrom: string,
+  env: Env, db: GameDb, playerId: string, txHash: string, expectedFrom: string,
 ): Promise<PaymentVerdict> {
   if (!paymentConfigured(env)) {
     return { outcome: "pending", reason: "parameter pembayaran belum dikonfigurasi pemilik" };
@@ -87,10 +301,10 @@ export async function verifyEntryPayment(
       return { outcome: "pending", reason: `RPC chain ${chainId} != ENTRY_CHAIN_ID ${env.entryChainId}` };
     }
     const tx = await rpc(env, "eth_getTransactionByHash", [txHash]) as
-      { from?: string; to?: string | null; value?: string } | null;
+      { from?: string; to?: string | null; value?: string; blockNumber?: string | null } | null;
     if (!tx) return { outcome: "pending", reason: "tx belum ditemukan di chain" };
     const receipt = await rpc(env, "eth_getTransactionReceipt", [txHash]) as
-      { status?: string } | null;
+      { status?: string; blockNumber?: string | null } | null;
     if (!receipt) return { outcome: "pending", reason: "tx belum terkonfirmasi" };
     if (receipt.status !== "0x1") return { outcome: "rejected", reason: "tx gagal on-chain" };
     if ((tx.from ?? "").toLowerCase() !== expectedFrom.toLowerCase()) {
@@ -99,11 +313,39 @@ export async function verifyEntryPayment(
     if ((tx.to ?? "").toLowerCase() !== env.entryRecipient) {
       return { outcome: "rejected", reason: "penerima tx bukan alamat entry" };
     }
-    const value = BigInt(tx.value ?? "0x0");
-    if (value < BigInt(env.entryMinWei)) {
-      return { outcome: "rejected", reason: "nilai tx di bawah minimum entry" };
+    // Waktu blok untuk mencocokkan quote; gagal ambil = lanjut tanpa
+    // waktu blok (jalur quote terakhir yang belum kedaluwarsa).
+    let blockTimeIso: string | null = null;
+    const blockNumber = receipt.blockNumber ?? tx.blockNumber;
+    if (blockNumber) {
+      try {
+        const block = await rpc(env, "eth_getBlockByNumber", [blockNumber, false]) as
+          { timestamp?: string } | null;
+        if (block?.timestamp) {
+          blockTimeIso = new Date(parseInt(block.timestamp, 16) * 1000).toISOString();
+        }
+      } catch { /* abaikan, verifikasi tetap jalan tanpa waktu blok */ }
     }
-    return { outcome: "verified", amountWei: value.toString(), chainId };
+    const threshold = applicableThreshold(env, db, playerId, blockTimeIso);
+    if (!threshold) {
+      return {
+        outcome: "rejected",
+        reason: "tidak ada quote entry yang berlaku untuk tx ini; ambil quote baru (GET /entry/quote) lalu bayar sesuai jumlahnya",
+        detail: { via: "no_valid_quote", blockTime: blockTimeIso },
+      };
+    }
+    const value = BigInt(tx.value ?? "0x0");
+    if (value < threshold.wei) {
+      return {
+        outcome: "rejected",
+        reason: `nilai tx di bawah jumlah quote entry $${env.entryPriceUsd}`,
+        detail: { ...threshold.detail, amountWei: value.toString() },
+      };
+    }
+    return {
+      outcome: "verified", amountWei: value.toString(), chainId,
+      detail: { ...threshold.detail, amountWei: value.toString() },
+    };
   } catch (e) {
     return { outcome: "pending", reason: `verifikasi RPC gagal: ${e instanceof Error ? e.message : e}` };
   }
