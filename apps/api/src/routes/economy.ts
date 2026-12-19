@@ -6,7 +6,7 @@ import { fail, ok } from "../lib/responses.js";
 /** Inventory, shop, shared market, quest, leaderboard — semua server-authoritative. */
 export async function economyRoutes(app: FastifyInstance, ctx: Ctx): Promise<void> {
   const guard = (request: { ip: string }, reply: Parameters<typeof fail>[0]): boolean => {
-    if (rateLimited(`econ:${request.ip}`, 240)) {
+    if (rateLimited(ctx, `econ:${request.ip}`, 240)) {
       void fail(reply, 429, "RATE_LIMITED", "Terlalu banyak request ekonomi");
       return false;
     }
