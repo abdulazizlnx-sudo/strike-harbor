@@ -22,7 +22,7 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   }
   const db = new GameDb(env.databasePath);
   const clients = new Set<Parameters<typeof createHub>[0] extends Set<infer T> ? T : never>();
-  const ctx: Ctx = { db, env, hub: createHub(clients as never) };
+  const ctx: Ctx = { db, env, hub: createHub(clients as never), rateBuckets: new Map() };
   app.addHook("onClose", async () => db.close());
 
   await app.register(cors, { origin: env.corsOrigins });
