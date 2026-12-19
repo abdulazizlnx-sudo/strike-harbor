@@ -1,55 +1,49 @@
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import websocket from "@fastify/websocket";
 import type { Env } from "./config/env.js";
+import { GameDb } from "./db/database.js";
+import type { Ctx } from "./lib/context.js";
 import { fail } from "./lib/responses.js";
 import { healthRoutes } from "./routes/health.js";
 import { authRoutes } from "./routes/auth.js";
 import { playerRoutes } from "./routes/players.js";
-import { inventoryRoutes } from "./routes/inventory.js";
-import { leaderboardRoutes } from "./routes/leaderboard.js";
-import { wsGateway } from "./ws/gateway.js";
+import { economyRoutes } from "./routes/economy.js";
+import { createHub, wsGateway } from "./ws/gateway.js";
 
-/**
- * Bangun instance Fastify tanpa listen — supaya gampang dites
- * (app.inject) dan entry point tinggal memanggil listen().
- */
+/** Bangun instance Fastify tanpa listen — gampang dites (app.inject). */
 export async function buildApp(env: Env): Promise<FastifyInstance> {
-  const app = Fastify({
-    logger: env.nodeEnv !== "test",
-  });
+  const app = Fastify({ logger: env.nodeEnv !== "test" });
+  if (env.databasePath !== ":memory:") {
+    mkdirSync(dirname(env.databasePath) || ".", { recursive: true });
+  }
+  const db = new GameDb(env.databasePath);
+  const clients = new Set<Parameters<typeof createHub>[0] extends Set<infer T> ? T : never>();
+  const ctx: Ctx = { db, env, hub: createHub(clients as never) };
+  app.addHook("onClose", async () => db.close());
 
   await app.register(cors, { origin: env.corsOrigins });
   await app.register(websocket);
-
   await app.register(async (instance) => healthRoutes(instance, env));
-  await app.register(authRoutes);
-  await app.register(playerRoutes);
-  await app.register(inventoryRoutes);
-  await app.register(leaderboardRoutes);
-  await app.register(wsGateway);
+  await app.register(async (instance) => authRoutes(instance, ctx));
+  await app.register(async (instance) => playerRoutes(instance, ctx));
+  await app.register(async (instance) => economyRoutes(instance, ctx));
+  await app.register(async (instance) => wsGateway(instance, ctx, clients as never));
 
   app.setNotFoundHandler(async (_request, reply) =>
-    fail(reply, 404, "NOT_FOUND", "Route tidak ditemukan"),
-  );
-
+    fail(reply, 404, "NOT_FOUND", "Route tidak ditemukan"));
   app.setErrorHandler(async (error, request, reply) => {
     request.log.error(error);
     const statusCode =
       typeof error === "object" && error !== null && "statusCode" in error
         ? Number((error as { statusCode?: number }).statusCode) || 500
         : 500;
-    return fail(
-      reply,
-      statusCode,
+    return fail(reply, statusCode,
       statusCode >= 500 ? "INTERNAL_ERROR" : "REQUEST_ERROR",
-      statusCode >= 500
-        ? "Terjadi kesalahan di server"
-        : error instanceof Error
-          ? error.message
-          : "Request tidak valid",
-    );
+      statusCode >= 500 ? "Terjadi kesalahan di server"
+        : error instanceof Error ? error.message : "Request tidak valid");
   });
-
   return app;
 }
