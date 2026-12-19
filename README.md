@@ -29,7 +29,7 @@ Detail arsitektur dan batas antar-modul ada di [docs/ARCHITECTURE.md](docs/ARCHI
 
 ## Menjalankan secara lokal
 
-Prasyarat: Node.js versi LTS (disarankan 20+) dan npm.
+Prasyarat: Node.js **22.5+** (API memakai SQLite bawaan `node:sqlite`) dan npm.
 
 ### Web (frontend)
 
@@ -78,9 +78,9 @@ Ringkasan; versi lengkapnya di [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 | Bagian | Status |
 | --- | --- |
 | `apps/web` | Ekstraksi dari file legacy, pembersihan lanjutan menyusul |
-| `apps/api` | Scaffold awal (Fastify + WebSocket) |
-| `packages/shared` | Scaffold awal (tipe & konstanta bersama) |
-| Database | Rencana, belum ditentukan — lihat roadmap |
+| `apps/api` | B1 parity inti (Fastify + WebSocket + SQLite): guest, save, inventory, shop, market, quest, leaderboard, fishing roll server |
+| `packages/shared` | B0: data game asli 40 spesies, 5 rod, 5 bait, 4 tier kapal + kontrak REST/WS |
+| Database | SQLite (`node:sqlite`), file `apps/api/data/strike-harbor.db` |
 | Web3 integration | TODO, belum dimulai — lihat roadmap |
 | CI | Dasar (install + typecheck/build per app), akan diperketat seiring proyek matang |
 
@@ -105,3 +105,4 @@ TODO: lisensi **belum ditentukan**. Jangan berasumsi proyek ini open source atau
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — arsitektur, diagram, dan keputusan teknis
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — cara berkontribusi
 - [docs/ROADMAP.md](docs/ROADMAP.md) — rencana pengembangan
+- [docs/BACKEND_BLUEPRINT.md](docs/BACKEND_BLUEPRINT.md) — blueprint backend & migrasi Fastify
