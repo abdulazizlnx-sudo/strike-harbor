@@ -13,15 +13,16 @@ export interface Ctx {
   db: GameDb;
   env: Env;
   hub: Hub;
+  /** Bucket rate limit per instance app (tidak bocor antar instance/test). */
+  rateBuckets: Map<string, number[]>;
 }
 
 /** Rate limit sederhana per kunci (IP/token), jendela geser 60 detik. */
-const buckets = new Map<string, number[]>();
-export function rateLimited(key: string, maxPerMinute: number): boolean {
+export function rateLimited(ctx: Ctx, key: string, maxPerMinute: number): boolean {
   const now = Date.now();
-  const arr = (buckets.get(key) ?? []).filter((t) => now - t < 60_000);
+  const arr = (ctx.rateBuckets.get(key) ?? []).filter((t) => now - t < 60_000);
   arr.push(now);
-  buckets.set(key, arr);
+  ctx.rateBuckets.set(key, arr);
   return arr.length > maxPerMinute;
 }
 
