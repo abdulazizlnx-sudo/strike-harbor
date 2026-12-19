@@ -11,6 +11,7 @@ import { healthRoutes } from "./routes/health.js";
 import { authRoutes } from "./routes/auth.js";
 import { playerRoutes } from "./routes/players.js";
 import { economyRoutes } from "./routes/economy.js";
+import { walletRoutes } from "./routes/wallet.js";
 import { createHub, wsGateway } from "./ws/gateway.js";
 
 /** Bangun instance Fastify tanpa listen — gampang dites (app.inject). */
@@ -30,6 +31,7 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   await app.register(async (instance) => authRoutes(instance, ctx));
   await app.register(async (instance) => playerRoutes(instance, ctx));
   await app.register(async (instance) => economyRoutes(instance, ctx));
+  await app.register(async (instance) => walletRoutes(instance, ctx));
   await app.register(async (instance) => wsGateway(instance, ctx, clients as never));
 
   app.setNotFoundHandler(async (_request, reply) =>
