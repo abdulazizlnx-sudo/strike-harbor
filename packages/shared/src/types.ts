@@ -1,1 +1,230 @@
-LyoqCiAqIENvcmUgZG9tYWluIHR5cGVzIHNoYXJlZCBiZXR3ZWVuIGFwcHMvd2ViIGFuZCBhcHBzL2FwaS4KICogQjAgKDIwMjYtMTItMTkpOiBkaXNhbWFrYW4gZGVuZ2FuIGRhdGEgZ2FtZSBhc2xpIGRhcmkgYmx1ZXByaW50ICsKICogYnVuZGxlIGZyb250ZW5kICg0MCBzcGVzaWVzLCA1IHJvZCwgNSBiYWl0LCA0IHRpZXIga2FwYWwpLgogKi8KCmV4cG9ydCBjb25zdCBSQVJJVElFUyA9IFsKICAiY29tbW9uIiwKICAidW5jb21tb24iLAogICJyYXJlIiwKICAiZXBpYyIsCiAgImxlZ2VuZGFyeSIsCiAgIm15dGhpYyIsCl0gYXMgY29uc3Q7CgpleHBvcnQgdHlwZSBSYXJpdHkgPSAodHlwZW9mIFJBUklUSUVTKVtudW1iZXJdOwoKZXhwb3J0IGludGVyZmFjZSBQbGF5ZXIgewogIGlkOiBzdHJpbmc7CiAgdXNlcm5hbWU6IHN0cmluZzsKICB3YWxsZXRBZGRyZXNzOiBzdHJpbmcgfCBudWxsOwogIGNoYXJhY3RlcklkOiBzdHJpbmc7CiAgbGV2ZWw6IG51bWJlcjsKICB4cDogbnVtYmVyOwogIGNvaW5zOiBudW1iZXI7CiAgZW5lcmd5OiBudW1iZXI7CiAgdHV0b3JpYWxTdGVwOiBudW1iZXI7CiAgY3JlYXRlZEF0OiBzdHJpbmc7CiAgdXBkYXRlZEF0OiBzdHJpbmc7Cn0KCmV4cG9ydCBpbnRlcmZhY2UgRmlzaFNwZWNpZXMgewogIGlkOiBzdHJpbmc7CiAgbmFtZTogc3RyaW5nOwogIHJhcml0eTogUmFyaXR5OwogIC8qKiBCb2JvdCBwZWx1YW5nIHJlbGF0aWYgc2FhdCByb2xsICh3IGRpIGRhdGEgZ2FtZSBhc2xpKS4gKi8KICB3ZWlnaHQ6IG51bWJlcjsKICAvKiogSGFyZ2EganVhbCBkYXNhciAoY29pbnMpIHNlYmVsdW0gbW9kaWZpZXIgYmVyYXQuIERSQUZUIGVrb25vbWkuICovCiAgYmFzZVZhbHVlOiBudW1iZXI7CiAgbWluV2VpZ2h0S2c6IG51bWJlcjsKICBtYXhXZWlnaHRLZzogbnVtYmVyOwogIG1vZGVsOiBzdHJpbmc7CiAgc3BvdHM6IHJlYWRvbmx5IHN0cmluZ1tdOwogIGJvc3M/OiBib29sZWFuOwp9CgpleHBvcnQgaW50ZXJmYWNlIEludmVudG9yeUl0ZW0gewogIGlkOiBzdHJpbmc7CiAgcGxheWVySWQ6IHN0cmluZzsKICBzcGVjaWVzSWQ6IHN0cmluZzsKICByYXJpdHk6IFJhcml0eTsKICB3ZWlnaHRLZzogbnVtYmVyOwogIHZhbHVlOiBudW1iZXI7CiAgY2F1Z2h0QXQ6IHN0cmluZzsKfQoKLyoqIFN0YXR1cyBnZXJiYW5nIGVudHJ5IFNlYXNvbiBwZXIgYWt1biAoY29ubmVjdCB3YWxsZXQgKyBiYXlhcikuICovCmV4cG9ydCB0eXBlIEVudHJ5U3RhdHVzS2luZCA9CiAgfCAiZnJlZV9iZXRhIiAvLyBnYXRlIG1hdGk6IGJldGEgZ3JhdGlzCiAgfCAib3duZXIiICAgICAvLyB3YWxsZXQgb3duZXIgKG1ha3MgMik6IGJ5cGFzcywgdGlkYWsgcGVybHUgYmF5YXIKICB8ICJwYWlkIiAgICAgIC8vIHBlbWJheWFyYW4gdGVydmVyaWZpa2FzaSBvbi1jaGFpbgogIHwgInBlbmRpbmciICAgLy8gYnVrdGkgYmF5YXIgdGVya2lyaW0sIGJlbHVtIHRlcnZlcmlmaWthc2kKICB8ICJ1bnBhaWQiOyAgIC8vIGdhdGUgYWt0aWYsIGJlbHVtIGJheWFyCgpleHBvcnQgaW50ZXJmYWNlIEVudHJ5U3RhdHVzIHsKICBnYXRlRW5hYmxlZDogYm9vbGVhbjsKICBzdGF0dXM6IEVudHJ5U3RhdHVzS2luZDsKICBjYW5QbGF5OiBib29sZWFuOwogIGlzT3duZXI6IGJvb2xlYW47CiAgd2FsbGV0QWRkcmVzczogc3RyaW5nIHwgbnVsbDsKICBzZWFzb246IHN0cmluZzsKICBwYXltZW50OiB7CiAgICBjb25maWd1cmVkOiBib29sZWFuOwogICAgY2hhaW5JZDogbnVtYmVyIHwgbnVsbDsKICAgIHJlY2lwaWVudDogc3RyaW5nIHwgbnVsbDsKICAgIC8qKiBGYWxsYmFjayBzdGF0aXMgb3BzaW9uYWwgKEVOVFJZX01JTl9XRUkpOyBqYWx1ciB1dGFtYSA9IHF1b3RlICRVU0QuICovCiAgICBtaW5XZWk6IHN0cmluZyB8IG51bGw7CiAgICAvKiogSGFyZ2EgZW50cnkgZGFsYW0gVVNEIChkZWZhdWx0IDIpLCBkaWtvbnZlcnNpIGtlIEVUSCBzYWF0IHF1b3RlLiAqLwogICAgcHJpY2VVc2Q6IG51bWJlcjsKICAgIHF1b3RlVHRsU2Vjb25kczogbnVtYmVyOwogICAgLyoqIEJ1ZmZlciBzbGlwcGFnZSBxdW90ZSAoYmFzaXMgcG9pbiwgZGVmYXVsdCAxNTAgPSAxLDUlKS4gKi8KICAgIHNsaXBwYWdlQnBzOiBudW1iZXI7CiAgfTsKICBsYXRlc3RQYXltZW50OiB7CiAgICB0eEhhc2g6IHN0cmluZzsKICAgIHN0YXR1czogInBlbmRpbmciIHwgInZlcmlmaWVkIiB8ICJyZWplY3RlZCI7CiAgICBjcmVhdGVkQXQ6IHN0cmluZzsKICB9IHwgbnVsbDsKfQoKLyoqCiAqIFF1b3RlIGVudHJ5OiBoYXJnYSBVU0QgdGV0YXAgKGRlZmF1bHQgJDIpICsgYnVmZmVyIHNsaXBwYWdlCiAqIChkZWZhdWx0IDEsNSUgLT4gZGloaXR1bmcgZGFyaSAkMiwwMykgZGlrb252ZXJzaSBrZSB3ZWkgbWVtYWthaQogKiBoYXJnYSBFVEgvVVNEIHRlcmtpbmkgc2FhdCBxdW90ZSBkaWJ1YXQsIHN1cGF5YSBwZW5lcmltYSB0ZXRhcAogKiBtZW5lcmltYSBiZXJzaWggbWluaW1hbCBzZW5pbGFpIHByaWNlVXNkIG1lc2tpIEVUSCB0dXJ1biBzZWRpa2l0CiAqIHNlbGFtYSBtYXNhIGJlcmxha3UgcXVvdGUuIEdhcyBqYXJpbmdhbiBkaWJheWFyIHBlbmdpcmltIHRlcnBpc2FoCiAqIGRpIGF0YXMganVtbGFoIGluaS4gUXVvdGUgYmVybGFrdSBzYW1wYWkgZXhwaXJlc0F0IChkZWZhdWx0IDEyMAogKiBkZXRpayk7CiAqIHBlbWJheWFyYW4geWFuZyBibG9rbnlhIG1hc3VrIGRhbGFtIG1hc2EgYmVybGFrdSBxdW90ZSB0ZXRhcCBzYWgKICogd2FsYXUgYnVrdGkgdHggZGlraXJpbSBzZXRlbGFoIHF1b3RlIGtlZGFsdXdhcnNhLgogKi8KZXhwb3J0IGludGVyZmFjZSBFbnRyeVF1b3RlIHsKICBpZDogc3RyaW5nOwogIHNlYXNvbjogc3RyaW5nOwogIC8qKiBIYXJnYSBlbnRyeSBiZXJzaWggVVNEIChkZWZhdWx0IDIpIHlhbmcgZGl0ZXJpbWEgcGVuZXJpbWEgbWluaW1hbC4gKi8KICBwcmljZVVzZDogbnVtYmVyOwogIC8qKiBCdWZmZXIgc2xpcHBhZ2UgeWFuZyBkaXBha2FpIHF1b3RlIGluaSAoYmFzaXMgcG9pbikuICovCiAgc2xpcHBhZ2VCcHM6IG51bWJlcjsKICAvKiogSGFyZ2EgVVNEIGJlcmJ1ZmZlciB5YW5nIGJlbmFyLWJlbmFyIGRpa29udmVyc2kgKG1pcy4gMi4wMykuICovCiAgYnVmZmVyZWRQcmljZVVzZDogbnVtYmVyOwogIC8qKiBIYXJnYSBFVEgvVVNEIHNhYXQgcXVvdGU7IG51bGwgaGFueWEgcGFkYSBmYWxsYmFjayBFTlRSWV9NSU5fV0VJLiAqLwogIGV0aFVzZFByaWNlOiBudW1iZXIgfCBudWxsOwogIGFtb3VudFdlaTogc3RyaW5nOwogIGFtb3VudEV0aDogc3RyaW5nOwogIGNoYWluSWQ6IG51bWJlcjsKICByZWNpcGllbnQ6IHN0cmluZzsKICBxdW90ZWRBdDogc3RyaW5nOwogIGV4cGlyZXNBdDogc3RyaW5nOwogIC8qKiBVUkwgc3VtYmVyIGhhcmdhLCBhdGF1ICJmYWxsYmFja19taW5fd2VpIiBiaWxhIHN1bWJlciBtYXRpLiAqLwogIHNvdXJjZTogc3RyaW5nOwogIC8qKiBmYWxzZSB1bnR1ayBvd25lci9mcmVlX2JldGEvcGFpZDogcXVvdGUgaW5mbyBzYWphLCB0aWRhayBwZXJsdSBiYXlhci4gKi8KICBwYXltZW50UmVxdWlyZWQ6IGJvb2xlYW47CiAgLyoqIFJQQyBwdWJsaWsgdW50dWsgd2FsbGV0X2FkZEV0aGVyZXVtQ2hhaW4gKGNoYWluIDQ2NjMpLCBidWthbiBSUEMgc2VydmVyLiAqLwogIHB1YmxpY1JwY1VybDogc3RyaW5nIHwgbnVsbDsKICBleHBsb3JlclVybDogc3RyaW5nIHwgbnVsbDsKfQoKZXhwb3J0IGludGVyZmFjZSBMZWFkZXJib2FyZEVudHJ5IHsKICByYW5rOiBudW1iZXI7CiAgcGxheWVySWQ6IHN0cmluZzsKICB1c2VybmFtZTogc3RyaW5nOwogIC8qKiBNZXRyaWs6IHRvdGFsIFhQIChzY29yZSksIHBlbmR1a3VuZyBiZXN0Q2F0Y2hLZy4gKi8KICBzY29yZTogbnVtYmVyOwogIGxldmVsOiBudW1iZXI7CiAgYmVzdENhdGNoS2c/OiBudW1iZXI7Cn0KCmV4cG9ydCB0eXBlIEFwaVJlc3BvbnNlPFQ+ID0KICB8IHsgc3VjY2VzczogdHJ1ZTsgZGF0YTogVCB9CiAgfCB7IHN1Y2Nlc3M6IGZhbHNlOyBlcnJvcjogQXBpRXJyb3IgfTsKCmV4cG9ydCBpbnRlcmZhY2UgQXBpRXJyb3IgewogIGNvZGU6IHN0cmluZzsKICBtZXNzYWdlOiBzdHJpbmc7CiAgZGV0YWlscz86IHVua25vd247Cn0KCmV4cG9ydCBpbnRlcmZhY2UgUGFnaW5hdGVkPFQ+IHsKICBpdGVtczogVFtdOwogIHRvdGFsOiBudW1iZXI7CiAgbGltaXQ6IG51bWJlcjsKICBvZmZzZXQ6IG51bWJlcjsKfQoKZXhwb3J0IGludGVyZmFjZSBQdWJsaWNQbGF5ZXIgewogIHBsYXllcklkOiBzdHJpbmc7CiAgdXNlcm5hbWU6IHN0cmluZzsKICBjaGFyYWN0ZXJJZDogc3RyaW5nOwogIGxldmVsOiBudW1iZXI7CiAgcG9zOiBbbnVtYmVyLCBudW1iZXIsIG51bWJlcl07CiAgcm90WTogbnVtYmVyOwogIHN0YXRlOiBzdHJpbmc7Cn0KCmV4cG9ydCBpbnRlcmZhY2UgTWFya2V0TGlzdGluZyB7CiAgaWQ6IHN0cmluZzsKICBzZWxsZXJJZDogc3RyaW5nOwogIHNlbGxlck5hbWU6IHN0cmluZzsKICBzcGVjaWVzSWQ6IHN0cmluZzsKICByYXJpdHk6IFJhcml0eTsKICB3ZWlnaHRLZzogbnVtYmVyOwogIHByaWNlOiBudW1iZXI7CiAgc3RhdHVzOiAiYWN0aXZlIiB8ICJzb2xkIiB8ICJjYW5jZWxsZWQiIHwgImV4cGlyZWQiOwogIGNyZWF0ZWRBdDogc3RyaW5nOwp9CgpleHBvcnQgaW50ZXJmYWNlIFF1ZXN0SW5mbyB7CiAgaWQ6IHN0cmluZzsKICBraW5kOiAiZGFpbHkiIHwgInNoYXJlZCI7CiAgdGl0bGU6IHN0cmluZzsKICB0YXJnZXQ6IG51bWJlcjsKICBwcm9ncmVzczogbnVtYmVyOwogIHJld2FyZENvaW5zOiBudW1iZXI7CiAgY2xhaW1lZDogYm9vbGVhbjsKICBlbmRzQXQ6IHN0cmluZzsKfQoKLyoqIEV2ZW50IHJlYWx0aW1lIChXZWJTb2NrZXQpLiBGb3JtYXQgd2lyZTogSlNPTiB7IHR5cGUsIHBheWxvYWQgfS4gKi8KZXhwb3J0IHR5cGUgQ2xpZW50RXZlbnQgPQogIHwgeyB0eXBlOiAicGluZyI7IHBheWxvYWQ/OiB7IHRzOiBudW1iZXIgfSB9CiAgfCB7IHR5cGU6ICJhdXRoIjsgcGF5bG9hZDogeyB0b2tlbjogc3RyaW5nIH0gfQogIHwgeyB0eXBlOiAiam9pbiI7IHBheWxvYWQ/OiB7IGNoYXJhY3RlcklkPzogc3RyaW5nIH0gfQogIHwgewogICAgICB0eXBlOiAibW92ZSI7CiAgICAgIHBheWxvYWQ6IHsgcG9zOiBbbnVtYmVyLCBudW1iZXIsIG51bWJlcl07IHJvdFk6IG51bWJlcjsgc3RhdGU6IHN0cmluZyB9OwogICAgfQogIHwgeyB0eXBlOiAiZmlzaGluZzpjYXN0IjsgcGF5bG9hZDogeyBzcG90SWQ6IHN0cmluZzsgcG93ZXI/OiBudW1iZXIgfSB9CiAgfCB7IHR5cGU6ICJmaXNoaW5nOmhvb2siOyBwYXlsb2FkPzogUmVjb3JkPHN0cmluZywgbmV2ZXI+IH0KICB8IHsgdHlwZTogImZpc2hpbmc6bGFuZCI7IHBheWxvYWQ/OiBSZWNvcmQ8c3RyaW5nLCBuZXZlcj4gfQogIHwgeyB0eXBlOiAiY2hhdDpzZW5kIjsgcGF5bG9hZDogeyB0ZXh0OiBzdHJpbmcgfSB9CiAgfCB7IHR5cGU6ICJlbW90ZSI7IHBheWxvYWQ6IHsgZW1vdGVJZDogc3RyaW5nIH0gfQogIHwgeyB0eXBlOiAiY2F0Y2g6YXR0ZW1wdCI7IHBheWxvYWQ6IHsgc3BvdElkOiBzdHJpbmcgfSB9OwoKZXhwb3J0IHR5cGUgU2VydmVyRXZlbnQgPQogIHwgeyB0eXBlOiAicG9uZyI7IHBheWxvYWQ6IHsgdHM6IG51bWJlciB9IH0KICB8IHsgdHlwZTogIndlbGNvbWUiOyBwYXlsb2FkOiB7IHNlcnZlclRpbWU6IHN0cmluZyB9IH0KICB8IHsgdHlwZTogImF1dGg6b2siOyBwYXlsb2FkOiB7IHBsYXllcjogUGxheWVyIH0gfQogIHwgeyB0eXBlOiAid29ybGQ6c25hcHNob3QiOyBwYXlsb2FkOiB7IHBsYXllcnM6IFB1YmxpY1BsYXllcltdIH0gfQogIHwgeyB0eXBlOiAicGxheWVyOmpvaW4iOyBwYXlsb2FkOiB7IHBsYXllcjogUHVibGljUGxheWVyIH0gfQogIHwgeyB0eXBlOiAicGxheWVyOmxlYXZlIjsgcGF5bG9hZDogeyBwbGF5ZXJJZDogc3RyaW5nIH0gfQogIHwgewogICAgICB0eXBlOiAicGxheWVyOm1vdmUiOwogICAgICBwYXlsb2FkOiB7CiAgICAgICAgcGxheWVySWQ6IHN0cmluZzsKICAgICAgICBwb3M6IFtudW1iZXIsIG51bWJlciwgbnVtYmVyXTsKICAgICAgICByb3RZOiBudW1iZXI7CiAgICAgICAgc3RhdGU6IHN0cmluZzsKICAgICAgfTsKICAgIH0KICB8IHsgdHlwZTogImZpc2hpbmc6c3RhdGUiOyBwYXlsb2FkOiB7IHBsYXllcklkOiBzdHJpbmc7IHBoYXNlOiBzdHJpbmcgfSB9CiAgfCB7IHR5cGU6ICJmaXNoaW5nOmJpdGUiOyBwYXlsb2FkOiB7IHdpbmRvd01zOiBudW1iZXIgfSB9CiAgfCB7IHR5cGU6ICJjYXRjaDpyZXN1bHQiOyBwYXlsb2FkOiB7IGl0ZW06IEludmVudG9yeUl0ZW0gfSB9CiAgfCB7CiAgICAgIHR5cGU6ICJjYXRjaDpicm9hZGNhc3QiOwogICAgICBwYXlsb2FkOiB7IHVzZXJuYW1lOiBzdHJpbmc7IHNwZWNpZXNJZDogc3RyaW5nOyByYXJpdHk6IFJhcml0eSB9OwogICAgfQogIHwgeyB0eXBlOiAiY2hhdDptZXNzYWdlIjsgcGF5bG9hZDogeyB1c2VybmFtZTogc3RyaW5nOyB0ZXh0OiBzdHJpbmc7IHRzOiBzdHJpbmcgfSB9CiAgfCB7IHR5cGU6ICJtYXJrZXQ6dXBkYXRlIjsgcGF5bG9hZDogeyBsaXN0aW5nczogTWFya2V0TGlzdGluZ1tdIH0gfQogIHwgeyB0eXBlOiAicXVlc3Q6dXBkYXRlIjsgcGF5bG9hZDogeyBzaGFyZWQ6IFF1ZXN0SW5mbyB9IH0KICB8IHsgdHlwZTogImVycm9yIjsgcGF5bG9hZDogQXBpRXJyb3IgfTsK
+/**
+ * Core domain types shared between apps/web and apps/api.
+ * B0 (2026-12-19): disamakan dengan data game asli dari blueprint +
+ * bundle frontend (40 spesies, 5 rod, 5 bait, 4 tier kapal).
+ */
+
+export const RARITIES = [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legendary",
+  "mythic",
+] as const;
+
+export type Rarity = (typeof RARITIES)[number];
+
+export interface Player {
+  id: string;
+  username: string;
+  walletAddress: string | null;
+  characterId: string;
+  level: number;
+  xp: number;
+  coins: number;
+  energy: number;
+  tutorialStep: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FishSpecies {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  /** Bobot peluang relatif saat roll (w di data game asli). */
+  weight: number;
+  /** Harga jual dasar (coins) sebelum modifier berat. DRAFT ekonomi. */
+  baseValue: number;
+  minWeightKg: number;
+  maxWeightKg: number;
+  model: string;
+  spots: readonly string[];
+  boss?: boolean;
+}
+
+export interface InventoryItem {
+  id: string;
+  playerId: string;
+  speciesId: string;
+  rarity: Rarity;
+  weightKg: number;
+  value: number;
+  caughtAt: string;
+}
+
+/** Status gerbang entry Season per akun (connect wallet + bayar). */
+export type EntryStatusKind =
+  | "free_beta" // gate mati: beta gratis
+  | "owner"     // wallet owner (maks 2): bypass, tidak perlu bayar
+  | "paid"      // pembayaran terverifikasi on-chain
+  | "pending"   // bukti bayar terkirim, belum terverifikasi
+  | "unpaid";   // gate aktif, belum bayar
+
+export interface EntryStatus {
+  gateEnabled: boolean;
+  status: EntryStatusKind;
+  canPlay: boolean;
+  isOwner: boolean;
+  walletAddress: string | null;
+  season: string;
+  payment: {
+    configured: boolean;
+    chainId: number | null;
+    recipient: string | null;
+    /** Fallback statis opsional (ENTRY_MIN_WEI); jalur utama = quote $USD. */
+    minWei: string | null;
+    /** Harga entry dalam USD (default 2), dikonversi ke ETH saat quote. */
+    priceUsd: number;
+    quoteTtlSeconds: number;
+    /** Buffer slippage quote (basis poin, default 150 = 1,5%). */
+    slippageBps: number;
+  };
+  latestPayment: {
+    txHash: string;
+    status: "pending" | "verified" | "rejected";
+    createdAt: string;
+  } | null;
+}
+
+/**
+ * Quote entry: harga USD tetap (default $2) + buffer slippage
+ * (default 1,5% -> dihitung dari $2,03) dikonversi ke wei memakai
+ * harga ETH/USD terkini saat quote dibuat, supaya penerima tetap
+ * menerima bersih minimal senilai priceUsd meski ETH turun sedikit
+ * selama masa berlaku quote. Gas jaringan dibayar pengirim terpisah
+ * di atas jumlah ini. Quote berlaku sampai expiresAt (default 120
+ * detik);
+ * pembayaran yang bloknya masuk dalam masa berlaku quote tetap sah
+ * walau bukti tx dikirim setelah quote kedaluwarsa.
+ */
+export interface EntryQuote {
+  id: string;
+  season: string;
+  /** Harga entry bersih USD (default 2) yang diterima penerima minimal. */
+  priceUsd: number;
+  /** Buffer slippage yang dipakai quote ini (basis poin). */
+  slippageBps: number;
+  /** Harga USD berbuffer yang benar-benar dikonversi (mis. 2.03). */
+  bufferedPriceUsd: number;
+  /** Harga ETH/USD saat quote; null hanya pada fallback ENTRY_MIN_WEI. */
+  ethUsdPrice: number | null;
+  amountWei: string;
+  amountEth: string;
+  chainId: number;
+  recipient: string;
+  quotedAt: string;
+  expiresAt: string;
+  /** URL sumber harga, atau "fallback_min_wei" bila sumber mati. */
+  source: string;
+  /** false untuk owner/free_beta/paid: quote info saja, tidak perlu bayar. */
+  paymentRequired: boolean;
+  /** RPC publik untuk wallet_addEthereumChain (chain 4663), bukan RPC server. */
+  publicRpcUrl: string | null;
+  explorerUrl: string | null;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  playerId: string;
+  username: string;
+  /** Metrik: total XP (score), pendukung bestCatchKg. */
+  score: number;
+  level: number;
+  bestCatchKg?: number;
+}
+
+export type ApiResponse<T> =
+  | { success: true; data: T }
+  | { success: false; error: ApiError };
+
+export interface ApiError {
+  code: string;
+  message: string;
+  details?: unknown;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface PublicPlayer {
+  playerId: string;
+  username: string;
+  characterId: string;
+  level: number;
+  pos: [number, number, number];
+  rotY: number;
+  state: string;
+}
+
+export interface MarketListing {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  speciesId: string;
+  rarity: Rarity;
+  weightKg: number;
+  price: number;
+  status: "active" | "sold" | "cancelled" | "expired";
+  createdAt: string;
+}
+
+export interface QuestInfo {
+  id: string;
+  kind: "daily" | "shared";
+  title: string;
+  target: number;
+  progress: number;
+  rewardCoins: number;
+  claimed: boolean;
+  endsAt: string;
+}
+
+/** Event realtime (WebSocket). Format wire: JSON { type, payload }. */
+export type ClientEvent =
+  | { type: "ping"; payload?: { ts: number } }
+  | { type: "auth"; payload: { token: string } }
+  | { type: "join"; payload?: { characterId?: string } }
+  | {
+      type: "move";
+      payload: { pos: [number, number, number]; rotY: number; state: string };
+    }
+  | { type: "fishing:cast"; payload: { spotId: string; power?: number } }
+  | { type: "fishing:hook"; payload?: Record<string, never> }
+  | { type: "fishing:land"; payload?: Record<string, never> }
+  | { type: "chat:send"; payload: { text: string } }
+  | { type: "emote"; payload: { emoteId: string } }
+  | { type: "catch:attempt"; payload: { spotId: string } };
+
+export type ServerEvent =
+  | { type: "pong"; payload: { ts: number } }
+  | { type: "welcome"; payload: { serverTime: string } }
+  | { type: "auth:ok"; payload: { player: Player } }
+  | { type: "world:snapshot"; payload: { players: PublicPlayer[] } }
+  | { type: "player:join"; payload: { player: PublicPlayer } }
+  | { type: "player:leave"; payload: { playerId: string } }
+  | {
+      type: "player:move";
+      payload: {
+        playerId: string;
+        pos: [number, number, number];
+        rotY: number;
+        state: string;
+      };
+    }
+  | { type: "fishing:state"; payload: { playerId: string; phase: string } }
+  | { type: "fishing:bite"; payload: { windowMs: number } }
+  | { type: "catch:result"; payload: { item: InventoryItem } }
+  | {
+      type: "catch:broadcast";
+      payload: { username: string; speciesId: string; rarity: Rarity };
+    }
+  | { type: "chat:message"; payload: { username: string; text: string; ts: string } }
+  | { type: "market:update"; payload: { listings: MarketListing[] } }
+  | { type: "quest:update"; payload: { shared: QuestInfo } }
+  | { type: "error"; payload: ApiError };
