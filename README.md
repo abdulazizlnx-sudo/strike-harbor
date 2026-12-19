@@ -17,9 +17,9 @@ ikan + koin + XP → jual/cook → upgrade → level naik → pulau baru kebuka.
 | `apps/api` | **B1 parity inti selesai**: Fastify + WebSocket + SQLite (`node:sqlite`, Node ≥22.5). Guest auth + session token opaque, save/load, inventory, shop buy/sell, shared market, quest harian+shared, leaderboard, WS join/presence, move sync ~10Hz + teleport reject, fishing roll di server + pity, chat global, rate limit, audit log, idempotency operasi ekonomi. |
 | `packages/shared` | **B0 selesai**: data game asli 40 spesies (38 + Boss Megalodon/Giant Squid), 5 rod, 5 bait, 4 tier kapal, 6 karakter + kontrak REST/WS. Harga masih **DRAFT**, belum dikunci. |
 | Database | SQLite, file default `apps/api/data/strike-harbor.db` (gitignored) |
-| Test | `npm test` di `apps/api`: **14/14 PASS** (10 parity B1 + 4 migrasi B2 sintetis). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal): **10/10 PASS** + auto-reconnect WS terverifikasi. |
+| Test | `npm test` di `apps/api`: **19/19 PASS** (10 parity B1 + 4 migrasi B2 sintetis + 5 wallet/entry). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal): **10/10 PASS** + auto-reconnect WS terverifikasi. |
 | Migrasi data | **B2 sebagian**: skrip migrasi `apps/api/scripts/migrate-python-save.mjs` siap + uji data **sintetis** PASS; migrasi data asli **NOT TESTED** menunggu dump SQLite dari server Python, cutover belum dilakukan. Lihat [docs/MIGRATION_B2.md](docs/MIGRATION_B2.md). |
-| Ekonomi / Web3 | Ekonomi masih draft. Token/NFT/payout **belum dibangun**, menunggu persetujuan pemilik. |
+| Wallet / entry | **Connect wallet + gerbang entry selesai** (ACC pemilik 19 Des 2026): challenge + verifikasi signature EIP-191 di server, wallet nempel ke akun guest, **2 wallet owner bypass bayar** (env `OWNER_WALLETS`), non-owner bayar entry Season saat gate aktif (`ENTRY_GATE_ENABLED=true`; default mati = beta gratis), bukti bayar diverifikasi on-chain via RPC terkonfigurasi. Token/NFT/payout tetap **belum dibangun**. Detail bagian "Connect wallet + entry gate". |
 
 ## Struktur folder
 
@@ -97,7 +97,9 @@ npm test
 
 Test mencakup health, guest auth, save/load anti-cheat, validasi shop,
 catch + sell + idempotency, market antar pemain, leaderboard/quest, pity,
-dan WebSocket join/move/chat/teleport + fishing penuh.
+WebSocket join/move/chat/teleport + fishing penuh, dan wallet/entry
+(keccak + recovery EIP-191, link/bentrok/unlink, owner bypass, non-owner
+unpaid + WS join ditolak, pembayaran terverifikasi via RPC mock).
 
 ## Wiring client ke API Fastify
 
@@ -153,6 +155,43 @@ error bersih; auto-reconnect WS setelah API dimatikan-dinyalakan PASS;
 `vite build` + preview HTTP 200. **NOT TESTED:** wiring di browser
 sungguhan (klik START, render game) dan perilaku di HP.
 
+## Connect wallet + entry gate
+
+Alur: pemain login guest seperti biasa, klik **Connect Wallet** (panel
+kiri-bawah), wallet browser (`window.ethereum`) minta akun lalu
+`personal_sign` challenge dari server; server memverifikasi signature
+EIP-191 (keccak + recovery secp256k1, tanpa dependency baru) dan
+menghubungkan wallet ke akun guest yang sama — progres tidak hilang,
+satu wallet satu akun, bisa unlink. Status entry tampil di panel:
+beta gratis / owner bypass / lunas / menunggu verifikasi / belum bayar.
+
+Aturan bayar (keputusan pemilik): **2 wallet owner tidak perlu bayar**,
+sisanya bayar entry Season. Konfigurasi di `apps/api/.env` (contoh
+`apps/api/.env.example`, jangan commit `.env` asli):
+
+```bash
+OWNER_WALLETS=0x...,0x...        # tepat 2 alamat owner (maks 2 dipakai)
+ENTRY_GATE_ENABLED=false         # default beta gratis; true = gate aktif
+ENTRY_SEASON=season-1
+ENTRY_RPC_URL=                   # RPC chain pembayaran
+ENTRY_CHAIN_ID=                  # chain id pembayaran
+ENTRY_RECIPIENT=                 # alamat penerima entry
+ENTRY_MIN_WEI=                   # jumlah minimum (wei)
+```
+
+Selama `ENTRY_GATE_ENABLED=false` semua pemain `free_beta`. Saat gate
+aktif: owner langsung lolos, non-owner wajib bayar — tombol **Bayar
+Entry** mengirim tx via wallet lalu tx hash dikirim ke server
+(`POST /entry/payment`) dan diverifikasi on-chain (pengirim = wallet
+terhubung, penerima + nilai minimum + status tx). Parameter pembayaran
+belum diisi = bukti bayar berstatus `pending`/manual review, tidak
+pernah ditandai lunas tanpa verifikasi. Non-owner yang belum lunas
+ditolak join WebSocket (`ENTRY_PAYMENT_REQUIRED`). Endpoint:
+`POST /auth/wallet/challenge`, `POST /auth/wallet`,
+`POST /auth/wallet/unlink`, `GET /entry/status`, `POST /entry/payment`.
+Token/NFT/payout tidak dibangun di fitur ini. Wallet browser asli
+**NOT TESTED** (verifikasi signature + alur server teruji otomatis).
+
 ## Roadmap backend (B0–B6)
 
 Detail + definisi selesai per tahap ada di
@@ -166,7 +205,7 @@ Detail + definisi selesai per tahap ada di
 | B3 | Dukung tutorial pemain baru + upgrade akun email/password | Belum |
 | B4 | Ekonomi dikunci (setelah revisi ekonomi game di-ACC pemilik) | Belum |
 | B5 | Anti-cheat kelas real-money (gerbang Season 1) | Belum |
-| B6 | Web3 / pulau NFT holder (hanya setelah keputusan pemilik) | Belum |
+| B6 | Web3 / pulau NFT holder (hanya setelah keputusan pemilik) | 🔶 Connect wallet + entry gate selesai (ACC pemilik); token/NFT/payout + pulau NFT belum |
 
 Roadmap game (tutorial 60 detik, revisi ekonomi, i18n, pulau NFT) ada di
 [docs/ROADMAP.md](docs/ROADMAP.md). Backend tidak mendahului keputusan game.
@@ -201,7 +240,8 @@ sebelum mengubah apa pun:
    di dalam bundle legacy (layer `apps/web/src/net/` sudah ada, batasnya
    di bagian "Wiring client ke API Fastify"), migrasi data asli B2
    (skrip siap, menunggu dump), register/login email (masih 501),
-   wallet/Web3 (501).
+   token/NFT/payout (belum dibangun; connect wallet + entry gate sudah
+   jalan, wallet browser asli NOT TESTED).
 8. **Kontrak dulu**: perubahan bentuk data web ↔ api dimulai dari
    `packages/shared`, lalu api dan web mengikuti. Build shared sebelum
    menjalankan/mengetes API di clone baru.
