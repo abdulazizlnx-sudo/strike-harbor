@@ -17,9 +17,9 @@ ikan + koin + XP → jual/cook → upgrade → level naik → pulau baru kebuka.
 | `apps/api` | **B1 parity inti selesai**: Fastify + WebSocket + SQLite (`node:sqlite`, Node ≥22.5). Guest auth + session token opaque, save/load, inventory, shop buy/sell, shared market, quest harian+shared, leaderboard, WS join/presence, move sync ~10Hz + teleport reject, fishing roll di server + pity, chat global, rate limit, audit log, idempotency operasi ekonomi. |
 | `packages/shared` | **B0 selesai**: data game asli 40 spesies (38 + Boss Megalodon/Giant Squid), 5 rod, 5 bait, 4 tier kapal, 6 karakter + kontrak REST/WS. Harga masih **DRAFT**, belum dikunci. |
 | Database | SQLite, file default `apps/api/data/strike-harbor.db` (gitignored) |
-| Test | `npm test` di `apps/api`: **19/19 PASS** (10 parity B1 + 4 migrasi B2 sintetis + 5 wallet/entry). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal): **10/10 PASS** + auto-reconnect WS terverifikasi. |
+| Test | `npm test` di `apps/api`: **22/22 PASS** (10 parity B1 + 4 migrasi B2 sintetis + 8 wallet/entry quote $2). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal): **10/10 PASS** + auto-reconnect WS terverifikasi. |
 | Migrasi data | **B2 sebagian**: skrip migrasi `apps/api/scripts/migrate-python-save.mjs` siap + uji data **sintetis** PASS; migrasi data asli **NOT TESTED** menunggu dump SQLite dari server Python, cutover belum dilakukan. Lihat [docs/MIGRATION_B2.md](docs/MIGRATION_B2.md). |
-| Wallet / entry | **Connect wallet + gerbang entry selesai** (ACC pemilik 19 Des 2026): challenge + verifikasi signature EIP-191 di server, wallet nempel ke akun guest, **2 wallet owner bypass bayar** (env `OWNER_WALLETS`), non-owner bayar entry Season saat gate aktif (`ENTRY_GATE_ENABLED=true`; default mati = beta gratis), bukti bayar diverifikasi on-chain via RPC terkonfigurasi. Token/NFT/payout tetap **belum dibangun**. Detail bagian "Connect wallet + entry gate". |
+| Wallet / entry | **Connect wallet + gerbang entry selesai** (ACC pemilik 19 Des 2026): challenge + verifikasi signature EIP-191 di server, wallet nempel ke akun guest, **2 wallet owner bypass bayar** (env `OWNER_WALLETS`), non-owner bayar entry Season **$2 mengikuti harga ETH terkini** (quote per akun, Robinhood Chain 4663, penerima terima bersih $2, gas dibayar pengirim terpisah) saat gate aktif (`ENTRY_GATE_ENABLED=true`; default mati = beta gratis), bukti bayar diverifikasi on-chain terhadap quote via RPC terkonfigurasi. Token/NFT/payout tetap **belum dibangun**. Detail bagian "Connect wallet + entry gate". |
 
 ## Struktur folder
 
@@ -166,31 +166,67 @@ satu wallet satu akun, bisa unlink. Status entry tampil di panel:
 beta gratis / owner bypass / lunas / menunggu verifikasi / belum bayar.
 
 Aturan bayar (keputusan pemilik): **2 wallet owner tidak perlu bayar**,
-sisanya bayar entry Season. Konfigurasi di `apps/api/.env` (contoh
-`apps/api/.env.example`, jangan commit `.env` asli):
+sisanya bayar entry Season **$2 mengikuti harga ETH terkini** di
+**Robinhood Chain mainnet (chain ID 4663)**. Penerima (wallet owner
+pertama) menerima bersih senilai $2; gas jaringan dibayar pengirim
+terpisah di atas jumlah transfer. Konfigurasi di `apps/api/.env`
+(contoh `apps/api/.env.example`, jangan commit `.env` asli; alamat
+asli owner/penerima hanya di env server, tidak di repo):
 
 ```bash
-OWNER_WALLETS=0x...,0x...        # tepat 2 alamat owner (maks 2 dipakai)
-ENTRY_GATE_ENABLED=false         # default beta gratis; true = gate aktif
+OWNER_WALLETS=0x<40 hex>,0x<40 hex>  # tepat 2 alamat owner (maks 2 dipakai)
+ENTRY_GATE_ENABLED=false             # default beta gratis; true = gate aktif
 ENTRY_SEASON=season-1
-ENTRY_RPC_URL=                   # RPC chain pembayaran
-ENTRY_CHAIN_ID=                  # chain id pembayaran
-ENTRY_RECIPIENT=                 # alamat penerima entry
-ENTRY_MIN_WEI=                   # jumlah minimum (wei)
+ENTRY_PRICE_USD=2                    # harga entry USD
+ENTRY_QUOTE_TTL_SECONDS=300          # masa berlaku quote per akun
+ENTRY_PRICE_SOURCE_URL=https://api.coinbase.com/v2/prices/ETH-USD/spot
+ENTRY_PRICE_CACHE_SECONDS=45         # cache harga ETH/USD di server
+ENTRY_CHAIN_ID=4663                  # Robinhood Chain mainnet
+ENTRY_RPC_URL=https://rpc.mainnet.chain.robinhood.com  # publik rate-limited; produksi pakai RPC provider (mis. Alchemy) via env
+ENTRY_RECIPIENT=0x<40 hex>           # penerima entry = wallet owner pertama
+ENTRY_MIN_WEI=                       # fallback statis opsional bila sumber harga mati
 ```
 
+Alur bayar: tombol **Bayar Entry** mengambil quote dulu
+(`GET /entry/quote`, auth + rate limit): server mengambil harga
+ETH/USD terkini dari `ENTRY_PRICE_SOURCE_URL` (default Coinbase spot,
+publik tanpa API key, cache ~45 detik; parser juga menerima bentuk
+CoinGecko), menghitung `wei = ceil($2 / hargaETH * 1e18)` (dibulatkan
+ke atas supaya penerima terima >= $2 bersih), menyimpan quote per
+akun+season di tabel `entry_quotes`, dan mengembalikan jumlah ETH +
+harga ETH + waktu kedaluwarsa. Panel menampilkan jumlah itu plus sisa
+masa berlaku quote, switch/add network Robinhood Chain 4663 di wallet
+(`wallet_addEthereumChain` bila chain belum ada; RPC publik
+`https://rpc.mainnet.chain.robinhood.com`, explorer
+`https://robinhoodchain.blockscout.com`, simbol ETH), lalu mengirim
+transfer sebesar quote. Owner/`free_beta` tetap boleh mengambil quote
+sebagai info harga dengan `paymentRequired=false`. Sumber harga mati
+dan `ENTRY_MIN_WEI` kosong = `503 PRICE_UNAVAILABLE` jujur (harga
+tidak dikarang); bila `ENTRY_MIN_WEI` terisi, quote memakai fallback
+itu berlabel `source: "fallback_min_wei"`.
+
 Selama `ENTRY_GATE_ENABLED=false` semua pemain `free_beta`. Saat gate
-aktif: owner langsung lolos, non-owner wajib bayar — tombol **Bayar
-Entry** mengirim tx via wallet lalu tx hash dikirim ke server
-(`POST /entry/payment`) dan diverifikasi on-chain (pengirim = wallet
-terhubung, penerima + nilai minimum + status tx). Parameter pembayaran
-belum diisi = bukti bayar berstatus `pending`/manual review, tidak
-pernah ditandai lunas tanpa verifikasi. Non-owner yang belum lunas
-ditolak join WebSocket (`ENTRY_PAYMENT_REQUIRED`). Endpoint:
+aktif: owner langsung lolos, non-owner wajib bayar — tx hash dikirim
+ke server (`POST /entry/payment`) dan diverifikasi on-chain: chain
+4663, pengirim = wallet terhubung, penerima = `ENTRY_RECIPIENT`,
+status tx sukses, dan nilai tx >= jumlah quote yang berlaku untuk tx
+itu (quote yang masa berlakunya mencakup waktu blok tx dari
+`eth_getBlockByNumber`, atau quote terakhir yang belum kedaluwarsa,
+atau fallback `ENTRY_MIN_WEI`). Bayar dalam masa berlaku quote lalu
+kirim bukti setelah quote kedaluwarsa tetap sah; tanpa quote valid
+dan tanpa fallback, pembayaran ditolak dengan alasan minta quote
+baru. Tx hash yang sudah dipakai akun lain ditolak `409 TX_TAKEN`.
+Quote id + harga ETH saat quote disimpan di detail pembayaran dan
+audit log. Parameter pembayaran belum diisi = bukti bayar berstatus
+`pending`/manual review, tidak pernah ditandai lunas tanpa
+verifikasi. Non-owner yang belum lunas ditolak join WebSocket
+(`ENTRY_PAYMENT_REQUIRED`). Endpoint:
 `POST /auth/wallet/challenge`, `POST /auth/wallet`,
-`POST /auth/wallet/unlink`, `GET /entry/status`, `POST /entry/payment`.
+`POST /auth/wallet/unlink`, `GET /entry/status`, `GET /entry/quote`,
+`POST /entry/payment`.
 Token/NFT/payout tidak dibangun di fitur ini. Wallet browser asli
-**NOT TESTED** (verifikasi signature + alur server teruji otomatis).
+**NOT TESTED** (verifikasi signature + quote + alur server teruji
+otomatis dengan mock harga/RPC).
 
 ## Roadmap backend (B0–B6)
 
