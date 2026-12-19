@@ -1,1 +1,402 @@
-aW1wb3J0IHsgdGVzdCB9IGZyb20gIm5vZGU6dGVzdCI7CmltcG9ydCBhc3NlcnQgZnJvbSAibm9kZTphc3NlcnQvc3RyaWN0IjsKaW1wb3J0IHsgY3JlYXRlU2VydmVyIH0gZnJvbSAibm9kZTpodHRwIjsKaW1wb3J0IHsgYnVpbGRBcHAgfSBmcm9tICIuLi9kaXN0L2FwcC5qcyI7CmltcG9ydCB7IGxvYWRFbnYgfSBmcm9tICIuLi9kaXN0L2NvbmZpZy9lbnYuanMiOwppbXBvcnQgeyBrZWNjYWsyNTYsIHJlY292ZXJBZGRyZXNzLCB0b0hleCB9IGZyb20gIi4uL2Rpc3QvbGliL3dhbGxldC1jcnlwdG8uanMiOwppbXBvcnQgeyBhZGRyZXNzT2YsIHNpZ25NZXNzYWdlIH0gZnJvbSAiLi9oZWxwZXJzL3dhbGxldC1zaWduLm1qcyI7Cgpjb25zdCBPV05FUjEgPSBhZGRyZXNzT2YoMSk7CmNvbnN0IE9XTkVSMiA9IGFkZHJlc3NPZigyKTsKY29uc3QgUExBWUVSID0gYWRkcmVzc09mKDMpOwpjb25zdCBPVEhFUiA9IGFkZHJlc3NPZig0KTsKCmFzeW5jIGZ1bmN0aW9uIHN0YXJ0QXBwKG92ZXJyaWRlcyA9IHt9KSB7CiAgY29uc3QgYXBwID0gYXdhaXQgYnVpbGRBcHAobG9hZEVudih7CiAgICBkYXRhYmFzZVBhdGg6ICI6bWVtb3J5OiIsIG5vZGVFbnY6ICJ0ZXN0IiwgcG9ydDogMCwgLi4ub3ZlcnJpZGVzLAogIH0pKTsKICBhd2FpdCBhcHAubGlzdGVuKHsgcG9ydDogMCwgaG9zdDogIjEyNy4wLjAuMSIgfSk7CiAgY29uc3QgYmFzZSA9IGBodHRwOi8vMTI3LjAuMC4xOiR7YXBwLnNlcnZlci5hZGRyZXNzKCkucG9ydH1gOwogIGNvbnN0IGNhbGwgPSBhc3luYyAobWV0aG9kLCBwYXRoLCBib2R5LCB0b2tlbikgPT4gewogICAgY29uc3QgcmVzID0gYXdhaXQgZmV0Y2goYmFzZSArIHBhdGgsIHsKICAgICAgbWV0aG9kLAogICAgICBoZWFkZXJzOiB7CiAgICAgICAgImNvbnRlbnQtdHlwZSI6ICJhcHBsaWNhdGlvbi9qc29uIiwKICAgICAgICAuLi4odG9rZW4gPyB7IGF1dGhvcml6YXRpb246IGBCZWFyZXIgJHt0b2tlbn1gIH0gOiB7fSksCiAgICAgIH0sCiAgICAgIGJvZHk6IGJvZHkgPyBKU09OLnN0cmluZ2lmeShib2R5KSA6IHVuZGVmaW5lZCwKICAgIH0pOwogICAgcmV0dXJuIHsgc3RhdHVzOiByZXMuc3RhdHVzLCBqc29uOiBhd2FpdCByZXMuanNvbigpIH07CiAgfTsKICBjb25zdCBndWVzdCA9IGFzeW5jIChuaWNrbmFtZSkgPT4gewogICAgY29uc3QgciA9IGF3YWl0IGNhbGwoIlBPU1QiLCAiL2F1dGgvZ3Vlc3QiLCB7IG5pY2tuYW1lIH0pOwogICAgYXNzZXJ0LmVxdWFsKHIuc3RhdHVzLCAyMDEsIEpTT04uc3RyaW5naWZ5KHIuanNvbikpOwogICAgcmV0dXJuIHIuanNvbi5kYXRhOwogIH07CiAgY29uc3QgbGluayA9IGFzeW5jICh0b2tlbiwgcHJpdmF0ZUtleSkgPT4gewogICAgY29uc3QgYWRkcmVzcyA9IGFkZHJlc3NPZihwcml2YXRlS2V5KTsKICAgIGNvbnN0IGNoID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvYXV0aC93YWxsZXQvY2hhbGxlbmdlIiwgeyBhZGRyZXNzIH0sIHRva2VuKTsKICAgIGFzc2VydC5lcXVhbChjaC5zdGF0dXMsIDIwMCwgSlNPTi5zdHJpbmdpZnkoY2guanNvbikpOwogICAgY29uc3Qgc2lnbmF0dXJlID0gc2lnbk1lc3NhZ2UocHJpdmF0ZUtleSwgY2guanNvbi5kYXRhLm1lc3NhZ2UpOwogICAgcmV0dXJuIGNhbGwoIlBPU1QiLCAiL2F1dGgvd2FsbGV0IiwKICAgICAgeyBhZGRyZXNzLCBzaWduYXR1cmUsIG5vbmNlOiBjaC5qc29uLmRhdGEubm9uY2UgfSwgdG9rZW4pOwogIH07CiAgcmV0dXJuIHsgYXBwLCBiYXNlLCBjYWxsLCBndWVzdCwgbGluayB9Owp9Cgp0ZXN0KCJrZWNjYWsgKyByZWNvdmVyeSBFSVAtMTkxIHZhbGlkL2ludmFsaWQiLCAoKSA9PiB7CiAgYXNzZXJ0LmVxdWFsKHRvSGV4KGtlY2NhazI1NihuZXcgVWludDhBcnJheSgpKSksCiAgICAiMHhjNWQyNDYwMTg2ZjcyMzNjOTI3ZTdkYjJkY2M3MDNjMGU1MDBiNjUzY2E4MjI3M2I3YmZhZDgwNDVkODVhNDcwIik7CiAgYXNzZXJ0LmVxdWFsKE9XTkVSMSwgIjB4N2U1ZjQ1NTIwOTFhNjkxMjVkNWRmY2I3YjhjMjY1OTAyOTM5NWJkZiIpOwogIGNvbnN0IHNpZyA9IHNpZ25NZXNzYWdlKDEsICJoYWxvIHN0cmlrZSBoYXJib3IiKTsKICBhc3NlcnQuZXF1YWwocmVjb3ZlckFkZHJlc3MoImhhbG8gc3RyaWtlIGhhcmJvciIsIHNpZyksIE9XTkVSMSk7CiAgYXNzZXJ0Lm5vdEVxdWFsKHJlY292ZXJBZGRyZXNzKCJwZXNhbiBsYWluIiwgc2lnKSwgT1dORVIxKTsKICBhc3NlcnQuZXF1YWwocmVjb3ZlckFkZHJlc3MoImhhbG8gc3RyaWtlIGhhcmJvciIsICIweDEyMzQiKSwgbnVsbCk7CiAgY29uc3QgdGFtcGVyZWQgPSBzaWcuc2xpY2UoMCwgLTIpICsgKHNpZy5lbmRzV2l0aCgiMWIiKSA/ICIxYyIgOiAiMWIiKTsKICBhc3NlcnQubm90RXF1YWwocmVjb3ZlckFkZHJlc3MoImhhbG8gc3RyaWtlIGhhcmJvciIsIHRhbXBlcmVkKSwgT1dORVIxKTsKfSk7Cgp0ZXN0KCJPV05FUl9XQUxMRVRTIHBhcnNlcjogbWFrcyAyLCBsb3dlcmNhc2UsIGludmFsaWQgZGl0b2xhayIsICgpID0+IHsKICBjb25zdCBwcmV2ID0gcHJvY2Vzcy5lbnYuT1dORVJfV0FMTEVUUzsKICB0cnkgewogICAgcHJvY2Vzcy5lbnYuT1dORVJfV0FMTEVUUyA9IGAke09XTkVSMS50b1VwcGVyQ2FzZSgpfSwgJHtPV05FUjJ9LCAke1BMQVlFUn1gOwogICAgYXNzZXJ0LmRlZXBFcXVhbChsb2FkRW52KHsgZGF0YWJhc2VQYXRoOiAiOm1lbW9yeToiIH0pLm93bmVyV2FsbGV0cywgW09XTkVSMSwgT1dORVIyXSk7CiAgICBwcm9jZXNzLmVudi5PV05FUl9XQUxMRVRTID0gImJ1a2FuLWFsYW1hdCI7CiAgICBhc3NlcnQudGhyb3dzKCgpID0+IGxvYWRFbnYoeyBkYXRhYmFzZVBhdGg6ICI6bWVtb3J5OiIgfSksIC9PV05FUl9XQUxMRVRTLyk7CiAgfSBmaW5hbGx5IHsKICAgIGlmIChwcmV2ID09PSB1bmRlZmluZWQpIGRlbGV0ZSBwcm9jZXNzLmVudi5PV05FUl9XQUxMRVRTOwogICAgZWxzZSBwcm9jZXNzLmVudi5PV05FUl9XQUxMRVRTID0gcHJldjsKICB9Cn0pOwoKdGVzdCgiYmV0YSBkZWZhdWx0OiBsaW5rIHdhbGxldCwgZnJlZV9iZXRhLCBiZW50cm9rIGRpdG9sYWssIHVubGluayIsIGFzeW5jICgpID0+IHsKICBjb25zdCB7IGFwcCwgY2FsbCwgZ3Vlc3QsIGxpbmsgfSA9IGF3YWl0IHN0YXJ0QXBwKCk7CiAgdHJ5IHsKICAgIGNvbnN0IGEgPSBhd2FpdCBndWVzdCgiV2FsbGV0U2F0dSIpOwogICAgY29uc3QgbGlua2VkID0gYXdhaXQgbGluayhhLnRva2VuLCAzKTsKICAgIGFzc2VydC5lcXVhbChsaW5rZWQuc3RhdHVzLCAyMDAsIEpTT04uc3RyaW5naWZ5KGxpbmtlZC5qc29uKSk7CiAgICBhc3NlcnQuZXF1YWwobGlua2VkLmpzb24uZGF0YS53YWxsZXRBZGRyZXNzLCBQTEFZRVIpOwogICAgYXNzZXJ0LmVxdWFsKGxpbmtlZC5qc29uLmRhdGEuZW50cnkuc3RhdHVzLCAiZnJlZV9iZXRhIik7CiAgICBhc3NlcnQuZXF1YWwobGlua2VkLmpzb24uZGF0YS5lbnRyeS5jYW5QbGF5LCB0cnVlKTsKICAgIGFzc2VydC5lcXVhbChsaW5rZWQuanNvbi5kYXRhLmVudHJ5LmdhdGVFbmFibGVkLCBmYWxzZSk7CgogICAgLy8gUHJvZ3JlcyB0aWRhayBoaWxhbmcgc2V0ZWxhaCBsaW5rLgogICAgY29uc3QgbWUgPSBhd2FpdCBjYWxsKCJHRVQiLCAiL2F1dGgvbWUiLCBudWxsLCBhLnRva2VuKTsKICAgIGFzc2VydC5lcXVhbChtZS5qc29uLmRhdGEucGxheWVyLndhbGxldEFkZHJlc3MsIFBMQVlFUik7CiAgICBhc3NlcnQuZXF1YWwobWUuanNvbi5kYXRhLnBsYXllci5pZCwgYS5wbGF5ZXIuaWQpOwoKICAgIC8vIFdhbGxldCBzYW1hIGtlIGFrdW4gbGFpbiA9IGJlbnRyb2suCiAgICBjb25zdCBiID0gYXdhaXQgZ3Vlc3QoIldhbGxldER1YSIpOwogICAgY29uc3QgY29uZmxpY3QgPSBhd2FpdCBsaW5rKGIudG9rZW4sIDMpOwogICAgYXNzZXJ0LmVxdWFsKGNvbmZsaWN0LnN0YXR1cywgNDA5KTsKICAgIGFzc2VydC5lcXVhbChjb25mbGljdC5qc29uLmVycm9yLmNvZGUsICJXQUxMRVRfVEFLRU4iKTsKCiAgICAvLyBHYW50aSB3YWxsZXQgdGFucGEgdW5saW5rID0gZGl0b2xhay4KICAgIGNvbnN0IHN3YXAgPSBhd2FpdCBsaW5rKGEudG9rZW4sIDQpOwogICAgYXNzZXJ0LmVxdWFsKHN3YXAuc3RhdHVzLCA0MDkpOwogICAgYXNzZXJ0LmVxdWFsKHN3YXAuanNvbi5lcnJvci5jb2RlLCAiV0FMTEVUX0FMUkVBRFlfTElOS0VEIik7CgogICAgLy8gU2lnbmF0dXJlIHNhbGFoID0gNDAxLgogICAgY29uc3QgY2ggPSBhd2FpdCBjYWxsKCJQT1NUIiwgIi9hdXRoL3dhbGxldC9jaGFsbGVuZ2UiLCB7IGFkZHJlc3M6IE9USEVSIH0sIGIudG9rZW4pOwogICAgY29uc3QgYmFkID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvYXV0aC93YWxsZXQiLCB7CiAgICAgIGFkZHJlc3M6IE9USEVSLCBub25jZTogY2guanNvbi5kYXRhLm5vbmNlLAogICAgICBzaWduYXR1cmU6IHNpZ25NZXNzYWdlKDMsIGNoLmpzb24uZGF0YS5tZXNzYWdlKSwKICAgIH0sIGIudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKGJhZC5zdGF0dXMsIDQwMSk7CgogICAgY29uc3QgdW5saW5rZWQgPSBhd2FpdCBjYWxsKCJQT1NUIiwgIi9hdXRoL3dhbGxldC91bmxpbmsiLCB7fSwgYS50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwodW5saW5rZWQuc3RhdHVzLCAyMDApOwogICAgYXNzZXJ0LmVxdWFsKHVubGlua2VkLmpzb24uZGF0YS53YWxsZXRBZGRyZXNzLCBudWxsKTsKICB9IGZpbmFsbHkgeyBhd2FpdCBhcHAuY2xvc2UoKTsgfQp9KTsKCnRlc3QoImdhdGUgYWt0aWY6IDIgb3duZXIgYnlwYXNzLCBub24tb3duZXIgdW5wYWlkICsgV1Mgam9pbiBkaXRvbGFrIiwgYXN5bmMgKCkgPT4gewogIGNvbnN0IHsgYXBwLCBiYXNlLCBjYWxsLCBndWVzdCwgbGluayB9ID0gYXdhaXQgc3RhcnRBcHAoewogICAgZW50cnlHYXRlRW5hYmxlZDogdHJ1ZSwKICAgIG93bmVyV2FsbGV0czogW09XTkVSMSwgT1dORVIyLCBQTEFZRVJdLCAvLyBrZXRpZ2EgaGFydXMgZGlhYmFpa2FuIGVudiBwYXJzZXI/IG92ZXJyaWRlIGxhbmdzdW5nCiAgfSk7CiAgdHJ5IHsKICAgIC8vIENhdGF0YW46IG92ZXJyaWRlIG1lbGV3YXRpIHBhcnNlcjsgc2VydmVyIG1lbWFrYWkgZGFmdGFyIGFwYSBhZGFueWEsCiAgICAvLyBqYWRpIHVqaSBvd25lciBtZW1ha2FpIGR1YSBwZXJ0YW1hIGRhbiBwZW1haW4gbWVtYWthaSBrdW5jaSA0LgogICAgY29uc3Qgb3duZXIgPSBhd2FpdCBndWVzdCgiT3duZXJTYXR1Iik7CiAgICBjb25zdCBvd25lckxpbmsgPSBhd2FpdCBsaW5rKG93bmVyLnRva2VuLCAxKTsKICAgIGFzc2VydC5lcXVhbChvd25lckxpbmsuanNvbi5kYXRhLmVudHJ5LnN0YXR1cywgIm93bmVyIik7CiAgICBhc3NlcnQuZXF1YWwob3duZXJMaW5rLmpzb24uZGF0YS5lbnRyeS5jYW5QbGF5LCB0cnVlKTsKICAgIGFzc2VydC5lcXVhbChvd25lckxpbmsuanNvbi5kYXRhLmVudHJ5LmlzT3duZXIsIHRydWUpOwoKICAgIGNvbnN0IHBsYXllciA9IGF3YWl0IGd1ZXN0KCJQZW1haW5CYXlhciIpOwogICAgY29uc3QgcGxheWVyTGluayA9IGF3YWl0IGxpbmsocGxheWVyLnRva2VuLCA0KTsKICAgIGFzc2VydC5lcXVhbChwbGF5ZXJMaW5rLmpzb24uZGF0YS5lbnRyeS5zdGF0dXMsICJ1bnBhaWQiKTsKICAgIGFzc2VydC5lcXVhbChwbGF5ZXJMaW5rLmpzb24uZGF0YS5lbnRyeS5jYW5QbGF5LCBmYWxzZSk7CgogICAgLy8gQnVrdGkgYmF5YXIgdGFucGEga29uZmlndXJhc2kgcGVtYmF5YXJhbiA9IHBlbmRpbmcsIGJ1a2FuIHBhaWQuCiAgICBjb25zdCB0eEhhc2ggPSAiMHgiICsgImFiIi5yZXBlYXQoMzIpOwogICAgY29uc3QgcGF5ID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvZW50cnkvcGF5bWVudCIsIHsgdHhIYXNoIH0sIHBsYXllci50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwocGF5LnN0YXR1cywgMjAxKTsKICAgIGFzc2VydC5lcXVhbChwYXkuanNvbi5kYXRhLnZlcmRpY3QsICJwZW5kaW5nIik7CiAgICBhc3NlcnQuZXF1YWwocGF5Lmpzb24uZGF0YS5lbnRyeS5zdGF0dXMsICJwZW5kaW5nIik7CiAgICBhc3NlcnQuZXF1YWwocGF5Lmpzb24uZGF0YS5lbnRyeS5jYW5QbGF5LCBmYWxzZSk7CgogICAgLy8gV1Mgam9pbiBub24tb3duZXIgcGVuZGluZyBkaXRvbGFrIEVOVFJZX1BBWU1FTlRfUkVRVUlSRUQuCiAgICBjb25zdCB3c1VybCA9IGJhc2UucmVwbGFjZSgvXmh0dHAvLCAid3MiKSArICIvd3MiOwogICAgY29uc3QgZXZlbnRzID0gYXdhaXQgbmV3IFByb21pc2UoKHJlc29sdmUsIHJlamVjdCkgPT4gewogICAgICBjb25zdCB3cyA9IG5ldyBXZWJTb2NrZXQod3NVcmwpOwogICAgICBjb25zdCBzZWVuID0gW107CiAgICAgIGNvbnN0IHRpbWVyID0gc2V0VGltZW91dCgoKSA9PiB7IHdzLmNsb3NlKCk7IHJlc29sdmUoc2Vlbik7IH0sIDMwMDApOwogICAgICB3cy5vbm9wZW4gPSAoKSA9PiB3cy5zZW5kKEpTT04uc3RyaW5naWZ5KAogICAgICAgIHsgdHlwZTogImF1dGgiLCBwYXlsb2FkOiB7IHRva2VuOiBwbGF5ZXIudG9rZW4gfSB9KSk7CiAgICAgIHdzLm9ubWVzc2FnZSA9IChtc2cpID0+IHsKICAgICAgICBjb25zdCBldiA9IEpTT04ucGFyc2UoU3RyaW5nKG1zZy5kYXRhKSk7CiAgICAgICAgc2Vlbi5wdXNoKGV2KTsKICAgICAgICBpZiAoZXYudHlwZSA9PT0gImF1dGg6b2siKSB7CiAgICAgICAgICB3cy5zZW5kKEpTT04uc3RyaW5naWZ5KHsgdHlwZTogImpvaW4iLCBwYXlsb2FkOiB7fSB9KSk7CiAgICAgICAgfQogICAgICAgIGlmIChldi50eXBlID09PSAiZXJyb3IiKSB7IGNsZWFyVGltZW91dCh0aW1lcik7IHdzLmNsb3NlKCk7IHJlc29sdmUoc2Vlbik7IH0KICAgICAgfTsKICAgICAgd3Mub25lcnJvciA9IHJlamVjdDsKICAgIH0pOwogICAgYXNzZXJ0Lm9rKGV2ZW50cy5zb21lKChlKSA9PiBlLnR5cGUgPT09ICJlcnJvciIKICAgICAgJiYgZS5wYXlsb2FkLmNvZGUgPT09ICJFTlRSWV9QQVlNRU5UX1JFUVVJUkVEIiksIEpTT04uc3RyaW5naWZ5KGV2ZW50cykpOwogIH0gZmluYWxseSB7IGF3YWl0IGFwcC5jbG9zZSgpOyB9Cn0pOwoKdGVzdCgicGVtYmF5YXJhbiB0ZXJ2ZXJpZmlrYXNpIHZpYSBSUEMgbW9jaywgdHggc2FsYWggcGVuZXJpbWEgZGl0b2xhayIsIGFzeW5jICgpID0+IHsKICBjb25zdCByZWNpcGllbnQgPSBhZGRyZXNzT2YoOSk7CiAgY29uc3QgZ29vZFR4ID0gIjB4IiArICJjZCIucmVwZWF0KDMyKTsKICBjb25zdCBiYWRUeCA9ICIweCIgKyAiZWYiLnJlcGVhdCgzMik7CiAgY29uc3QgcnBjID0gY3JlYXRlU2VydmVyKChyZXEsIHJlcykgPT4gewogICAgbGV0IHJhdyA9ICIiOwogICAgcmVxLm9uKCJkYXRhIiwgKGMpID0+IHsgcmF3ICs9IGM7IH0pOwogICAgcmVxLm9uKCJlbmQiLCAoKSA9PiB7CiAgICAgIGNvbnN0IHsgbWV0aG9kLCBwYXJhbXMgfSA9IEpTT04ucGFyc2UocmF3KTsKICAgICAgbGV0IHJlc3VsdCA9IG51bGw7CiAgICAgIGlmIChtZXRob2QgPT09ICJldGhfY2hhaW5JZCIpIHJlc3VsdCA9ICIweDEyMzQiOwogICAgICBlbHNlIGlmIChtZXRob2QgPT09ICJldGhfZ2V0VHJhbnNhY3Rpb25CeUhhc2giKSB7CiAgICAgICAgcmVzdWx0ID0gewogICAgICAgICAgZnJvbTogUExBWUVSLAogICAgICAgICAgdG86IHBhcmFtc1swXSA9PT0gZ29vZFR4ID8gcmVjaXBpZW50IDogT1RIRVIsCiAgICAgICAgICB2YWx1ZTogIjB4IiArICgyXzAwMF8wMDBfMDAwXzAwMF8wMDBuKS50b1N0cmluZygxNiksCiAgICAgICAgfTsKICAgICAgfSBlbHNlIGlmIChtZXRob2QgPT09ICJldGhfZ2V0VHJhbnNhY3Rpb25SZWNlaXB0IikgcmVzdWx0ID0geyBzdGF0dXM6ICIweDEiIH07CiAgICAgIHJlcy5zZXRIZWFkZXIoImNvbnRlbnQtdHlwZSIsICJhcHBsaWNhdGlvbi9qc29uIik7CiAgICAgIHJlcy5lbmQoSlNPTi5zdHJpbmdpZnkoeyBqc29ucnBjOiAiMi4wIiwgaWQ6IDEsIHJlc3VsdCB9KSk7CiAgICB9KTsKICB9KTsKICBhd2FpdCBuZXcgUHJvbWlzZSgocikgPT4gcnBjLmxpc3RlbigwLCAiMTI3LjAuMC4xIiwgcikpOwogIGNvbnN0IHsgYXBwLCBjYWxsLCBndWVzdCwgbGluayB9ID0gYXdhaXQgc3RhcnRBcHAoewogICAgZW50cnlHYXRlRW5hYmxlZDogdHJ1ZSwKICAgIG93bmVyV2FsbGV0czogW09XTkVSMSwgT1dORVIyXSwKICAgIGVudHJ5UnBjVXJsOiBgaHR0cDovLzEyNy4wLjAuMToke3JwYy5hZGRyZXNzKCkucG9ydH1gLAogICAgZW50cnlDaGFpbklkOiAweDEyMzQsCiAgICBlbnRyeVJlY2lwaWVudDogcmVjaXBpZW50LAogICAgZW50cnlNaW5XZWk6ICIxMDAwMDAwMDAwMDAwMDAwIiwKICB9KTsKICB0cnkgewogICAgY29uc3QgcGxheWVyID0gYXdhaXQgZ3Vlc3QoIlBlbWFpbkx1bmFzIik7CiAgICBhd2FpdCBsaW5rKHBsYXllci50b2tlbiwgMyk7CiAgICBjb25zdCBiYWQgPSBhd2FpdCBjYWxsKCJQT1NUIiwgIi9lbnRyeS9wYXltZW50IiwgeyB0eEhhc2g6IGJhZFR4IH0sIHBsYXllci50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwoYmFkLmpzb24uZGF0YS52ZXJkaWN0LCAicmVqZWN0ZWQiKTsKICAgIGFzc2VydC5lcXVhbChiYWQuanNvbi5kYXRhLmVudHJ5LnN0YXR1cywgInVucGFpZCIpOwogICAgY29uc3QgZ29vZCA9IGF3YWl0IGNhbGwoIlBPU1QiLCAiL2VudHJ5L3BheW1lbnQiLCB7IHR4SGFzaDogZ29vZFR4IH0sIHBsYXllci50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwoZ29vZC5qc29uLmRhdGEudmVyZGljdCwgInZlcmlmaWVkIiwgSlNPTi5zdHJpbmdpZnkoZ29vZC5qc29uKSk7CiAgICBhc3NlcnQuZXF1YWwoZ29vZC5qc29uLmRhdGEuZW50cnkuc3RhdHVzLCAicGFpZCIpOwogICAgYXNzZXJ0LmVxdWFsKGdvb2QuanNvbi5kYXRhLmVudHJ5LmNhblBsYXksIHRydWUpOwogICAgLy8gVHggeWFuZyBzYW1hIHRpZGFrIGJpc2EgZGlrbGFpbSBha3VuIGxhaW4uCiAgICBjb25zdCB0aGllZiA9IGF3YWl0IGd1ZXN0KCJQZW5jdXJpVHgiKTsKICAgIGF3YWl0IGxpbmsodGhpZWYudG9rZW4sIDQpOwogICAgY29uc3Qgc3RvbGVuID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvZW50cnkvcGF5bWVudCIsIHsgdHhIYXNoOiBnb29kVHggfSwgdGhpZWYudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKHN0b2xlbi5zdGF0dXMsIDQwOSk7CiAgICBhc3NlcnQuZXF1YWwoc3RvbGVuLmpzb24uZXJyb3IuY29kZSwgIlRYX1RBS0VOIik7CiAgfSBmaW5hbGx5IHsgYXdhaXQgYXBwLmNsb3NlKCk7IHJwYy5jbG9zZSgpOyB9Cn0pOwoKLy8gLS0tIFF1b3RlIGVudHJ5ICQyIG1lbmdpa3V0aSBFVEgvVVNEIChtb2NrIGhhcmdhICsgbW9jayBSUEMgNDY2MykgLS0tCgpmdW5jdGlvbiBtb2NrUHJpY2VTZXJ2ZXIoaGFuZGxlcikgewogIHJldHVybiBuZXcgUHJvbWlzZSgocmVzb2x2ZSkgPT4gewogICAgY29uc3Qgc3J2ID0gY3JlYXRlU2VydmVyKGhhbmRsZXIpOwogICAgc3J2Lmxpc3RlbigwLCAiMTI3LjAuMC4xIiwgKCkgPT4KICAgICAgcmVzb2x2ZSh7IHNydiwgdXJsOiBgaHR0cDovLzEyNy4wLjAuMToke3Nydi5hZGRyZXNzKCkucG9ydH0vcHJpY2VgIH0pKTsKICB9KTsKfQpjb25zdCBjb2luYmFzZVByaWNlID0gKGFtb3VudCkgPT4gKHJlcSwgcmVzKSA9PiB7CiAgcmVzLnNldEhlYWRlcigiY29udGVudC10eXBlIiwgImFwcGxpY2F0aW9uL2pzb24iKTsKICByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHsgZGF0YTogeyBhbW91bnQsIGJhc2U6ICJFVEgiLCBjdXJyZW5jeTogIlVTRCIgfSB9KSk7Cn07Ci8qKiBSUEMgbW9jazogdHhzID0gTWFwIHR4SGFzaCAtPiB7ZnJvbSx0byx2YWx1ZVdlaSxibG9ja1RpbWVTZWN9ICovCmZ1bmN0aW9uIG1vY2tScGNTZXJ2ZXIodHhzLCBjaGFpbklkID0gNDY2MykgewogIHJldHVybiBuZXcgUHJvbWlzZSgocmVzb2x2ZSkgPT4gewogICAgY29uc3Qgc3J2ID0gY3JlYXRlU2VydmVyKChyZXEsIHJlcykgPT4gewogICAgICBsZXQgcmF3ID0gIiI7CiAgICAgIHJlcS5vbigiZGF0YSIsIChjKSA9PiB7IHJhdyArPSBjOyB9KTsKICAgICAgcmVxLm9uKCJlbmQiLCAoKSA9PiB7CiAgICAgICAgY29uc3QgeyBtZXRob2QsIHBhcmFtcyB9ID0gSlNPTi5wYXJzZShyYXcpOwogICAgICAgIGxldCByZXN1bHQgPSBudWxsOwogICAgICAgIGlmIChtZXRob2QgPT09ICJldGhfY2hhaW5JZCIpIHJlc3VsdCA9ICIweCIgKyBjaGFpbklkLnRvU3RyaW5nKDE2KTsKICAgICAgICBlbHNlIGlmIChtZXRob2QgPT09ICJldGhfZ2V0VHJhbnNhY3Rpb25CeUhhc2giKSB7CiAgICAgICAgICBjb25zdCB0eCA9IHR4cy5nZXQocGFyYW1zWzBdKTsKICAgICAgICAgIHJlc3VsdCA9IHR4ID8gewogICAgICAgICAgICBmcm9tOiB0eC5mcm9tLCB0bzogdHgudG8sCiAgICAgICAgICAgIHZhbHVlOiAiMHgiICsgdHgudmFsdWVXZWkudG9TdHJpbmcoMTYpLCBibG9ja051bWJlcjogIjB4MTAiLAogICAgICAgICAgfSA6IG51bGw7CiAgICAgICAgfSBlbHNlIGlmIChtZXRob2QgPT09ICJldGhfZ2V0VHJhbnNhY3Rpb25SZWNlaXB0IikgewogICAgICAgICAgcmVzdWx0ID0gdHhzLmhhcyhwYXJhbXNbMF0pID8geyBzdGF0dXM6ICIweDEiLCBibG9ja051bWJlcjogIjB4MTAiIH0gOiBudWxsOwogICAgICAgIH0gZWxzZSBpZiAobWV0aG9kID09PSAiZXRoX2dldEJsb2NrQnlOdW1iZXIiKSB7CiAgICAgICAgICBjb25zdCB0eCA9IFsuLi50eHMudmFsdWVzKCldWzBdOwogICAgICAgICAgY29uc3QgdHMgPSB0eD8uYmxvY2tUaW1lU2VjID8/IE1hdGguZmxvb3IoRGF0ZS5ub3coKSAvIDEwMDApOwogICAgICAgICAgcmVzdWx0ID0geyB0aW1lc3RhbXA6ICIweCIgKyB0cy50b1N0cmluZygxNikgfTsKICAgICAgICB9CiAgICAgICAgcmVzLnNldEhlYWRlcigiY29udGVudC10eXBlIiwgImFwcGxpY2F0aW9uL2pzb24iKTsKICAgICAgICByZXMuZW5kKEpTT04uc3RyaW5naWZ5KHsganNvbnJwYzogIjIuMCIsIGlkOiAxLCByZXN1bHQgfSkpOwogICAgICB9KTsKICAgIH0pOwogICAgc3J2Lmxpc3RlbigwLCAiMTI3LjAuMC4xIiwgKCkgPT4KICAgICAgcmVzb2x2ZSh7IHNydiwgdXJsOiBgaHR0cDovLzEyNy4wLjAuMToke3Nydi5hZGRyZXNzKCkucG9ydH1gIH0pKTsKICB9KTsKfQpjb25zdCB0eEhhc2hPZiA9IChieXRlKSA9PiAiMHgiICsgYnl0ZS5yZXBlYXQoMzIpOwoKdGVzdCgicXVvdGUgJDIrYnVmZmVyMSw1JSBAIEVUSCAkNDAwMCA9IDAuMDAwNTA3NSBFVEggVFRMMTIwOyBiYXlhciBwYXMgbHVuYXMsICQyIHBlcnNpcyBkaXRvbGFrLCBsZWJpaCBsdW5hcywgcmV1c2UgNDA5IiwgYXN5bmMgKCkgPT4gewogIGNvbnN0IHJlY2lwaWVudCA9IGFkZHJlc3NPZig5KTsKICBjb25zdCBwcmljZSA9IGF3YWl0IG1vY2tQcmljZVNlcnZlcihjb2luYmFzZVByaWNlKCI0MDAwLjAwIikpOwogIGNvbnN0IGV4YWN0VHggPSB0eEhhc2hPZigiMTEiKSwgdW5kZXJUeCA9IHR4SGFzaE9mKCIyMiIpLCBvdmVyVHggPSB0eEhhc2hPZigiMzMiKTsKICBjb25zdCBxdW90ZVdlaSA9IDUwN181MDBfMDAwXzAwMF8wMDBuOyAvLyBjZWlsKCQyLDAzLyQ0MDAwKjFlMTgpCiAgY29uc3QgZXhhY3RUd29Eb2xsYXJXZWkgPSA1MDBfMDAwXzAwMF8wMDBfMDAwbjsKICBjb25zdCBycGMgPSBhd2FpdCBtb2NrUnBjU2VydmVyKG5ldyBNYXAoWwogICAgW2V4YWN0VHgsIHsgZnJvbTogUExBWUVSLCB0bzogcmVjaXBpZW50LCB2YWx1ZVdlaTogcXVvdGVXZWkgfV0sCiAgICBbdW5kZXJUeCwgeyBmcm9tOiBPVEhFUiwgdG86IHJlY2lwaWVudCwgdmFsdWVXZWk6IGV4YWN0VHdvRG9sbGFyV2VpIH1dLAogICAgW292ZXJUeCwgeyBmcm9tOiBhZGRyZXNzT2YoNSksIHRvOiByZWNpcGllbnQsIHZhbHVlV2VpOiBxdW90ZVdlaSArIDEyMzQ1biB9XSwKICBdKSk7CiAgY29uc3QgeyBhcHAsIGNhbGwsIGd1ZXN0LCBsaW5rIH0gPSBhd2FpdCBzdGFydEFwcCh7CiAgICBlbnRyeUdhdGVFbmFibGVkOiB0cnVlLCBvd25lcldhbGxldHM6IFtPV05FUjEsIE9XTkVSMl0sCiAgICBlbnRyeVJwY1VybDogcnBjLnVybCwgZW50cnlDaGFpbklkOiA0NjYzLCBlbnRyeVJlY2lwaWVudDogcmVjaXBpZW50LAogICAgZW50cnlNaW5XZWk6ICIiLCBlbnRyeVByaWNlVXNkOiAyLCBlbnRyeVByaWNlU291cmNlVXJsOiBwcmljZS51cmwsCiAgICBlbnRyeVByaWNlQ2FjaGVTZWNvbmRzOiA0NSwgLy8gVFRMICsgc2xpcHBhZ2UgZGVmYXVsdDogMTIwIGR0aywgMTUwIGJwcwogIH0pOwogIHRyeSB7CiAgICBjb25zdCBwbGF5ZXIgPSBhd2FpdCBndWVzdCgiUXVvdGVQYXMiKTsKICAgIGF3YWl0IGxpbmsocGxheWVyLnRva2VuLCAzKTsKICAgIGNvbnN0IHEgPSBhd2FpdCBjYWxsKCJHRVQiLCAiL2VudHJ5L3F1b3RlIiwgbnVsbCwgcGxheWVyLnRva2VuKTsKICAgIGFzc2VydC5lcXVhbChxLnN0YXR1cywgMjAwLCBKU09OLnN0cmluZ2lmeShxLmpzb24pKTsKICAgIGNvbnN0IHF1b3RlID0gcS5qc29uLmRhdGEucXVvdGU7CiAgICBhc3NlcnQuZXF1YWwocXVvdGUucHJpY2VVc2QsIDIpOwogICAgYXNzZXJ0LmVxdWFsKHF1b3RlLmV0aFVzZFByaWNlLCA0MDAwKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5zbGlwcGFnZUJwcywgMTUwKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5idWZmZXJlZFByaWNlVXNkLCAyLjAzKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5hbW91bnRXZWksICI1MDc1MDAwMDAwMDAwMDAiKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5hbW91bnRFdGgsICIwLjAwMDUwNzUiKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5jaGFpbklkLCA0NjYzKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5yZWNpcGllbnQsIHJlY2lwaWVudCk7CiAgICBhc3NlcnQuZXF1YWwocXVvdGUucGF5bWVudFJlcXVpcmVkLCB0cnVlKTsKICAgIGFzc2VydC5lcXVhbChxdW90ZS5wdWJsaWNScGNVcmwsICJodHRwczovL3JwYy5tYWlubmV0LmNoYWluLnJvYmluaG9vZC5jb20iKTsKICAgIGNvbnN0IHR0bE1zID0gRGF0ZS5wYXJzZShxdW90ZS5leHBpcmVzQXQpIC0gRGF0ZS5wYXJzZShxdW90ZS5xdW90ZWRBdCk7CiAgICBhc3NlcnQub2sodHRsTXMgPj0gMTE5XzAwMCAmJiB0dGxNcyA8PSAxMjFfMDAwLCBgdHRsICR7dHRsTXN9YCk7CiAgICBhc3NlcnQuZXF1YWwocS5qc29uLmRhdGEuZW50cnkucGF5bWVudC5wcmljZVVzZCwgMik7CiAgICBhc3NlcnQuZXF1YWwocS5qc29uLmRhdGEuZW50cnkucGF5bWVudC5jb25maWd1cmVkLCB0cnVlKTsKCiAgICBjb25zdCBleGFjdCA9IGF3YWl0IGNhbGwoIlBPU1QiLCAiL2VudHJ5L3BheW1lbnQiLCB7IHR4SGFzaDogZXhhY3RUeCB9LCBwbGF5ZXIudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKGV4YWN0Lmpzb24uZGF0YS52ZXJkaWN0LCAidmVyaWZpZWQiLCBKU09OLnN0cmluZ2lmeShleGFjdC5qc29uKSk7CiAgICBhc3NlcnQuZXF1YWwoZXhhY3QuanNvbi5kYXRhLmVudHJ5LnN0YXR1cywgInBhaWQiKTsKCiAgICAvLyBUeCBsdW5hcyB0aWRhayBiaXNhIGRpa2xhaW0gYWt1biBsYWluLgogICAgY29uc3QgdGhpZWYgPSBhd2FpdCBndWVzdCgiUXVvdGVNYWxpbmciKTsKICAgIGF3YWl0IGxpbmsodGhpZWYudG9rZW4sIDQpOwogICAgY29uc3Qgc3RvbGVuID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvZW50cnkvcGF5bWVudCIsIHsgdHhIYXNoOiBleGFjdFR4IH0sIHRoaWVmLnRva2VuKTsKICAgIGFzc2VydC5lcXVhbChzdG9sZW4uc3RhdHVzLCA0MDkpOwogICAgYXNzZXJ0LmVxdWFsKHN0b2xlbi5qc29uLmVycm9yLmNvZGUsICJUWF9UQUtFTiIpOwoKICAgIC8vIEJheWFyICQyIHBlcnNpcyB0YW5wYSBidWZmZXIgPSBkaSBiYXdhaCBxdW90ZSBiZXJidWZmZXIsIHJlamVjdGVkLgogICAgYXdhaXQgY2FsbCgiR0VUIiwgIi9lbnRyeS9xdW90ZSIsIG51bGwsIHRoaWVmLnRva2VuKTsKICAgIGNvbnN0IHVuZGVyID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvZW50cnkvcGF5bWVudCIsIHsgdHhIYXNoOiB1bmRlclR4IH0sIHRoaWVmLnRva2VuKTsKICAgIGFzc2VydC5lcXVhbCh1bmRlci5qc29uLmRhdGEudmVyZGljdCwgInJlamVjdGVkIiwgSlNPTi5zdHJpbmdpZnkodW5kZXIuanNvbikpOwogICAgYXNzZXJ0LmVxdWFsKHVuZGVyLmpzb24uZGF0YS5lbnRyeS5zdGF0dXMsICJ1bnBhaWQiKTsKCiAgICAvLyBCYXlhciBsZWJpaCBkYXJpIHF1b3RlID0gdmVyaWZpZWQuCiAgICBjb25zdCBvdmVyID0gYXdhaXQgZ3Vlc3QoIlF1b3RlTGViaWgiKTsKICAgIGF3YWl0IGxpbmsob3Zlci50b2tlbiwgNSk7CiAgICBhd2FpdCBjYWxsKCJHRVQiLCAiL2VudHJ5L3F1b3RlIiwgbnVsbCwgb3Zlci50b2tlbik7CiAgICBjb25zdCBvdmVyUGF5ID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvZW50cnkvcGF5bWVudCIsIHsgdHhIYXNoOiBvdmVyVHggfSwgb3Zlci50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwob3ZlclBheS5qc29uLmRhdGEudmVyZGljdCwgInZlcmlmaWVkIiwgSlNPTi5zdHJpbmdpZnkob3ZlclBheS5qc29uKSk7CiAgICBhc3NlcnQuZXF1YWwob3ZlclBheS5qc29uLmRhdGEuZW50cnkuc3RhdHVzLCAicGFpZCIpOwoKICAgIC8vIE93bmVyIGJvbGVoIHF1b3RlIHRhcGkgcGF5bWVudFJlcXVpcmVkPWZhbHNlLgogICAgY29uc3Qgb3duZXIgPSBhd2FpdCBndWVzdCgiUXVvdGVPd25lciIpOwogICAgYXdhaXQgbGluayhvd25lci50b2tlbiwgMSk7CiAgICBjb25zdCBvcSA9IGF3YWl0IGNhbGwoIkdFVCIsICIvZW50cnkvcXVvdGUiLCBudWxsLCBvd25lci50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwob3Euc3RhdHVzLCAyMDApOwogICAgYXNzZXJ0LmVxdWFsKG9xLmpzb24uZGF0YS5xdW90ZS5wYXltZW50UmVxdWlyZWQsIGZhbHNlKTsKICAgIGFzc2VydC5lcXVhbChvcS5qc29uLmRhdGEuZW50cnkuc3RhdHVzLCAib3duZXIiKTsKICB9IGZpbmFsbHkgeyBhd2FpdCBhcHAuY2xvc2UoKTsgcHJpY2Uuc3J2LmNsb3NlKCk7IHJwYy5zcnYuY2xvc2UoKTsgfQp9KTsKCnRlc3QoInF1b3RlIGtlZGFsdXdhcnNhOiBibG9rIGRhbGFtIFRUTCB0ZXRhcCBsdW5hczsgdGFucGEgcXVvdGUgdmFsaWQgZGl0b2xhayBtaW50YSBxdW90ZSBiYXJ1IiwgYXN5bmMgKCkgPT4gewogIGNvbnN0IHJlY2lwaWVudCA9IGFkZHJlc3NPZig5KTsKICBjb25zdCBwcmljZSA9IGF3YWl0IG1vY2tQcmljZVNlcnZlcihjb2luYmFzZVByaWNlKCIyMDAwIikpOwogIGNvbnN0IGluVHRsVHggPSB0eEhhc2hPZigiNDQiKSwgbm9RdW90ZVR4ID0gdHhIYXNoT2YoIjU1Iik7CiAgY29uc3QgdHhzID0gbmV3IE1hcChbCiAgICBbaW5UdGxUeCwgeyBmcm9tOiBQTEFZRVIsIHRvOiByZWNpcGllbnQsIHZhbHVlV2VpOiAxXzAxNV8wMDBfMDAwXzAwMF8wMDBuIH1dLAogICAgW25vUXVvdGVUeCwgeyBmcm9tOiBPVEhFUiwgdG86IHJlY2lwaWVudCwgdmFsdWVXZWk6IDFfMDE1XzAwMF8wMDBfMDAwXzAwMG4gfV0sCiAgXSk7CiAgY29uc3QgcnBjID0gYXdhaXQgbW9ja1JwY1NlcnZlcih0eHMpOwogIGNvbnN0IHsgYXBwLCBjYWxsLCBndWVzdCwgbGluayB9ID0gYXdhaXQgc3RhcnRBcHAoewogICAgZW50cnlHYXRlRW5hYmxlZDogdHJ1ZSwgb3duZXJXYWxsZXRzOiBbT1dORVIxLCBPV05FUjJdLAogICAgZW50cnlScGNVcmw6IHJwYy51cmwsIGVudHJ5Q2hhaW5JZDogNDY2MywgZW50cnlSZWNpcGllbnQ6IHJlY2lwaWVudCwKICAgIGVudHJ5TWluV2VpOiAiIiwgZW50cnlQcmljZVVzZDogMiwgZW50cnlQcmljZVNvdXJjZVVybDogcHJpY2UudXJsLAogICAgZW50cnlRdW90ZVR0bFNlY29uZHM6IDEsIGVudHJ5UHJpY2VDYWNoZVNlY29uZHM6IDAsCiAgfSk7CiAgdHJ5IHsKICAgIGNvbnN0IHBsYXllciA9IGF3YWl0IGd1ZXN0KCJRdW90ZUV4cGlyeSIpOwogICAgYXdhaXQgbGluayhwbGF5ZXIudG9rZW4sIDMpOwogICAgY29uc3QgcSA9IGF3YWl0IGNhbGwoIkdFVCIsICIvZW50cnkvcXVvdGUiLCBudWxsLCBwbGF5ZXIudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKHEuanNvbi5kYXRhLnF1b3RlLmFtb3VudFdlaSwgIjEwMTUwMDAwMDAwMDAwMDAiKTsgLy8gJDIsMDMvJDIwMDAKICAgIC8vIEJsb2sgdHggbWFzdWsgc2FhdCBxdW90ZSBtYXNpaCBiZXJsYWt1LCBidWt0aSBkaWtpcmltIHNldGVsYWggZXhwaXJ5LgogICAgdHhzLmdldChpblR0bFR4KS5ibG9ja1RpbWVTZWMgPQogICAgICBNYXRoLmZsb29yKERhdGUucGFyc2UocS5qc29uLmRhdGEucXVvdGUucXVvdGVkQXQpIC8gMTAwMCk7CiAgICBhd2FpdCBuZXcgUHJvbWlzZSgocikgPT4gc2V0VGltZW91dChyLCAxMjAwKSk7CiAgICBjb25zdCBsYXRlID0gYXdhaXQgY2FsbCgiUE9TVCIsICIvZW50cnkvcGF5bWVudCIsIHsgdHhIYXNoOiBpblR0bFR4IH0sIHBsYXllci50b2tlbik7CiAgICBhc3NlcnQuZXF1YWwobGF0ZS5qc29uLmRhdGEudmVyZGljdCwgInZlcmlmaWVkIiwgSlNPTi5zdHJpbmdpZnkobGF0ZS5qc29uKSk7CgogICAgLy8gQWt1biB0YW5wYSBxdW90ZSBzYW1hIHNla2FsaSArIHRhbnBhIGZhbGxiYWNrID0gcmVqZWN0ZWQsIGJ1a2FuIGx1bmFzLgogICAgY29uc3Qgbm9RdW90ZSA9IGF3YWl0IGd1ZXN0KCJUYW5wYVF1b3RlIik7CiAgICBhd2FpdCBsaW5rKG5vUXVvdGUudG9rZW4sIDQpOwogICAgdHhzLmdldChub1F1b3RlVHgpLmJsb2NrVGltZVNlYyA9IE1hdGguZmxvb3IoRGF0ZS5ub3coKSAvIDEwMDApOwogICAgLy8gbW9jayBibG9jayBtZW1ha2FpIHR4IHBlcnRhbWEgZGkgTWFwOyBwYWthaSB0eCBpbmkgc2ViYWdhaSBzYXR1LXNhdHVueWEKICAgIHR4cy5kZWxldGUoaW5UdGxUeCk7CiAgICBjb25zdCByZWplY3RlZCA9IGF3YWl0IGNhbGwoIlBPU1QiLCAiL2VudHJ5L3BheW1lbnQiLCB7IHR4SGFzaDogbm9RdW90ZVR4IH0sIG5vUXVvdGUudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKHJlamVjdGVkLmpzb24uZGF0YS52ZXJkaWN0LCAicmVqZWN0ZWQiLCBKU09OLnN0cmluZ2lmeShyZWplY3RlZC5qc29uKSk7CiAgICBhc3NlcnQubWF0Y2gocmVqZWN0ZWQuanNvbi5kYXRhLnJlYXNvbiwgL3F1b3RlLyk7CiAgICBhc3NlcnQuZXF1YWwocmVqZWN0ZWQuanNvbi5kYXRhLmVudHJ5LmNhblBsYXksIGZhbHNlKTsKICB9IGZpbmFsbHkgeyBhd2FpdCBhcHAuY2xvc2UoKTsgcHJpY2Uuc3J2LmNsb3NlKCk7IHJwYy5zcnYuY2xvc2UoKTsgfQp9KTsKCnRlc3QoInN1bWJlciBoYXJnYSBtYXRpOiA1MDMgUFJJQ0VfVU5BVkFJTEFCTEUganVqdXI7IGRlbmdhbiBFTlRSWV9NSU5fV0VJIGphZGkgcXVvdGUgZmFsbGJhY2sgYmVybGFiZWwiLCBhc3luYyAoKSA9PiB7CiAgY29uc3QgcmVjaXBpZW50ID0gYWRkcmVzc09mKDkpOwogIGNvbnN0IGRlYWQgPSBhd2FpdCBtb2NrUHJpY2VTZXJ2ZXIoKHJlcSwgcmVzKSA9PiB7CiAgICByZXMuc3RhdHVzQ29kZSA9IDUwMDsgcmVzLmVuZCgiYm9vbSIpOwogIH0pOwogIGNvbnN0IGJhc2UgPSB7CiAgICBlbnRyeUdhdGVFbmFibGVkOiB0cnVlLCBvd25lcldhbGxldHM6IFtPV05FUjEsIE9XTkVSMl0sCiAgICBlbnRyeVJwY1VybDogImh0dHA6Ly8xMjcuMC4wLjE6MSIsIGVudHJ5Q2hhaW5JZDogNDY2MywKICAgIGVudHJ5UmVjaXBpZW50OiByZWNpcGllbnQsIGVudHJ5UHJpY2VVc2Q6IDIsCiAgICBlbnRyeVByaWNlU291cmNlVXJsOiBkZWFkLnVybCwgZW50cnlQcmljZUNhY2hlU2Vjb25kczogMCwKICB9OwogIGNvbnN0IG5vRmFsbGJhY2sgPSBhd2FpdCBzdGFydEFwcCh7IC4uLmJhc2UsIGVudHJ5TWluV2VpOiAiIiB9KTsKICB0cnkgewogICAgY29uc3QgcCA9IGF3YWl0IG5vRmFsbGJhY2suZ3Vlc3QoIkhhcmdhTWF0aSIpOwogICAgYXdhaXQgbm9GYWxsYmFjay5saW5rKHAudG9rZW4sIDMpOwogICAgY29uc3QgcSA9IGF3YWl0IG5vRmFsbGJhY2suY2FsbCgiR0VUIiwgIi9lbnRyeS9xdW90ZSIsIG51bGwsIHAudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKHEuc3RhdHVzLCA1MDMsIEpTT04uc3RyaW5naWZ5KHEuanNvbikpOwogICAgYXNzZXJ0LmVxdWFsKHEuanNvbi5lcnJvci5jb2RlLCAiUFJJQ0VfVU5BVkFJTEFCTEUiKTsKICB9IGZpbmFsbHkgeyBhd2FpdCBub0ZhbGxiYWNrLmFwcC5jbG9zZSgpOyB9CgogIGNvbnN0IHdpdGhGYWxsYmFjayA9IGF3YWl0IHN0YXJ0QXBwKHsgLi4uYmFzZSwgZW50cnlNaW5XZWk6ICI3MDAwMDAwMDAwMDAwMDAiIH0pOwogIHRyeSB7CiAgICBjb25zdCBwID0gYXdhaXQgd2l0aEZhbGxiYWNrLmd1ZXN0KCJIYXJnYUZhbGxiYWNrIik7CiAgICBhd2FpdCB3aXRoRmFsbGJhY2subGluayhwLnRva2VuLCAzKTsKICAgIGNvbnN0IHEgPSBhd2FpdCB3aXRoRmFsbGJhY2suY2FsbCgiR0VUIiwgIi9lbnRyeS9xdW90ZSIsIG51bGwsIHAudG9rZW4pOwogICAgYXNzZXJ0LmVxdWFsKHEuc3RhdHVzLCAyMDAsIEpTT04uc3RyaW5naWZ5KHEuanNvbikpOwogICAgYXNzZXJ0LmVxdWFsKHEuanNvbi5kYXRhLnF1b3RlLnNvdXJjZSwgImZhbGxiYWNrX21pbl93ZWkiKTsKICAgIGFzc2VydC5lcXVhbChxLmpzb24uZGF0YS5xdW90ZS5hbW91bnRXZWksICI3MDAwMDAwMDAwMDAwMDAiKTsKICAgIGFzc2VydC5lcXVhbChxLmpzb24uZGF0YS5xdW90ZS5ldGhVc2RQcmljZSwgbnVsbCk7CiAgfSBmaW5hbGx5IHsgYXdhaXQgd2l0aEZhbGxiYWNrLmFwcC5jbG9zZSgpOyBkZWFkLnNydi5jbG9zZSgpOyB9Cn0pOwo=
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { buildApp } from "../dist/app.js";
+import { loadEnv } from "../dist/config/env.js";
+import { keccak256, recoverAddress, toHex } from "../dist/lib/wallet-crypto.js";
+import { addressOf, signMessage } from "./helpers/wallet-sign.mjs";
+
+const OWNER1 = addressOf(1);
+const OWNER2 = addressOf(2);
+const PLAYER = addressOf(3);
+const OTHER = addressOf(4);
+
+async function startApp(overrides = {}) {
+  const app = await buildApp(loadEnv({
+    databasePath: ":memory:", nodeEnv: "test", port: 0, ...overrides,
+  }));
+  await app.listen({ port: 0, host: "127.0.0.1" });
+  const base = `http://127.0.0.1:${app.server.address().port}`;
+  const call = async (method, path, body, token) => {
+    const res = await fetch(base + path, {
+      method,
+      headers: {
+        "content-type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, json: await res.json() };
+  };
+  const guest = async (nickname) => {
+    const r = await call("POST", "/auth/guest", { nickname });
+    assert.equal(r.status, 201, JSON.stringify(r.json));
+    return r.json.data;
+  };
+  const link = async (token, privateKey) => {
+    const address = addressOf(privateKey);
+    const ch = await call("POST", "/auth/wallet/challenge", { address }, token);
+    assert.equal(ch.status, 200, JSON.stringify(ch.json));
+    const signature = signMessage(privateKey, ch.json.data.message);
+    return call("POST", "/auth/wallet",
+      { address, signature, nonce: ch.json.data.nonce }, token);
+  };
+  return { app, base, call, guest, link };
+}
+
+test("keccak + recovery EIP-191 valid/invalid", () => {
+  assert.equal(toHex(keccak256(new Uint8Array())),
+    "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470");
+  assert.equal(OWNER1, "0x7e5f4552091a69125d5dfcb7b8c2659029395bdf");
+  const sig = signMessage(1, "halo strike harbor");
+  assert.equal(recoverAddress("halo strike harbor", sig), OWNER1);
+  assert.notEqual(recoverAddress("pesan lain", sig), OWNER1);
+  assert.equal(recoverAddress("halo strike harbor", "0x1234"), null);
+  const tampered = sig.slice(0, -2) + (sig.endsWith("1b") ? "1c" : "1b");
+  assert.notEqual(recoverAddress("halo strike harbor", tampered), OWNER1);
+});
+
+test("OWNER_WALLETS parser: maks 2, lowercase, invalid ditolak", () => {
+  const prev = process.env.OWNER_WALLETS;
+  try {
+    process.env.OWNER_WALLETS = `${OWNER1.toUpperCase()}, ${OWNER2}, ${PLAYER}`;
+    assert.deepEqual(loadEnv({ databasePath: ":memory:" }).ownerWallets, [OWNER1, OWNER2]);
+    process.env.OWNER_WALLETS = "bukan-alamat";
+    assert.throws(() => loadEnv({ databasePath: ":memory:" }), /OWNER_WALLETS/);
+  } finally {
+    if (prev === undefined) delete process.env.OWNER_WALLETS;
+    else process.env.OWNER_WALLETS = prev;
+  }
+});
+
+test("beta default: link wallet, free_beta, bentrok ditolak, unlink", async () => {
+  const { app, call, guest, link } = await startApp();
+  try {
+    const a = await guest("WalletSatu");
+    const linked = await link(a.token, 3);
+    assert.equal(linked.status, 200, JSON.stringify(linked.json));
+    assert.equal(linked.json.data.walletAddress, PLAYER);
+    assert.equal(linked.json.data.entry.status, "free_beta");
+    assert.equal(linked.json.data.entry.canPlay, true);
+    assert.equal(linked.json.data.entry.gateEnabled, false);
+
+    // Progres tidak hilang setelah link.
+    const me = await call("GET", "/auth/me", null, a.token);
+    assert.equal(me.json.data.player.walletAddress, PLAYER);
+    assert.equal(me.json.data.player.id, a.player.id);
+
+    // Wallet sama ke akun lain = bentrok.
+    const b = await guest("WalletDua");
+    const conflict = await link(b.token, 3);
+    assert.equal(conflict.status, 409);
+    assert.equal(conflict.json.error.code, "WALLET_TAKEN");
+
+    // Ganti wallet tanpa unlink = ditolak.
+    const swap = await link(a.token, 4);
+    assert.equal(swap.status, 409);
+    assert.equal(swap.json.error.code, "WALLET_ALREADY_LINKED");
+
+    // Signature salah = 401.
+    const ch = await call("POST", "/auth/wallet/challenge", { address: OTHER }, b.token);
+    const bad = await call("POST", "/auth/wallet", {
+      address: OTHER, nonce: ch.json.data.nonce,
+      signature: signMessage(3, ch.json.data.message),
+    }, b.token);
+    assert.equal(bad.status, 401);
+
+    const unlinked = await call("POST", "/auth/wallet/unlink", {}, a.token);
+    assert.equal(unlinked.status, 200);
+    assert.equal(unlinked.json.data.walletAddress, null);
+  } finally { await app.close(); }
+});
+
+test("gate aktif: 2 owner bypass, non-owner unpaid + WS join ditolak", async () => {
+  const { app, base, call, guest, link } = await startApp({
+    entryGateEnabled: true,
+    ownerWallets: [OWNER1, OWNER2, PLAYER], // ketiga harus diabaikan env parser? override langsung
+  });
+  try {
+    // Catatan: override melewati parser; server memakai daftar apa adanya,
+    // jadi uji owner memakai dua pertama dan pemain memakai kunci 4.
+    const owner = await guest("OwnerSatu");
+    const ownerLink = await link(owner.token, 1);
+    assert.equal(ownerLink.json.data.entry.status, "owner");
+    assert.equal(ownerLink.json.data.entry.canPlay, true);
+    assert.equal(ownerLink.json.data.entry.isOwner, true);
+
+    const player = await guest("PemainBayar");
+    const playerLink = await link(player.token, 4);
+    assert.equal(playerLink.json.data.entry.status, "unpaid");
+    assert.equal(playerLink.json.data.entry.canPlay, false);
+
+    // Bukti bayar tanpa konfigurasi pembayaran = pending, bukan paid.
+    const txHash = "0x" + "ab".repeat(32);
+    const pay = await call("POST", "/entry/payment", { txHash }, player.token);
+    assert.equal(pay.status, 201);
+    assert.equal(pay.json.data.verdict, "pending");
+    assert.equal(pay.json.data.entry.status, "pending");
+    assert.equal(pay.json.data.entry.canPlay, false);
+
+    // WS join non-owner pending ditolak ENTRY_PAYMENT_REQUIRED.
+    const wsUrl = base.replace(/^http/, "ws") + "/ws";
+    const events = await new Promise((resolve, reject) => {
+      const ws = new WebSocket(wsUrl);
+      const seen = [];
+      const timer = setTimeout(() => { ws.close(); resolve(seen); }, 3000);
+      ws.onopen = () => ws.send(JSON.stringify(
+        { type: "auth", payload: { token: player.token } }));
+      ws.onmessage = (msg) => {
+        const ev = JSON.parse(String(msg.data));
+        seen.push(ev);
+        if (ev.type === "auth:ok") {
+          ws.send(JSON.stringify({ type: "join", payload: {} }));
+        }
+        if (ev.type === "error") { clearTimeout(timer); ws.close(); resolve(seen); }
+      };
+      ws.onerror = reject;
+    });
+    assert.ok(events.some((e) => e.type === "error"
+      && e.payload.code === "ENTRY_PAYMENT_REQUIRED"), JSON.stringify(events));
+  } finally { await app.close(); }
+});
+
+test("pembayaran terverifikasi via RPC mock, tx salah penerima ditolak", async () => {
+  const recipient = addressOf(9);
+  const goodTx = "0x" + "cd".repeat(32);
+  const badTx = "0x" + "ef".repeat(32);
+  const rpc = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => { raw += c; });
+    req.on("end", () => {
+      const { method, params } = JSON.parse(raw);
+      let result = null;
+      if (method === "eth_chainId") result = "0x1234";
+      else if (method === "eth_getTransactionByHash") {
+        result = {
+          from: PLAYER,
+          to: params[0] === goodTx ? recipient : OTHER,
+          value: "0x" + (2_000_000_000_000_000n).toString(16),
+        };
+      } else if (method === "eth_getTransactionReceipt") result = { status: "0x1" };
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+    });
+  });
+  await new Promise((r) => rpc.listen(0, "127.0.0.1", r));
+  const { app, call, guest, link } = await startApp({
+    entryGateEnabled: true,
+    ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: `http://127.0.0.1:${rpc.address().port}`,
+    entryChainId: 0x1234,
+    entryRecipient: recipient,
+    entryMinWei: "1000000000000000",
+  });
+  try {
+    const player = await guest("PemainLunas");
+    await link(player.token, 3);
+    const bad = await call("POST", "/entry/payment", { txHash: badTx }, player.token);
+    assert.equal(bad.json.data.verdict, "rejected");
+    assert.equal(bad.json.data.entry.status, "unpaid");
+    const good = await call("POST", "/entry/payment", { txHash: goodTx }, player.token);
+    assert.equal(good.json.data.verdict, "verified", JSON.stringify(good.json));
+    assert.equal(good.json.data.entry.status, "paid");
+    assert.equal(good.json.data.entry.canPlay, true);
+    // Tx yang sama tidak bisa diklaim akun lain.
+    const thief = await guest("PencuriTx");
+    await link(thief.token, 4);
+    const stolen = await call("POST", "/entry/payment", { txHash: goodTx }, thief.token);
+    assert.equal(stolen.status, 409);
+    assert.equal(stolen.json.error.code, "TX_TAKEN");
+  } finally { await app.close(); rpc.close(); }
+});
+
+// --- Quote entry $2 mengikuti ETH/USD (mock harga + mock RPC 4663) ---
+
+function mockPriceServer(handler) {
+  return new Promise((resolve) => {
+    const srv = createServer(handler);
+    srv.listen(0, "127.0.0.1", () =>
+      resolve({ srv, url: `http://127.0.0.1:${srv.address().port}/price` }));
+  });
+}
+const coinbasePrice = (amount) => (req, res) => {
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify({ data: { amount, base: "ETH", currency: "USD" } }));
+};
+/** RPC mock: txs = Map txHash -> {from,to,valueWei,blockTimeSec} */
+function mockRpcServer(txs, chainId = 4663) {
+  return new Promise((resolve) => {
+    const srv = createServer((req, res) => {
+      let raw = "";
+      req.on("data", (c) => { raw += c; });
+      req.on("end", () => {
+        const { method, params } = JSON.parse(raw);
+        let result = null;
+        if (method === "eth_chainId") result = "0x" + chainId.toString(16);
+        else if (method === "eth_getTransactionByHash") {
+          const tx = txs.get(params[0]);
+          result = tx ? {
+            from: tx.from, to: tx.to,
+            value: "0x" + tx.valueWei.toString(16), blockNumber: "0x10",
+          } : null;
+        } else if (method === "eth_getTransactionReceipt") {
+          result = txs.has(params[0]) ? { status: "0x1", blockNumber: "0x10" } : null;
+        } else if (method === "eth_getBlockByNumber") {
+          const tx = [...txs.values()][0];
+          const ts = tx?.blockTimeSec ?? Math.floor(Date.now() / 1000);
+          result = { timestamp: "0x" + ts.toString(16) };
+        }
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+      });
+    });
+    srv.listen(0, "127.0.0.1", () =>
+      resolve({ srv, url: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+const txHashOf = (byte) => "0x" + byte.repeat(32);
+
+test("quote $2+buffer1,5% @ ETH $4000 = 0.0005075 ETH TTL120; bayar pas lunas, $2 persis ditolak, lebih lunas, reuse 409", async () => {
+  const recipient = addressOf(9);
+  const price = await mockPriceServer(coinbasePrice("4000.00"));
+  const exactTx = txHashOf("11"), underTx = txHashOf("22"), overTx = txHashOf("33");
+  const quoteWei = 507_500_000_000_000n; // ceil($2,03/$4000*1e18)
+  const exactTwoDollarWei = 500_000_000_000_000n;
+  const rpc = await mockRpcServer(new Map([
+    [exactTx, { from: PLAYER, to: recipient, valueWei: quoteWei }],
+    [underTx, { from: OTHER, to: recipient, valueWei: exactTwoDollarWei }],
+    [overTx, { from: addressOf(5), to: recipient, valueWei: quoteWei + 12345n }],
+  ]));
+  const { app, call, guest, link } = await startApp({
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: rpc.url, entryChainId: 4663, entryRecipient: recipient,
+    entryMinWei: "", entryPriceUsd: 2, entryPriceSourceUrl: price.url,
+    entryPriceCacheSeconds: 45, // TTL + slippage default: 120 dtk, 150 bps
+  });
+  try {
+    const player = await guest("QuotePas");
+    await link(player.token, 3);
+    const q = await call("GET", "/entry/quote", null, player.token);
+    assert.equal(q.status, 200, JSON.stringify(q.json));
+    const quote = q.json.data.quote;
+    assert.equal(quote.priceUsd, 2);
+    assert.equal(quote.ethUsdPrice, 4000);
+    assert.equal(quote.slippageBps, 150);
+    assert.equal(quote.bufferedPriceUsd, 2.03);
+    assert.equal(quote.amountWei, "507500000000000");
+    assert.equal(quote.amountEth, "0.0005075");
+    assert.equal(quote.chainId, 4663);
+    assert.equal(quote.recipient, recipient);
+    assert.equal(quote.paymentRequired, true);
+    assert.equal(quote.publicRpcUrl, "https://rpc.mainnet.chain.robinhood.com");
+    const ttlMs = Date.parse(quote.expiresAt) - Date.parse(quote.quotedAt);
+    assert.ok(ttlMs >= 119_000 && ttlMs <= 121_000, `ttl ${ttlMs}`);
+    assert.equal(q.json.data.entry.payment.priceUsd, 2);
+    assert.equal(q.json.data.entry.payment.configured, true);
+
+    const exact = await call("POST", "/entry/payment", { txHash: exactTx }, player.token);
+    assert.equal(exact.json.data.verdict, "verified", JSON.stringify(exact.json));
+    assert.equal(exact.json.data.entry.status, "paid");
+
+    // Tx lunas tidak bisa diklaim akun lain.
+    const thief = await guest("QuoteMaling");
+    await link(thief.token, 4);
+    const stolen = await call("POST", "/entry/payment", { txHash: exactTx }, thief.token);
+    assert.equal(stolen.status, 409);
+    assert.equal(stolen.json.error.code, "TX_TAKEN");
+
+    // Bayar $2 persis tanpa buffer = di bawah quote berbuffer, rejected.
+    await call("GET", "/entry/quote", null, thief.token);
+    const under = await call("POST", "/entry/payment", { txHash: underTx }, thief.token);
+    assert.equal(under.json.data.verdict, "rejected", JSON.stringify(under.json));
+    assert.equal(under.json.data.entry.status, "unpaid");
+
+    // Bayar lebih dari quote = verified.
+    const over = await guest("QuoteLebih");
+    await link(over.token, 5);
+    await call("GET", "/entry/quote", null, over.token);
+    const overPay = await call("POST", "/entry/payment", { txHash: overTx }, over.token);
+    assert.equal(overPay.json.data.verdict, "verified", JSON.stringify(overPay.json));
+    assert.equal(overPay.json.data.entry.status, "paid");
+
+    // Owner boleh quote tapi paymentRequired=false.
+    const owner = await guest("QuoteOwner");
+    await link(owner.token, 1);
+    const oq = await call("GET", "/entry/quote", null, owner.token);
+    assert.equal(oq.status, 200);
+    assert.equal(oq.json.data.quote.paymentRequired, false);
+    assert.equal(oq.json.data.entry.status, "owner");
+  } finally { await app.close(); price.srv.close(); rpc.srv.close(); }
+});
+
+test("quote kedaluwarsa: blok dalam TTL tetap lunas; tanpa quote valid ditolak minta quote baru", async () => {
+  const recipient = addressOf(9);
+  const price = await mockPriceServer(coinbasePrice("2000"));
+  const inTtlTx = txHashOf("44"), noQuoteTx = txHashOf("55");
+  const txs = new Map([
+    [inTtlTx, { from: PLAYER, to: recipient, valueWei: 1_015_000_000_000_000n }],
+    [noQuoteTx, { from: OTHER, to: recipient, valueWei: 1_015_000_000_000_000n }],
+  ]);
+  const rpc = await mockRpcServer(txs);
+  const { app, call, guest, link } = await startApp({
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: rpc.url, entryChainId: 4663, entryRecipient: recipient,
+    entryMinWei: "", entryPriceUsd: 2, entryPriceSourceUrl: price.url,
+    entryQuoteTtlSeconds: 1, entryPriceCacheSeconds: 0,
+  });
+  try {
+    const player = await guest("QuoteExpiry");
+    await link(player.token, 3);
+    const q = await call("GET", "/entry/quote", null, player.token);
+    assert.equal(q.json.data.quote.amountWei, "1015000000000000"); // $2,03/$2000
+    // Blok tx masuk saat quote masih berlaku, bukti dikirim setelah expiry.
+    txs.get(inTtlTx).blockTimeSec =
+      Math.floor(Date.parse(q.json.data.quote.quotedAt) / 1000);
+    await new Promise((r) => setTimeout(r, 1200));
+    const late = await call("POST", "/entry/payment", { txHash: inTtlTx }, player.token);
+    assert.equal(late.json.data.verdict, "verified", JSON.stringify(late.json));
+
+    // Akun tanpa quote sama sekali + tanpa fallback = rejected, bukan lunas.
+    const noQuote = await guest("TanpaQuote");
+    await link(noQuote.token, 4);
+    txs.get(noQuoteTx).blockTimeSec = Math.floor(Date.now() / 1000);
+    // mock block memakai tx pertama di Map; pakai tx ini sebagai satu-satunya
+    txs.delete(inTtlTx);
+    const rejected = await call("POST", "/entry/payment", { txHash: noQuoteTx }, noQuote.token);
+    assert.equal(rejected.json.data.verdict, "rejected", JSON.stringify(rejected.json));
+    assert.match(rejected.json.data.reason, /quote/);
+    assert.equal(rejected.json.data.entry.canPlay, false);
+  } finally { await app.close(); price.srv.close(); rpc.srv.close(); }
+});
+
+test("sumber harga mati: 503 PRICE_UNAVAILABLE jujur; dengan ENTRY_MIN_WEI jadi quote fallback berlabel", async () => {
+  const recipient = addressOf(9);
+  const dead = await mockPriceServer((req, res) => {
+    res.statusCode = 500; res.end("boom");
+  });
+  const base = {
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: "http://127.0.0.1:1", entryChainId: 4663,
+    entryRecipient: recipient, entryPriceUsd: 2,
+    entryPriceSourceUrl: dead.url, entryPriceCacheSeconds: 0,
+  };
+  const noFallback = await startApp({ ...base, entryMinWei: "" });
+  try {
+    const p = await noFallback.guest("HargaMati");
+    await noFallback.link(p.token, 3);
+    const q = await noFallback.call("GET", "/entry/quote", null, p.token);
+    assert.equal(q.status, 503, JSON.stringify(q.json));
+    assert.equal(q.json.error.code, "PRICE_UNAVAILABLE");
+  } finally { await noFallback.app.close(); }
+
+  const withFallback = await startApp({ ...base, entryMinWei: "700000000000000" });
+  try {
+    const p = await withFallback.guest("HargaFallback");
+    await withFallback.link(p.token, 3);
+    const q = await withFallback.call("GET", "/entry/quote", null, p.token);
+    assert.equal(q.status, 200, JSON.stringify(q.json));
+    assert.equal(q.json.data.quote.source, "fallback_min_wei");
+    assert.equal(q.json.data.quote.amountWei, "700000000000000");
+    assert.equal(q.json.data.quote.ethUsdPrice, null);
+  } finally { await withFallback.app.close(); dead.srv.close(); }
+});
