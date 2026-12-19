@@ -225,6 +225,9 @@ export function createNetClient(options = {}) {
     request("/auth/wallet", { method: "POST", body: { address, signature, nonce } });
   const unlinkWallet = () => request("/auth/wallet/unlink", { method: "POST", body: {} });
   const entryStatus = () => request("/entry/status");
+  // Quote entry $2 mengikuti ETH/USD terkini: { quote, entry }.
+  // quote.amountWei = jumlah transfer; gas dibayar terpisah oleh pengirim.
+  const entryQuote = () => request("/entry/quote");
   const submitEntryPayment = (txHash) =>
     request("/entry/payment", { method: "POST", body: { txHash } });
 
@@ -473,6 +476,7 @@ export function createNetClient(options = {}) {
     linkWallet,
     unlinkWallet,
     entryStatus,
+    entryQuote,
     submitEntryPayment,
     connectWallet,
     connectWs,
