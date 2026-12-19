@@ -1,0 +1,151 @@
+# CI dasar Strike Harbor.
+#
+# Sifatnya sengaja toleran di tahap awal ini:
+# - Job per app hanya berjalan bila package.json app tersebut ada.
+# - `npm ci` dipakai bila package-lock.json ada, selain itu `npm install`.
+# - Script typecheck/build dijalankan dengan --if-present, jadi job
+#   tidak gagal hanya karena script-nya belum dibuat.
+#
+# TODO: sesuaikan setelah struktur apps/packages final — misalnya
+# tambahkan lint/test, kunci versi Node, aktifkan cache npm
+# (cache-dependency-path per app), dan hapus toleransi --if-present
+# agar script yang hilang benar-benar menggagalkan CI.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: apps/api
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: hashFiles('apps/api/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # TODO: aktifkan cache npm setelah package-lock.json stabil:
+          # cache: npm
+          # cache-dependency-path: apps/api/package-lock.json
+
+      # API mengimpor @strike-harbor/shared dari packages/shared, yang
+      # entry point-nya menunjuk ke dist/ hasil build (dist/ tidak
+      # di-commit). Jadi shared harus di-build dulu di job ini, kalau
+      # tidak typecheck/build API gagal di fresh clone.
+      - name: Build packages/shared (dependency API)
+        if: hashFiles('apps/api/package.json') != ''
+        working-directory: packages/shared
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run build
+
+      - name: Install dependencies
+        if: hashFiles('apps/api/package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Typecheck (bila script ada)
+        if: hashFiles('apps/api/package.json') != ''
+        run: npm run --if-present typecheck
+
+      - name: Build (bila script ada)
+        if: hashFiles('apps/api/package.json') != ''
+        run: npm run --if-present build
+
+  shared:
+    name: packages/shared
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/shared
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: hashFiles('packages/shared/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # TODO: aktifkan cache npm setelah package-lock.json stabil:
+          # cache: npm
+          # cache-dependency-path: packages/shared/package-lock.json
+
+      - name: Install dependencies
+        if: hashFiles('packages/shared/package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Typecheck (bila script ada)
+        if: hashFiles('packages/shared/package.json') != ''
+        run: npm run --if-present typecheck
+
+      - name: Build (bila script ada)
+        if: hashFiles('packages/shared/package.json') != ''
+        run: npm run --if-present build
+
+  web:
+    name: apps/web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: hashFiles('apps/web/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # TODO: aktifkan cache npm setelah package-lock.json stabil:
+          # cache: npm
+          # cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        if: hashFiles('apps/web/package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Typecheck (bila script ada)
+        if: hashFiles('apps/web/package.json') != ''
+        run: npm run --if-present typecheck
+
+      - name: Build (bila script ada)
+        if: hashFiles('apps/web/package.json') != ''
+        run: npm run --if-present build

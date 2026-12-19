@@ -1,0 +1,79 @@
+# ============================================================
+# Strike Harbor — .gitignore
+# Catatan: file ini hanya mengabaikan hasil generate, secret,
+# dan file lokal. Jangan tambahkan pola yang bisa menyembunyikan
+# source code (mis. *.ts, *.json) tanpa diskusi dulu.
+# ============================================================
+
+# ---------- Dependencies ----------
+node_modules/
+.pnp
+.pnp.js
+
+# ---------- Hasil build ----------
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# ---------- Environment & secret ----------
+# Semua varian .env diabaikan, KECUALI contoh/template-nya.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+
+# ---------- Log ----------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- File legacy original ----------
+# File HTML original game berukuran ±9,6 MB disimpan lokal di
+# docs/legacy/ sebagai referensi ekstraksi. SENGAJA tidak
+# di-commit: ukuran sebesar itu membengkakkan repo (bloat)
+# untuk semua yang clone, sulit di-diff/review, dan sekali
+# masuk riwayat git sulit dikeluarkan lagi. Isinya sudah
+# diekstrak ke apps/web. Bila perlu dibagikan/diarshipkan,
+# gunakan penyimpanan di luar git (release asset, cloud
+# storage, atau Git LFS). Lihat README bagian
+# "File legacy original".
+docs/legacy/*.html
+
+# ---------- OS ----------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---------- Editor & IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ---------- Lain-lain ----------
+# File sementara / hasil unduhan lokal
+*.tmp
+*.temp
+tmp/
+temp/
