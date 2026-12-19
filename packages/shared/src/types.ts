@@ -1,12 +1,9 @@
 /**
  * Core domain types shared between apps/web and apps/api.
- *
- * TODO: sesuaikan field-field di bawah dengan data game asli
- * (hasil ekstraksi frontend single-file) begitu strukturnya final.
- * Anggap file ini kontrak awal, bukan sumber kebenaran final.
+ * B0 (2026-12-19): disamakan dengan data game asli dari blueprint +
+ * bundle frontend (40 spesies, 5 rod, 5 bait, 4 tier kapal).
  */
 
-/** Tier kelangkaan ikan/item, dari paling umum sampai paling langka. */
 export const RARITIES = [
   "common",
   "uncommon",
@@ -21,54 +18,52 @@ export type Rarity = (typeof RARITIES)[number];
 export interface Player {
   id: string;
   username: string;
-  /** Alamat wallet Web3, null kalau belum connect wallet. */
   walletAddress: string | null;
+  characterId: string;
   level: number;
   xp: number;
-  /** Mata uang in-game (soft currency). TODO: samakan nama dengan game asli. */
   coins: number;
-  createdAt: string; // ISO 8601
-  updatedAt: string; // ISO 8601
+  energy: number;
+  tutorialStep: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
-/** Definisi spesies ikan (data statis game, bukan milik pemain). */
 export interface FishSpecies {
   id: string;
   name: string;
   rarity: Rarity;
-  /** Berat dasar dalam kg. TODO: sesuaikan satuan/range dengan game asli. */
-  baseWeightKg: number;
-  /** Harga jual dasar dalam coins. */
+  /** Bobot peluang relatif saat roll (w di data game asli). */
+  weight: number;
+  /** Harga jual dasar (coins) sebelum modifier berat. DRAFT ekonomi. */
   baseValue: number;
-  /** TODO: tambahkan field visual (sprite/icon) setelah aset final. */
-  iconUrl?: string;
+  minWeightKg: number;
+  maxWeightKg: number;
+  model: string;
+  spots: readonly string[];
+  boss?: boolean;
 }
 
-/** Satu ikan/item konkret di inventory pemain. */
 export interface InventoryItem {
   id: string;
   playerId: string;
   speciesId: string;
   rarity: Rarity;
   weightKg: number;
-  /** Nilai jual hasil hitungan server (baseValue x modifier). */
   value: number;
-  caughtAt: string; // ISO 8601
-  /** TODO: modifier mutasi/shiny dsb. kalau game asli punya. */
-  isShiny?: boolean;
+  caughtAt: string;
 }
 
 export interface LeaderboardEntry {
   rank: number;
   playerId: string;
   username: string;
-  /** Skor utama. TODO: tentukan metriknya (total tangkapan? ikan terberat? coins?). */
+  /** Metrik: total XP (score), pendukung bestCatchKg. */
   score: number;
-  /** Metrik pendukung opsional, mis. ikan terberat (kg). */
+  level: number;
   bestCatchKg?: number;
 }
 
-/** Envelope respons API yang konsisten untuk semua endpoint. */
 export type ApiResponse<T> =
   | { success: true; data: T }
   | { success: false; error: ApiError };
@@ -86,16 +81,79 @@ export interface Paginated<T> {
   offset: number;
 }
 
-/**
- * Event realtime (WebSocket). Format wire: JSON { type, payload }.
- * TODO: lengkapi sesuai kebutuhan gameplay (catch broadcast, event cuaca, dll).
- */
+export interface PublicPlayer {
+  playerId: string;
+  username: string;
+  characterId: string;
+  level: number;
+  pos: [number, number, number];
+  rotY: number;
+  state: string;
+}
+
+export interface MarketListing {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  speciesId: string;
+  rarity: Rarity;
+  weightKg: number;
+  price: number;
+  status: "active" | "sold" | "cancelled" | "expired";
+  createdAt: string;
+}
+
+export interface QuestInfo {
+  id: string;
+  kind: "daily" | "shared";
+  title: string;
+  target: number;
+  progress: number;
+  rewardCoins: number;
+  claimed: boolean;
+  endsAt: string;
+}
+
+/** Event realtime (WebSocket). Format wire: JSON { type, payload }. */
 export type ClientEvent =
   | { type: "ping"; payload?: { ts: number } }
+  | { type: "auth"; payload: { token: string } }
+  | { type: "join"; payload?: { characterId?: string } }
+  | {
+      type: "move";
+      payload: { pos: [number, number, number]; rotY: number; state: string };
+    }
+  | { type: "fishing:cast"; payload: { spotId: string; power?: number } }
+  | { type: "fishing:hook"; payload?: Record<string, never> }
+  | { type: "fishing:land"; payload?: Record<string, never> }
+  | { type: "chat:send"; payload: { text: string } }
+  | { type: "emote"; payload: { emoteId: string } }
   | { type: "catch:attempt"; payload: { spotId: string } };
 
 export type ServerEvent =
   | { type: "pong"; payload: { ts: number } }
   | { type: "welcome"; payload: { serverTime: string } }
+  | { type: "auth:ok"; payload: { player: Player } }
+  | { type: "world:snapshot"; payload: { players: PublicPlayer[] } }
+  | { type: "player:join"; payload: { player: PublicPlayer } }
+  | { type: "player:leave"; payload: { playerId: string } }
+  | {
+      type: "player:move";
+      payload: {
+        playerId: string;
+        pos: [number, number, number];
+        rotY: number;
+        state: string;
+      };
+    }
+  | { type: "fishing:state"; payload: { playerId: string; phase: string } }
+  | { type: "fishing:bite"; payload: { windowMs: number } }
   | { type: "catch:result"; payload: { item: InventoryItem } }
+  | {
+      type: "catch:broadcast";
+      payload: { username: string; speciesId: string; rarity: Rarity };
+    }
+  | { type: "chat:message"; payload: { username: string; text: string; ts: string } }
+  | { type: "market:update"; payload: { listings: MarketListing[] } }
+  | { type: "quest:update"; payload: { shared: QuestInfo } }
   | { type: "error"; payload: ApiError };
