@@ -1,8 +1,12 @@
 # Strike Harbor API
 
-Backend Strike Harbor (Web3 Catch & Collect): REST API + WebSocket realtime.
-Scaffold awal — `GET /health`, `GET /leaderboard` (daftar kosong), dan
-WebSocket ping/pong sudah jalan; endpoint lain masih stub `501`.
+Backend Strike Harbor: REST API + WebSocket realtime.
+**B1 parity inti (19 Des 2026, migrasi Fastify ACC pemilik):** guest +
+session token opaque, save/load, inventory, shop buy/sell, shared market,
+quest harian+shared, leaderboard, WS auth/join/snapshot/move 10Hz +
+teleport reject/chat/fishing cast-hook-land dengan roll server + pity,
+rate limit, audit log, idempotency operasi ekonomi. Register/login email
+(B3) dan wallet (B6) masih stub `501`. Lihat `docs/BACKEND_BLUEPRINT.md`.
 
 ## Keputusan stack
 
@@ -13,17 +17,18 @@ WebSocket ping/pong sudah jalan; endpoint lain masih stub `501`.
   `{ websocket: true }`), jadi lebih simpel daripada memasang server `ws`
   terpisah dan mengurus upgrade HTTP manual.
 - **TypeScript + tsx** untuk dev (`tsx watch`, tanpa build step), `tsc`
-  untuk build produksi. ESM (`"type": "module"`), Node >= 20.
+  untuk build produksi. ESM (`"type": "module"`), Node >= 22.5.
 - **Tanpa dotenv**: pakai `process.loadEnvFile()` bawaan Node.
-- **Belum ada database**: interface repository disiapkan di `src/db/`
-  (rencana & alasan di `src/db/README.md`).
+- **SQLite via `node:sqlite`** (bawaan Node ≥22.5, tanpa native build):
+  skema + repository nyata di `src/db/database.ts`, file default
+  `data/strike-harbor.db` (env `DATABASE_URL`).
 - Types/konstanta bersama dari `packages/shared` (`@strike-harbor/shared`),
   terdaftar sebagai dependency `file:../../packages/shared`. Kalau root
   monorepo nanti pakai workspaces, ganti versinya jadi `*`/`workspace:*`.
 
 ## Cara jalan
 
-Prasyarat: Node >= 20.
+Prasyarat: Node >= 22.5.
 
 ```bash
 # 1. Build package shared dulu (API mengimpor hasil build-nya)
@@ -45,7 +50,7 @@ curl http://localhost:3001/health
 # {"status":"ok","uptimeSeconds":3,"version":"0.1.0","timestamp":"..."}
 ```
 
-Script lain: `npm run typecheck`, `npm run build`, `npm start`
+Script lain: `npm run typecheck`, `npm run build`, `npm test`, `npm start`
 (jalankan hasil build `dist/`).
 
 ## Endpoint
