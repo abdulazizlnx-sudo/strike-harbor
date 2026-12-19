@@ -218,6 +218,42 @@ export function createNetClient(options = {}) {
   const getQuests = () => request("/quests");
   const getLeaderboard = (limit = 50, offset = 0) =>
     request(`/leaderboard?limit=${limit}&offset=${offset}`, { auth: false });
+  // --- Wallet + entry gate --------------------------------------------------
+  const walletChallenge = (address) =>
+    request("/auth/wallet/challenge", { method: "POST", body: { address } });
+  const linkWallet = (address, signature, nonce) =>
+    request("/auth/wallet", { method: "POST", body: { address, signature, nonce } });
+  const unlinkWallet = () => request("/auth/wallet/unlink", { method: "POST", body: {} });
+  const entryStatus = () => request("/entry/status");
+  const submitEntryPayment = (txHash) =>
+    request("/entry/payment", { method: "POST", body: { txHash } });
+
+  /**
+   * Connect wallet browser (EIP-1193 window.ethereum): minta akun,
+   * ambil challenge dari server, personal_sign, link ke akun guest
+   * yang sedang login. Butuh sesi dulu (ensureSession/start adapter).
+   * Mengembalikan { walletAddress, entry }.
+   */
+  async function connectWallet(ethereum = globalThis.ethereum) {
+    if (!ethereum?.request) {
+      throw new ApiError("NO_WALLET", "Wallet browser tidak ditemukan (install MetaMask dsb)");
+    }
+    if (!token) throw new ApiError("NO_TOKEN", "Masuk game dulu (START) sebelum connect wallet");
+    const accounts = await ethereum.request({ method: "eth_requestAccounts" });
+    const address = String(accounts?.[0] ?? "").toLowerCase();
+    if (!/^0x[0-9a-f]{40}$/.test(address)) {
+      throw new ApiError("NO_ACCOUNT", "Wallet tidak memberi alamat akun");
+    }
+    const { nonce, message } = await walletChallenge(address);
+    const signature = await ethereum.request({
+      method: "personal_sign", params: [message, address],
+    });
+    const data = await linkWallet(address, signature, nonce);
+    if (player) player = { ...player, walletAddress: data.walletAddress };
+    emit("wallet", data);
+    return data;
+  }
+
   const shopBuy = (itemId) =>
     request("/shop/buy", { method: "POST", body: { itemId }, idempotencyKey: randomKey() });
 
@@ -433,6 +469,12 @@ export function createNetClient(options = {}) {
     getQuests,
     getLeaderboard,
     shopBuy,
+    walletChallenge,
+    linkWallet,
+    unlinkWallet,
+    entryStatus,
+    submitEntryPayment,
+    connectWallet,
     connectWs,
     disconnect,
     sendMove,
