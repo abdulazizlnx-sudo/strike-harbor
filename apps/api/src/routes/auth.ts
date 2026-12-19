@@ -9,7 +9,7 @@ import { fail, notImplemented, ok } from "../lib/responses.js";
  * nickname bentrok ditolak bila sudah ada sesi aktif pemiliknya — pemain lama
  * masuk lagi dengan token tersimpan; nickname tanpa sesi aktif boleh diambil
  * ulang dan mendapat token baru, progres nickname itu terbawa).
- * Register/login email = B3, wallet = B6 (placeholder 501 dipertahankan).
+ * Register/login email = B3. Wallet + entry gate di routes/wallet.ts.
  */
 export async function authRoutes(app: FastifyInstance, ctx: Ctx): Promise<void> {
   app.post<{ Body: { nickname?: string; characterId?: string } }>(
@@ -60,5 +60,4 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx): Promise<void> 
 
   app.post("/auth/register", async (_req, reply) => notImplemented(reply, "POST /auth/register (B3)"));
   app.post("/auth/login", async (_req, reply) => notImplemented(reply, "POST /auth/login (B3)"));
-  app.post("/auth/wallet", async (_req, reply) => notImplemented(reply, "POST /auth/wallet (B6, menunggu keputusan pemilik)"));
 }
