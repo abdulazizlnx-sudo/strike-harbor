@@ -1,10 +1,9 @@
 import type { InventoryItem, LeaderboardEntry, Player } from "@strike-harbor/shared";
 
 /**
- * Interface repository (pattern sederhana): service bergantung ke interface
- * ini, bukan ke database konkret. Implementasi nyata (Postgres/SQLite/dll)
- * dibuat di folder ini nanti dan di-inject saat app dibangun.
- * Lihat README.md di folder ini untuk rencana DB.
+ * Interface repository scaffold lama. Implementasi B1 yang dipakai runtime
+ * adalah GameDb di database.ts (SQLite node:sqlite); interface ini disimpan
+ * sebagai referensi kontrak bila nanti pindah Postgres. Lihat README.md.
  */
 
 export interface PlayerRepository {
