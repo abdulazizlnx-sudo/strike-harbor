@@ -7,10 +7,11 @@ export interface Env {
   port: number;
   host: string;
   corsOrigins: string[];
-  databaseUrl: string | null;
-  jwtSecret: string | null;
+  /** Path file SQLite (DATABASE_URL=file:... atau path polos). */
+  databasePath: string;
   appVersion: string;
   nodeEnv: string;
+  maxPlayers: number;
 }
 
 function parsePort(raw: string | undefined): number {
@@ -21,25 +22,22 @@ function parsePort(raw: string | undefined): number {
   return port;
 }
 
-export function loadEnv(): Env {
-  // Muat .env kalau ada; di produksi env biasanya dari platform, jadi abaikan error.
+export function loadEnv(overrides: Partial<Env> = {}): Env {
   try {
     process.loadEnvFile();
   } catch {
     // tidak ada file .env — pakai process.env apa adanya
   }
-
+  const rawDb = process.env.DATABASE_URL ?? "data/strike-harbor.db";
   return {
     port: parsePort(process.env.PORT),
     host: process.env.HOST ?? "0.0.0.0",
     corsOrigins: (process.env.CORS_ORIGIN ?? "http://localhost:5173")
-      .split(",")
-      .map((origin) => origin.trim())
-      .filter(Boolean),
-    // Placeholder untuk tahap berikutnya; belum wajib di scaffold ini.
-    databaseUrl: process.env.DATABASE_URL ?? null,
-    jwtSecret: process.env.JWT_SECRET ?? null,
+      .split(",").map((o) => o.trim()).filter(Boolean),
+    databasePath: rawDb.startsWith("file:") ? rawDb.slice(5) : rawDb,
     appVersion: process.env.APP_VERSION ?? "0.1.0",
     nodeEnv: process.env.NODE_ENV ?? "development",
+    maxPlayers: Math.max(1, Number(process.env.MAX_PLAYERS ?? "80") || 80),
+    ...overrides,
   };
 }
