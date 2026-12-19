@@ -26,7 +26,7 @@ export async function authRoutes(app: FastifyInstance, ctx: Ctx): Promise<void> 
       },
     },
     async (request, reply) => {
-      if (rateLimited(`auth:${request.ip}`, 60)) {
+      if (rateLimited(ctx, `auth:${request.ip}`, 60)) {
         return fail(reply, 429, "RATE_LIMITED", "Terlalu banyak percobaan masuk");
       }
       const nickname = request.body.nickname!.trim();
