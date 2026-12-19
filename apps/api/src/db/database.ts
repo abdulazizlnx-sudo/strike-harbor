@@ -63,6 +63,19 @@ CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT, player_id TEXT, action TEXT NOT NULL,
   delta_coins INTEGER NOT NULL DEFAULT 0, detail TEXT, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wallet_challenges (
+  nonce TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id),
+  wallet_address TEXT NOT NULL, message TEXT NOT NULL,
+  expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS entry_payments (
+  id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id),
+  wallet_address TEXT NOT NULL, tx_hash TEXT NOT NULL UNIQUE,
+  season TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
+  amount_wei TEXT, chain_id INTEGER, detail TEXT,
+  created_at TEXT NOT NULL, verified_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_entry_player ON entry_payments(player_id, created_at);
 CREATE TABLE IF NOT EXISTS idempotency_keys (
   key TEXT PRIMARY KEY, player_id TEXT NOT NULL, response TEXT NOT NULL, created_at TEXT NOT NULL
 );
@@ -135,6 +148,65 @@ export class GameDb {
       .get(hashToken(token)) as { player_id: string; expires_at: string } | undefined;
     if (!row || row.expires_at < nowIso()) return null;
     return this.getPlayer(row.player_id);
+  }
+  // --- wallet + entry ---
+  getPlayerByWallet(address: string): PlayerRow | null {
+    return (this.db.prepare("SELECT * FROM players WHERE wallet_address=?")
+      .get(address) as PlayerRow | undefined) ?? null;
+  }
+  createWalletChallenge(playerId: string, address: string, message: string, nonce: string): string {
+    const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
+    this.db.prepare(`INSERT INTO wallet_challenges(nonce,player_id,wallet_address,message,expires_at,created_at)
+      VALUES(?,?,?,?,?,?)`).run(nonce, playerId, address, message, expiresAt, nowIso());
+    return expiresAt;
+  }
+  getWalletChallenge(nonce: string): {
+    player_id: string; wallet_address: string; message: string;
+    expires_at: string; used_at: string | null;
+  } | null {
+    return (this.db.prepare("SELECT * FROM wallet_challenges WHERE nonce=?")
+      .get(nonce) as never) ?? null;
+  }
+  consumeWalletChallenge(nonce: string): void {
+    this.db.prepare("UPDATE wallet_challenges SET used_at=? WHERE nonce=? AND used_at IS NULL")
+      .run(nowIso(), nonce);
+  }
+  linkWallet(playerId: string, address: string): void {
+    this.db.prepare("UPDATE players SET wallet_address=?,updated_at=? WHERE id=?")
+      .run(address, nowIso(), playerId);
+    this.audit(playerId, "wallet_link", 0, { walletAddress: address });
+  }
+  unlinkWallet(playerId: string): void {
+    const p = this.getPlayer(playerId);
+    this.db.prepare("UPDATE players SET wallet_address=NULL,updated_at=? WHERE id=?")
+      .run(nowIso(), playerId);
+    this.audit(playerId, "wallet_unlink", 0, { walletAddress: p?.wallet_address ?? null });
+  }
+  getEntryPaymentByTx(txHash: string): Record<string, unknown> | null {
+    return (this.db.prepare("SELECT * FROM entry_payments WHERE tx_hash=?")
+      .get(txHash) as Record<string, unknown> | undefined) ?? null;
+  }
+  createEntryPayment(playerId: string, address: string, txHash: string, season: string): string {
+    const id = randomUUID();
+    this.db.prepare(`INSERT INTO entry_payments(id,player_id,wallet_address,tx_hash,season,created_at)
+      VALUES(?,?,?,?,?,?)`).run(id, playerId, address, txHash, season, nowIso());
+    this.audit(playerId, "entry_payment_submit", 0, { txHash, season });
+    return id;
+  }
+  updateEntryPayment(txHash: string, status: string, amountWei: string | null,
+    chainId: number | null, detail: unknown): void {
+    this.db.prepare(`UPDATE entry_payments SET status=?,amount_wei=?,chain_id=?,detail=?,
+      verified_at=CASE WHEN ?='verified' THEN ? ELSE verified_at END WHERE tx_hash=?`)
+      .run(status, amountWei, chainId, JSON.stringify(detail ?? {}), status, nowIso(), txHash);
+  }
+  latestEntryPayment(playerId: string, season: string): Record<string, unknown> | null {
+    return (this.db.prepare(`SELECT * FROM entry_payments WHERE player_id=? AND season=?
+      ORDER BY created_at DESC LIMIT 1`).get(playerId, season) as Record<string, unknown> | undefined) ?? null;
+  }
+  hasVerifiedEntryPayment(playerId: string, season: string): boolean {
+    const r = this.db.prepare(`SELECT COUNT(*) c FROM entry_payments
+      WHERE player_id=? AND season=? AND status='verified'`).get(playerId, season) as { c: number };
+    return r.c > 0;
   }
   touchPlayer(id: string): void {
     this.db.prepare("UPDATE players SET last_seen_at=?,updated_at=? WHERE id=?").run(nowIso(), nowIso(), id);
