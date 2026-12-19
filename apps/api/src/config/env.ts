@@ -18,13 +18,30 @@ export interface Env {
   /** Gerbang bayar entry Season. Default false = beta gratis tetap jalan. */
   entryGateEnabled: boolean;
   entrySeason: string;
-  /** Parameter verifikasi pembayaran on-chain. Semua wajib diisi pemilik
-   *  sebelum gate diaktifkan; kosong = pembayaran pending/manual review. */
+  /** Parameter verifikasi pembayaran on-chain. RPC/chain/recipient wajib
+   *  diisi pemilik sebelum gate diaktifkan; kosong = pembayaran
+   *  pending/manual review. Keputusan pemilik: Robinhood Chain mainnet
+   *  (chain 4663), penerima = wallet owner pertama (env server saja,
+   *  jangan hardcode alamat asli di repo publik). */
   entryRpcUrl: string;
   entryChainId: number | null;
   entryRecipient: string;
+  /** Fallback statis opsional bila sumber harga mati; jalur utama quote. */
   entryMinWei: string;
+  /** Harga entry USD (default 2). Penerima terima bersih senilai ini;
+   *  gas dibayar pengirim terpisah di atasnya. */
+  entryPriceUsd: number;
+  /** Sumber harga ETH/USD publik tanpa API key (default Coinbase spot).
+   *  Kosongkan hanya bila sengaja memakai fallback ENTRY_MIN_WEI saja. */
+  entryPriceSourceUrl: string;
+  /** Masa berlaku quote per akun (detik, default 300). */
+  entryQuoteTtlSeconds: number;
+  /** Cache harga ETH/USD di memori (detik, default 45; 0 = tanpa cache). */
+  entryPriceCacheSeconds: number;
 }
+
+export const DEFAULT_ENTRY_PRICE_SOURCE_URL =
+  "https://api.coinbase.com/v2/prices/ETH-USD/spot";
 
 function parsePort(raw: string | undefined): number {
   const port = Number(raw ?? "3001");
@@ -42,6 +59,21 @@ function parseOwnerWallets(raw: string | undefined): string[] {
   // Keputusan pemilik: tepat 2 wallet owner yang bypass; lebih dari itu
   // diabaikan supaya tidak ada bypass diam-diam.
   return [...new Set(list)].slice(0, 2);
+}
+function parsePositiveNumber(name: string, raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`${name} tidak valid: ${raw}`);
+  return n;
+}
+function parseBoundedInt(name: string, raw: string | undefined, fallback: number,
+  min: number, max: number): number {
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < min || n > max) {
+    throw new Error(`${name} tidak valid: ${raw} (harus ${min}-${max})`);
+  }
+  return n;
 }
 const parseBool = (raw: string | undefined): boolean =>
   ["1", "true", "yes", "on"].includes((raw ?? "").trim().toLowerCase());
@@ -66,9 +98,19 @@ export function loadEnv(overrides: Partial<Env> = {}): Env {
     entryGateEnabled: parseBool(process.env.ENTRY_GATE_ENABLED),
     entrySeason: process.env.ENTRY_SEASON ?? "season-1",
     entryRpcUrl: process.env.ENTRY_RPC_URL ?? "",
-    entryChainId: process.env.ENTRY_CHAIN_ID ? Number(process.env.ENTRY_CHAIN_ID) : null,
+    entryChainId: process.env.ENTRY_CHAIN_ID
+      ? parseBoundedInt("ENTRY_CHAIN_ID", process.env.ENTRY_CHAIN_ID, 0, 1, Number.MAX_SAFE_INTEGER)
+      : null,
     entryRecipient: (process.env.ENTRY_RECIPIENT ?? "").trim().toLowerCase(),
-    entryMinWei: process.env.ENTRY_MIN_WEI ?? "",
+    entryMinWei: (process.env.ENTRY_MIN_WEI ?? "").trim(),
+    entryPriceUsd: parsePositiveNumber("ENTRY_PRICE_USD", process.env.ENTRY_PRICE_USD, 2),
+    entryPriceSourceUrl: process.env.ENTRY_PRICE_SOURCE_URL === undefined
+      ? DEFAULT_ENTRY_PRICE_SOURCE_URL
+      : process.env.ENTRY_PRICE_SOURCE_URL.trim(),
+    entryQuoteTtlSeconds: parseBoundedInt(
+      "ENTRY_QUOTE_TTL_SECONDS", process.env.ENTRY_QUOTE_TTL_SECONDS, 300, 1, 3600),
+    entryPriceCacheSeconds: parseBoundedInt(
+      "ENTRY_PRICE_CACHE_SECONDS", process.env.ENTRY_PRICE_CACHE_SECONDS, 45, 0, 300),
     ...overrides,
   };
 }
