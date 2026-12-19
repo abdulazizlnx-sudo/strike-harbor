@@ -41,7 +41,7 @@ jobs:
         if: hashFiles('apps/api/package.json') != ''
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           # TODO: aktifkan cache npm setelah package-lock.json stabil:
           # cache: npm
           # cache-dependency-path: apps/api/package-lock.json
@@ -78,6 +78,10 @@ jobs:
         if: hashFiles('apps/api/package.json') != ''
         run: npm run --if-present build
 
+      - name: Test API
+        if: hashFiles('apps/api/package.json') != ''
+        run: npm test
+
   shared:
     name: packages/shared
     runs-on: ubuntu-latest
@@ -92,7 +96,7 @@ jobs:
         if: hashFiles('packages/shared/package.json') != ''
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           # TODO: aktifkan cache npm setelah package-lock.json stabil:
           # cache: npm
           # cache-dependency-path: packages/shared/package-lock.json
@@ -128,7 +132,7 @@ jobs:
         if: hashFiles('apps/web/package.json') != ''
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           # TODO: aktifkan cache npm setelah package-lock.json stabil:
           # cache: npm
           # cache-dependency-path: apps/web/package-lock.json
