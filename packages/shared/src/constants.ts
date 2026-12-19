@@ -77,14 +77,24 @@ export interface RodDef {
   power: number;
   reel: number;
   luck: number;
+  /** Rarity this rod specializes in: matching species weight is multiplied by (1 + specialistBonus). */
+  specialistRarity: Rarity;
+  /** Relative specialist weight bonus, e.g. 0.15 = +15%. */
+  specialistBonus: number;
+  /** Relative boss-encounter bonus for event/boss rolls, e.g. 0.4 = +40% (0 = none). */
+  specialistBossBonus: number;
 }
 
+/**
+ * Rod specialist system: each tier specializes in one rarity (tier 5 also
+ * covers boss encounters). Prices and required levels are unchanged.
+ */
 export const RODS: readonly RodDef[] = [
-  { tier: 1, id: "rod_1", name: "Baitcasting Rod", reqLevel: 1, price: 0, power: 1, reel: 1, luck: 0 },
-  { tier: 2, id: "rod_2", name: "Spinning Rod", reqLevel: 6, price: 50, power: 1.18, reel: 1.15, luck: 0.04 },
-  { tier: 3, id: "rod_3", name: "Fly Fishing Rod", reqLevel: 11, price: 150, power: 1.38, reel: 1.32, luck: 0.09 },
-  { tier: 4, id: "rod_4", name: "Carp Rod", reqLevel: 16, price: 400, power: 1.62, reel: 1.55, luck: 0.15 },
-  { tier: 5, id: "rod_5", name: "Golden Fly Rod", reqLevel: 21, price: 1000, power: 1.95, reel: 1.85, luck: 0.24 },
+  { tier: 1, id: "rod_1", name: "Baitcasting Rod", reqLevel: 1, price: 0, power: 1, reel: 1, luck: 0, specialistRarity: "common", specialistBonus: 0.15, specialistBossBonus: 0 },
+  { tier: 2, id: "rod_2", name: "Spinning Rod", reqLevel: 6, price: 50, power: 1.25, reel: 1.2, luck: 0.05, specialistRarity: "uncommon", specialistBonus: 0.2, specialistBossBonus: 0 },
+  { tier: 3, id: "rod_3", name: "Fly Fishing Rod", reqLevel: 11, price: 150, power: 1.55, reel: 1.45, luck: 0.1, specialistRarity: "rare", specialistBonus: 0.25, specialistBossBonus: 0 },
+  { tier: 4, id: "rod_4", name: "Carp Rod", reqLevel: 16, price: 400, power: 1.9, reel: 1.75, luck: 0.16, specialistRarity: "epic", specialistBonus: 0.3, specialistBossBonus: 0 },
+  { tier: 5, id: "rod_5", name: "Golden Fly Rod", reqLevel: 21, price: 1000, power: 2.4, reel: 2.2, luck: 0.25, specialistRarity: "legendary", specialistBonus: 0.4, specialistBossBonus: 0.4 },
 ];
 
 export interface BaitDef {

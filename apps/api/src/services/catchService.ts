@@ -1,4 +1,4 @@
-import { BAITS, FISH_SPECIES, PITY_HOOKS, RARITY_TIERS, type FishSpecies } from "@strike-harbor/shared";
+import { BAITS, FISH_SPECIES, PITY_HOOKS, RARITY_TIERS, RODS, type FishSpecies } from "@strike-harbor/shared";
 
 const RARE_PLUS = new Set(["rare", "epic", "legendary", "mythic"]);
 
@@ -20,9 +20,11 @@ export function rollCatch(
   spotId: string,
   baitId: string,
   pityCounter: number,
+  rodTier = 1,
   rng: () => number = Math.random,
 ): CatchRoll {
   const bait = BAITS.find((b) => b.id === baitId) ?? BAITS[0]!;
+  const rod = RODS.find((r) => r.tier === rodTier) ?? RODS[0]!;
   let pool = FISH_SPECIES.filter(
     (s) => s.weight > 0 && (s.spots.length === 0 || s.spots.includes(spotId)),
   );
@@ -34,7 +36,8 @@ export function rollCatch(
   }
   const weights = pool.map((s) => {
     let w = s.weight;
-    if (RARE_PLUS.has(s.rarity)) w *= 1 + bait.luck * 4;
+    if (RARE_PLUS.has(s.rarity)) w *= 1 + (bait.luck + rod.luck) * 4;
+    if (s.rarity === rod.specialistRarity) w *= 1 + rod.specialistBonus;
     if (bait.attracts.includes(s.id)) w *= 3;
     return w;
   });

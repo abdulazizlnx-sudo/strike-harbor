@@ -290,6 +290,12 @@ export class GameDb {
       .get(playerId) as { item_id: string } | undefined;
     return r ? r.item_id.slice(5) : "worm";
   }
+  equippedRodTier(playerId: string): number {
+    const r = this.db.prepare("SELECT item_id FROM player_gear WHERE player_id=? AND item_id LIKE 'rod_%' AND equipped=1 AND quantity>0")
+      .get(playerId) as { item_id: string } | undefined;
+    const tier = r ? Number(r.item_id.slice(4)) : 1;
+    return Number.isInteger(tier) && tier >= 1 ? tier : 1;
+  }
   consumeBait(playerId: string): void {
     const bait = this.equippedBait(playerId);
     this.db.prepare("UPDATE player_gear SET quantity=MAX(0,quantity-1) WHERE player_id=? AND item_id=?")
