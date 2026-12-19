@@ -4,6 +4,7 @@ import { WS_PATH } from "@strike-harbor/shared";
 import { toPlayer, type PlayerRow } from "../db/database.js";
 import type { Ctx, Hub } from "../lib/context.js";
 import { rollCatch } from "../services/catchService.js";
+import { entryStatus } from "../services/entryService.js";
 
 interface Client {
   socket: { send(data: string): void; close(): void; readyState: number };
@@ -85,6 +86,12 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
 
       switch (event.type) {
         case "join": {
+          const entry = entryStatus(ctx.env, ctx.db, ctx.db.getPlayer(player.id) ?? player);
+          if (!entry.canPlay) {
+            err("ENTRY_PAYMENT_REQUIRED",
+              "Entry Season belum dibayar (wallet owner bypass, beta gratis saat gate mati)");
+            break;
+          }
           client.pub = {
             playerId: player.id, username: player.username,
             characterId: event.payload?.characterId ?? player.character_id,
