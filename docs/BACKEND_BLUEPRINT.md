@@ -9,7 +9,7 @@ bertahap dari yang sekarang live sampai siap Season 1. Ditulis praktis buat
 kolaborasi dua orang, bukan teori. Semua yang ditandai **KEPUTUSAN TERBUKA**
 butuh ACC pemilik sebelum dikerjakan (daftar lengkap di bagian 10).
 
-> **Catatan implementasi B0+B1 (19 Des 2026):** keputusan #1 ACC migrasi Fastify; #2 auth WS pesan pertama; #3 nickname guest lama masuk lagi dengan token baru (nickname akun terdaftar ditolak); #4 SQLite dulu via `node:sqlite` bawaan Node ≥22.5 (tanpa native build); #5 session token opaque. B0 shared = 40 spesies/5 rod/5 bait/4 kapal dari data bundle asli. B1 = guest+session, save/load, inventory, shop, shared market, quest, leaderboard, WS join/move/chat/fishing roll server + pity, rate limit, audit log, idempotency operasi ekonomi. Belum parity: migrasi data Python (B2), register/login email (B3), wallet/Web3 (B6), client web belum diarahkan ke API ini.
+> **Catatan implementasi B0+B1 (19 Des 2026):** keputusan #1 ACC migrasi Fastify; #2 auth WS pesan pertama; #3 nickname guest lama masuk lagi dengan token baru (nickname akun terdaftar ditolak); #4 SQLite dulu via `node:sqlite` bawaan Node ≥22.5 (tanpa native build); #5 session token opaque. B0 shared = 40 spesies/5 rod/5 bait/4 kapal dari data bundle asli. B1 = guest+session, save/load, inventory, shop, shared market, quest, leaderboard, WS join/move/chat/fishing roll server + pity, rate limit, audit log, idempotency operasi ekonomi. B2 sebagian (19 Des 2026): skrip migrasi `apps/api/scripts/migrate-python-save.mjs` (deteksi skema defensif, dry-run default, idempotent) + uji DB sintetis PASS; migrasi data asli NOT TESTED menunggu dump SQLite Python dari pemilik, cutover belum — detail `docs/MIGRATION_B2.md`. Belum parity: migrasi data asli + cutover (sisa B2), register/login email (B3), wallet/Web3 (B6), client web belum diarahkan ke API ini.
 
 ---
 
@@ -573,7 +573,9 @@ NFT island → domain/VPS. Backend tidak mendahului keputusan game.
 
 ### B2 — Migrasi data & cutover
 
-- Skrip migrasi SQLite Python → DB baru; uji dengan salinan data beta asli.
+- Skrip migrasi SQLite Python → DB baru: **siap + uji sintetis PASS**
+  (19 Des 2026, `docs/MIGRATION_B2.md`); uji dengan salinan data beta asli
+  **belum** — menunggu dump dari pemilik, format tabel asli belum diketahui.
 - Jalan paralel, cutover domain terjadwal, Python standby rollback.
 - **Selesai bila:** pemain beta login dan menemukan progresnya utuh;
   seminggu tanpa rollback.
