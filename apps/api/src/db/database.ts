@@ -76,10 +76,23 @@ CREATE TABLE IF NOT EXISTS entry_payments (
   created_at TEXT NOT NULL, verified_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_entry_player ON entry_payments(player_id, created_at);
+CREATE TABLE IF NOT EXISTS entry_quotes (
+  id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id),
+  season TEXT NOT NULL, price_usd TEXT NOT NULL, eth_usd_price TEXT,
+  amount_wei TEXT NOT NULL, chain_id INTEGER NOT NULL, recipient TEXT NOT NULL,
+  source TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_entry_quotes_player ON entry_quotes(player_id, season, created_at);
 CREATE TABLE IF NOT EXISTS idempotency_keys (
   key TEXT PRIMARY KEY, player_id TEXT NOT NULL, response TEXT NOT NULL, created_at TEXT NOT NULL
 );
 `;
+
+export interface EntryQuoteRow {
+  id: string; player_id: string; season: string; price_usd: string;
+  eth_usd_price: string | null; amount_wei: string; chain_id: number;
+  recipient: string; source: string; created_at: string; expires_at: string;
+}
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -202,6 +215,32 @@ export class GameDb {
   latestEntryPayment(playerId: string, season: string): Record<string, unknown> | null {
     return (this.db.prepare(`SELECT * FROM entry_payments WHERE player_id=? AND season=?
       ORDER BY created_at DESC LIMIT 1`).get(playerId, season) as Record<string, unknown> | undefined) ?? null;
+  }
+  createEntryQuote(q: Omit<EntryQuoteRow, "id">): EntryQuoteRow {
+    const id = randomUUID();
+    this.db.prepare(`INSERT INTO entry_quotes(id,player_id,season,price_usd,eth_usd_price,
+      amount_wei,chain_id,recipient,source,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
+      .run(id, q.player_id, q.season, q.price_usd, q.eth_usd_price, q.amount_wei,
+        q.chain_id, q.recipient, q.source, q.created_at, q.expires_at);
+    this.audit(q.player_id, "entry_quote", 0, {
+      quoteId: id, season: q.season, priceUsd: q.price_usd,
+      ethUsdPrice: q.eth_usd_price, amountWei: q.amount_wei, source: q.source,
+      expiresAt: q.expires_at,
+    });
+    return { ...q, id };
+  }
+  /** Quote yang masa berlakunya mencakup waktu blok tx (terbaru bila banyak). */
+  entryQuoteCovering(playerId: string, season: string, atIso: string): EntryQuoteRow | null {
+    const row = this.db.prepare(
+      "SELECT * FROM entry_quotes WHERE player_id=? AND season=? AND created_at<=? AND expires_at>=? ORDER BY created_at DESC LIMIT 1",
+    ).get(playerId, season, atIso, atIso) as EntryQuoteRow | undefined;
+    return row ?? null;
+  }
+  latestEntryQuote(playerId: string, season: string): EntryQuoteRow | null {
+    const row = this.db.prepare(
+      "SELECT * FROM entry_quotes WHERE player_id=? AND season=? ORDER BY created_at DESC LIMIT 1",
+    ).get(playerId, season) as EntryQuoteRow | undefined;
+    return row ?? null;
   }
   hasVerifiedEntryPayment(playerId: string, season: string): boolean {
     const r = this.db.prepare(`SELECT COUNT(*) c FROM entry_payments
