@@ -1,25 +1,14 @@
-# Database (rencana — belum ada DB beneran)
+# Database — SQLite (B1)
 
-Scaffold ini sengaja **tanpa database** supaya struktur API bisa disepakati
-dulu bareng tim. Yang sudah disiapkan:
+Implementasi nyata ada di `database.ts` (`GameDb`), memakai **`node:sqlite`**
+bawaan Node ≥22.5 — tanpa native build, tanpa dependency tambahan.
+Skema mengikuti `docs/BACKEND_BLUEPRINT.md` bagian 4: players, sessions,
+player_gear, inventory_items, fishdex, market_listings, quests,
+quest_progress, audit_log, idempotency_keys.
 
-- `repositories.ts` — interface repository (`PlayerRepository`,
-  `InventoryRepository`, `LeaderboardRepository`). Service hanya kenal
-  interface ini.
-- `DATABASE_URL` di `.env.example` sebagai placeholder.
-
-## Rencana implementasi
-
-1. Pilih DB: rekomendasi **Postgres** (relasional, cocok untuk
-   player/inventory/leaderboard, banyak hosting gratis/murah).
-   Alternatif ringan untuk awal: SQLite.
-2. Pilih akses data: query builder/ORM ringan, mis. **Drizzle ORM**
-   (TypeScript-first, migration jelas) atau Prisma. Putuskan bareng tim.
-3. Buat implementasi repository di folder ini, mis. `postgres/playerRepository.ts`,
-   lalu inject ke service dari `src/app.ts`.
-4. Skema awal mengikuti types di `packages/shared` (`Player`, `InventoryItem`),
-   ditambah tabel `users` (kredensial) terpisah dari profil `players`.
-5. Untuk dev/test tanpa DB, bisa buat implementasi in-memory dari interface
-   yang sama.
-
-Jangan taruh query SQL di route handler — selalu lewat repository.
+- File default: `apps/api/data/strike-harbor.db` (env `DATABASE_URL=file:...`),
+  dibuat otomatis saat server start. Folder `data/` masuk `.gitignore`.
+- `repositories.ts` adalah interface scaffold lama; kode B1 memakai `GameDb`
+  langsung. Pindah Postgres nanti: ganti isi `database.ts`, route/service
+  tidak berubah banyak. Kriteria pindah ada di blueprint bagian 4.
+- Backup: salin file `.db` saat server berhenti, atau `VACUUM INTO`.
