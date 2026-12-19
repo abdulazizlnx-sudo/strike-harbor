@@ -1,1 +1,200 @@
-LyoqCiAqIFVJIG1pbmltYWwgY29ubmVjdCB3YWxsZXQgKyBzdGF0dXMgZW50cnksIG1lbmVtcGVsIGRpIGxheWVyIG5ldC4KICogUGFuZWwga2VjaWwga2lyaS1iYXdhaCwgdGlkYWsgbWVuZ3ViYWggZ2FtZXBsYXkvdmlzdWFsIGdhbWUgZGFuCiAqIHRpZGFrIG1lbnllbnR1aCBzZWFzb24gZ2F0ZSBtb2NrIGxhbWEuIEFsdXI6CiAqICAgQ29ubmVjdCBXYWxsZXQgLT4gcGVyc29uYWxfc2lnbiBjaGFsbGVuZ2UgLT4gbGluayBrZSBha3VuIGd1ZXN0CiAqICAgLT4gc3RhdHVzIGVudHJ5IHRhbXBpbCAoYmV0YSBncmF0aXMgLyBvd25lciBieXBhc3MgLyBwYWlkIC8gdW5wYWlkKQogKiAgIC0+IGJpbGEgZ2F0ZSBha3RpZiArIGJlbHVtIGJheWFyICsgcGVtYmF5YXJhbiB0ZXJrb25maWd1cmFzaSBzZXJ2ZXIsCiAqICAgICAgdG9tYm9sIEJheWFyIEVudHJ5IGFtYmlsIHF1b3RlIGR1bHUgKGVudHJ5ICQyICsgYnVmZmVyIHNsaXBwYWdlCiAqICAgICAgMSw1JSBtZW5naWt1dGkgaGFyZ2EgRVRIIHRlcmtpbmksIHRhbXBpbCBqdW1sYWggRVRIICsgaGFyZ2EgRVRICiAqICAgICAgKyBzaXNhIG1hc2EgYmVybGFrdSBxdW90ZSAxMjAgZGV0aWspLCBzd2l0Y2gvYWRkIFJvYmluaG9vZAogKiAgICAgIENoYWluIDQ2NjMsIGtpcmltIHRyYW5zZmVyIHNlYmVzYXIgcXVvdGUgKHBlbmVyaW1hIHRlcmltYQogKiAgICAgIGJlcnNpaCBtaW5pbWFsICQyLCBnYXMgZGliYXlhciBwZW5naXJpbSB0ZXJwaXNhaCksCiAqICAgICAgbGFsdSBzdWJtaXQgdHggaGFzaCBrZSBzZXJ2ZXIgdW50dWsgdmVyaWZpa2FzaSBvbi1jaGFpbi4KICogV2FsbGV0IHRpZGFrIGFkYSAvIEFQSSBtYXRpID0gcGVzYW4gamVsYXMsIGdhbWUgdGV0YXAgamFsYW4uCiAqLwoKY29uc3QgTEFCRUxTID0gewogIGZyZWVfYmV0YTogIkJldGEgZ3JhdGlzIiwKICBvd25lcjogIk93bmVyIOKAlCBieXBhc3MsIHRpZGFrIHBlcmx1IGJheWFyIiwKICBwYWlkOiAiRW50cnkgbHVuYXMiLAogIHBlbmRpbmc6ICJQZW1iYXlhcmFuIG1lbnVuZ2d1IHZlcmlmaWthc2kiLAogIHVucGFpZDogIkVudHJ5IGJlbHVtIGRpYmF5YXIiLAp9OwoKZnVuY3Rpb24gc2hvcnQoYWRkcikgewogIHJldHVybiBhZGRyID8gYCR7YWRkci5zbGljZSgwLCA2KX3igKYke2FkZHIuc2xpY2UoLTQpfWAgOiAiIjsKfQoKZXhwb3J0IGZ1bmN0aW9uIGluaXRXYWxsZXRVaSgpIHsKICBpZiAodHlwZW9mIHdpbmRvdyA9PT0gInVuZGVmaW5lZCIgfHwgdHlwZW9mIGRvY3VtZW50ID09PSAidW5kZWZpbmVkIikgcmV0dXJuIG51bGw7CiAgaWYgKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJzaFdhbGxldFBhbmVsIikpIHJldHVybiBudWxsOwoKICBjb25zdCBwYW5lbCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoImRpdiIpOwogIHBhbmVsLmlkID0gInNoV2FsbGV0UGFuZWwiOwogIHBhbmVsLnN0eWxlLmNzc1RleHQgPSBbCiAgICAicG9zaXRpb246Zml4ZWQiLCAibGVmdDoxMnB4IiwgImJvdHRvbToxMnB4IiwgInotaW5kZXg6NzAiLAogICAgImJhY2tncm91bmQ6cmdiYSg0LDMyLDUyLC43OCkiLCAiYmFja2Ryb3AtZmlsdGVyOmJsdXIoOHB4KSIsCiAgICAiYm9yZGVyOjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LC4yNSkiLCAiYm9yZGVyLXJhZGl1czoxNHB4IiwKICAgICJwYWRkaW5nOjEwcHggMTJweCIsICJjb2xvcjojZmZmIiwgImZvbnQ6NjAwIDEzcHggc3lzdGVtLXVpLHNhbnMtc2VyaWYiLAogICAgIm1heC13aWR0aDoyNjBweCIsCiAgXS5qb2luKCI7Iik7CiAgcGFuZWwuaW5uZXJIVE1MID0gYAogICAgPGRpdiBpZD0ic2hXYWxsZXRTdGF0dXMiIHN0eWxlPSJtYXJnaW4tYm90dG9tOjhweDtvcGFjaXR5Oi45MiI+V2FsbGV0IGJlbHVtIHRlcmh1YnVuZzwvZGl2PgogICAgPGRpdiBpZD0ic2hRdW90ZVN0YXR1cyIgc3R5bGU9Im1hcmdpbi1ib3R0b206OHB4O29wYWNpdHk6Ljg1O2ZvbnQtd2VpZ2h0OjYwMCIgaGlkZGVuPjwvZGl2PgogICAgPGJ1dHRvbiBpZD0ic2hXYWxsZXRCdG4iIHR5cGU9ImJ1dHRvbiIKICAgICAgc3R5bGU9InBhZGRpbmc6OHB4IDE0cHg7Ym9yZGVyOjA7Ym9yZGVyLXJhZGl1czoxMHB4O2ZvbnQtd2VpZ2h0OjgwMDtjdXJzb3I6cG9pbnRlciI+CiAgICAgIENvbm5lY3QgV2FsbGV0PC9idXR0b24+CiAgICA8YnV0dG9uIGlkPSJzaEVudHJ5UGF5QnRuIiB0eXBlPSJidXR0b24iIGhpZGRlbgogICAgICBzdHlsZT0icGFkZGluZzo4cHggMTRweDtib3JkZXI6MDtib3JkZXItcmFkaXVzOjEwcHg7Zm9udC13ZWlnaHQ6ODAwO2N1cnNvcjpwb2ludGVyO21hcmdpbi1sZWZ0OjZweCI+CiAgICAgIEJheWFyIEVudHJ5PC9idXR0b24+YDsKICBkb2N1bWVudC5ib2R5LmFwcGVuZENoaWxkKHBhbmVsKTsKCiAgY29uc3Qgc3RhdHVzRWwgPSBwYW5lbC5xdWVyeVNlbGVjdG9yKCIjc2hXYWxsZXRTdGF0dXMiKTsKICBjb25zdCBidG4gPSBwYW5lbC5xdWVyeVNlbGVjdG9yKCIjc2hXYWxsZXRCdG4iKTsKICBjb25zdCBwYXlCdG4gPSBwYW5lbC5xdWVyeVNlbGVjdG9yKCIjc2hFbnRyeVBheUJ0biIpOwogIGNvbnN0IHF1b3RlRWwgPSBwYW5lbC5xdWVyeVNlbGVjdG9yKCIjc2hRdW90ZVN0YXR1cyIpOwogIGxldCBlbnRyeSA9IG51bGw7CiAgbGV0IHF1b3RlVGltZXIgPSBudWxsOwoKICBjb25zdCBuZXQgPSAoKSA9PiB3aW5kb3cuU3RyaWtlSGFyYm9yTmV0OwoKICBmdW5jdGlvbiByZW5kZXIoKSB7CiAgICBpZiAoIWVudHJ5KSB7CiAgICAgIHN0YXR1c0VsLnRleHRDb250ZW50ID0gd2luZG93LmV0aGVyZXVtCiAgICAgICAgPyAiV2FsbGV0IGJlbHVtIHRlcmh1YnVuZyIKICAgICAgICA6ICJXYWxsZXQgYnJvd3NlciB0aWRhayBkaXRlbXVrYW4iOwogICAgICBidG4udGV4dENvbnRlbnQgPSAiQ29ubmVjdCBXYWxsZXQiOwogICAgICBwYXlCdG4uaGlkZGVuID0gdHJ1ZTsKICAgICAgcmV0dXJuOwogICAgfQogICAgc3RhdHVzRWwudGV4dENvbnRlbnQgPQogICAgICBgJHtzaG9ydChlbnRyeS53YWxsZXRBZGRyZXNzKX0gwrcgJHtMQUJFTFNbZW50cnkuc3RhdHVzXSA/PyBlbnRyeS5zdGF0dXN9YDsKICAgIGJ0bi50ZXh0Q29udGVudCA9IGVudHJ5LndhbGxldEFkZHJlc3MgPyAiV2FsbGV0IFRlcmh1YnVuZyIgOiAiQ29ubmVjdCBXYWxsZXQiOwogICAgY29uc3QgY2FuUGF5ID0gZW50cnkuZ2F0ZUVuYWJsZWQgJiYgZW50cnkuc3RhdHVzID09PSAidW5wYWlkIgogICAgICAmJiBlbnRyeS5wYXltZW50Py5jb25maWd1cmVkICYmIGVudHJ5LndhbGxldEFkZHJlc3M7CiAgICBwYXlCdG4uaGlkZGVuID0gIWNhblBheTsKICAgIGlmIChlbnRyeS5nYXRlRW5hYmxlZCAmJiBlbnRyeS5zdGF0dXMgPT09ICJ1bnBhaWQiICYmICFlbnRyeS5wYXltZW50Py5jb25maWd1cmVkKSB7CiAgICAgIHN0YXR1c0VsLnRleHRDb250ZW50ICs9ICIgwrcgcGVtYmF5YXJhbiBiZWx1bSBkaWtvbmZpZ3VyYXNpIjsKICAgIH0KICB9CgogIGFzeW5jIGZ1bmN0aW9uIHJlZnJlc2goKSB7CiAgICB0cnkgewogICAgICBjb25zdCBkYXRhID0gYXdhaXQgbmV0KCk/LmNsaWVudC5lbnRyeVN0YXR1cygpOwogICAgICBlbnRyeSA9IGRhdGE/LmVudHJ5ID8/IG51bGw7CiAgICB9IGNhdGNoIHsgZW50cnkgPSBudWxsOyB9CiAgICByZW5kZXIoKTsKICB9CgogIGJ0bi5hZGRFdmVudExpc3RlbmVyKCJjbGljayIsIGFzeW5jICgpID0+IHsKICAgIGJ0bi5kaXNhYmxlZCA9IHRydWU7CiAgICB0cnkgewogICAgICBpZiAoIW5ldCgpKSB0aHJvdyBuZXcgRXJyb3IoIkxheWVyIG5ldHdvcmsgYmVsdW0gc2lhcCIpOwogICAgICBpZiAoIW5ldCgpLmNsaWVudC50b2tlbikgYXdhaXQgbmV0KCkuc3RhcnQoKTsKICAgICAgY29uc3QgZGF0YSA9IGF3YWl0IG5ldCgpLmNsaWVudC5jb25uZWN0V2FsbGV0KCk7CiAgICAgIGVudHJ5ID0gZGF0YS5lbnRyeTsKICAgICAgcmVuZGVyKCk7CiAgICB9IGNhdGNoIChlKSB7CiAgICAgIHN0YXR1c0VsLnRleHRDb250ZW50ID0gZT8uY29kZSA9PT0gIk5PX1dBTExFVCIKICAgICAgICA/ICJXYWxsZXQgYnJvd3NlciB0aWRhayBkaXRlbXVrYW4gKGluc3RhbGwgTWV0YU1hc2sgZHNiKSIKICAgICAgICA6IGBHYWdhbCBjb25uZWN0OiAke2U/Lm1lc3NhZ2UgPz8gZX1gOwogICAgfSBmaW5hbGx5IHsKICAgICAgYnRuLmRpc2FibGVkID0gZmFsc2U7CiAgICB9CiAgfSk7CgogIGZ1bmN0aW9uIHNob3dRdW90ZShxdW90ZSkgewogICAgaWYgKHF1b3RlVGltZXIpIHsgY2xlYXJJbnRlcnZhbChxdW90ZVRpbWVyKTsgcXVvdGVUaW1lciA9IG51bGw7IH0KICAgIGlmICghcXVvdGUpIHsgcXVvdGVFbC5oaWRkZW4gPSB0cnVlOyBxdW90ZUVsLnRleHRDb250ZW50ID0gIiI7IHJldHVybjsgfQogICAgcXVvdGVFbC5oaWRkZW4gPSBmYWxzZTsKICAgIGNvbnN0IHByaWNlTGluZSA9IHF1b3RlLmV0aFVzZFByaWNlCiAgICAgID8gYEVUSCAkJHtOdW1iZXIocXVvdGUuZXRoVXNkUHJpY2UpLnRvTG9jYWxlU3RyaW5nKCJlbi1VUyIsIHsgbWF4aW11bUZyYWN0aW9uRGlnaXRzOiAyIH0pfWAKICAgICAgOiAiaGFyZ2EgZmFsbGJhY2sgc2VydmVyIjsKICAgIGNvbnN0IHJlbmRlclF1b3RlID0gKCkgPT4gewogICAgICBjb25zdCBzaXNhID0gTWF0aC5tYXgoMCwgTWF0aC5yb3VuZCgoRGF0ZS5wYXJzZShxdW90ZS5leHBpcmVzQXQpIC0gRGF0ZS5ub3coKSkgLyAxMDAwKSk7CiAgICAgIGNvbnN0IGJ1ZmZlclBjdCA9ICgocXVvdGUuc2xpcHBhZ2VCcHMgPz8gMCkgLyAxMDApLnRvU3RyaW5nKCkucmVwbGFjZSgiLiIsICIsIik7CiAgICAgIHF1b3RlRWwudGV4dENvbnRlbnQgPQogICAgICAgIGBFbnRyeSAkJHtxdW90ZS5wcmljZVVzZH0gKyBidWZmZXIgJHtidWZmZXJQY3R9JSAoJCR7cXVvdGUuYnVmZmVyZWRQcmljZVVzZH0pID0gJHtxdW90ZS5hbW91bnRFdGh9IEVUSCAoJHtwcmljZUxpbmV9KSDCtyBgICsKICAgICAgICBgcGVuZXJpbWEgdGVyaW1hIGJlcnNpaCBtaW5pbWFsICQke3F1b3RlLnByaWNlVXNkfSwgZ2FzIGthbXUgYmF5YXIgdGVycGlzYWggwrcgYCArCiAgICAgICAgKHNpc2EgPiAwID8gYHF1b3RlIGJlcmxha3UgJHtzaXNhfSBkdGsgbGFnaWAgOiAicXVvdGUga2VkYWx1d2Fyc2EsIGtsaWsgQmF5YXIgRW50cnkgdW50dWsgcXVvdGUgYmFydSIpOwogICAgICBpZiAoc2lzYSA8PSAwICYmIHF1b3RlVGltZXIpIHsgY2xlYXJJbnRlcnZhbChxdW90ZVRpbWVyKTsgcXVvdGVUaW1lciA9IG51bGw7IH0KICAgIH07CiAgICByZW5kZXJRdW90ZSgpOwogICAgcXVvdGVUaW1lciA9IHNldEludGVydmFsKHJlbmRlclF1b3RlLCAxMDAwKTsKICB9CgogIGFzeW5jIGZ1bmN0aW9uIGVuc3VyZUNoYWluKHF1b3RlKSB7CiAgICBjb25zdCBjaGFpbkhleCA9IGAweCR7cXVvdGUuY2hhaW5JZC50b1N0cmluZygxNil9YDsKICAgIGNvbnN0IGN1cnJlbnQgPSBhd2FpdCB3aW5kb3cuZXRoZXJldW0ucmVxdWVzdCh7IG1ldGhvZDogImV0aF9jaGFpbklkIiB9KTsKICAgIGlmIChwYXJzZUludChjdXJyZW50LCAxNikgPT09IHF1b3RlLmNoYWluSWQpIHJldHVybjsKICAgIHRyeSB7CiAgICAgIGF3YWl0IHdpbmRvdy5ldGhlcmV1bS5yZXF1ZXN0KHsKICAgICAgICBtZXRob2Q6ICJ3YWxsZXRfc3dpdGNoRXRoZXJldW1DaGFpbiIsIHBhcmFtczogW3sgY2hhaW5JZDogY2hhaW5IZXggfV0sCiAgICAgIH0pOwogICAgfSBjYXRjaCAoZSkgewogICAgICAvLyA0OTAyID0gY2hhaW4gYmVsdW0gYWRhIGRpIHdhbGxldCAtPiB0YW1iYWhrYW4gKFJvYmluaG9vZCBDaGFpbikuCiAgICAgIGlmIChlPy5jb2RlICE9PSA0OTAyIHx8ICFxdW90ZS5wdWJsaWNScGNVcmwpIHRocm93IGU7CiAgICAgIGF3YWl0IHdpbmRvdy5ldGhlcmV1bS5yZXF1ZXN0KHsKICAgICAgICBtZXRob2Q6ICJ3YWxsZXRfYWRkRXRoZXJldW1DaGFpbiIsCiAgICAgICAgcGFyYW1zOiBbewogICAgICAgICAgY2hhaW5JZDogY2hhaW5IZXgsCiAgICAgICAgICBjaGFpbk5hbWU6ICJSb2Jpbmhvb2QgQ2hhaW4iLAogICAgICAgICAgbmF0aXZlQ3VycmVuY3k6IHsgbmFtZTogIkV0aGVyIiwgc3ltYm9sOiAiRVRIIiwgZGVjaW1hbHM6IDE4IH0sCiAgICAgICAgICBycGNVcmxzOiBbcXVvdGUucHVibGljUnBjVXJsXSwKICAgICAgICAgIGJsb2NrRXhwbG9yZXJVcmxzOiBxdW90ZS5leHBsb3JlclVybCA/IFtxdW90ZS5leHBsb3JlclVybF0gOiBbXSwKICAgICAgICB9XSwKICAgICAgfSk7CiAgICB9CiAgfQoKICBwYXlCdG4uYWRkRXZlbnRMaXN0ZW5lcigiY2xpY2siLCBhc3luYyAoKSA9PiB7CiAgICBwYXlCdG4uZGlzYWJsZWQgPSB0cnVlOwogICAgdHJ5IHsKICAgICAgaWYgKCF3aW5kb3cuZXRoZXJldW0pIHRocm93IG5ldyBFcnJvcigiV2FsbGV0IGJyb3dzZXIgdGlkYWsgZGl0ZW11a2FuIik7CiAgICAgIGxldCB7IHF1b3RlIH0gPSBhd2FpdCBuZXQoKS5jbGllbnQuZW50cnlRdW90ZSgpOwogICAgICBzaG93UXVvdGUocXVvdGUpOwogICAgICBpZiAoIXF1b3RlLnBheW1lbnRSZXF1aXJlZCkgewogICAgICAgIHN0YXR1c0VsLnRleHRDb250ZW50ID0gIlRpZGFrIHBlcmx1IGJheWFyIChvd25lci9iZXRhL2x1bmFzKSI7CiAgICAgICAgcmV0dXJuOwogICAgICB9CiAgICAgIGF3YWl0IGVuc3VyZUNoYWluKHF1b3RlKTsKICAgICAgLy8gUXVvdGUgYmlzYSBrZWRhbHV3YXJzYSBzYWF0IHVzZXIgc3dpdGNoIGNoYWluOiBhbWJpbCB5YW5nIHNlZ2FyCiAgICAgIC8vIHNlYmVsdW0ga2lyaW0sIGp1bWxhaCBiYXJ1IHRhbXBpbCBkaSBwYW5lbCArIHBvcHVwIHdhbGxldC4KICAgICAgaWYgKERhdGUucGFyc2UocXVvdGUuZXhwaXJlc0F0KSA8PSBEYXRlLm5vdygpKSB7CiAgICAgICAgKHsgcXVvdGUgfSA9IGF3YWl0IG5ldCgpLmNsaWVudC5lbnRyeVF1b3RlKCkpOwogICAgICAgIHNob3dRdW90ZShxdW90ZSk7CiAgICAgIH0KICAgICAgY29uc3QgdHhIYXNoID0gYXdhaXQgd2luZG93LmV0aGVyZXVtLnJlcXVlc3QoewogICAgICAgIG1ldGhvZDogImV0aF9zZW5kVHJhbnNhY3Rpb24iLAogICAgICAgIHBhcmFtczogW3sKICAgICAgICAgIGZyb206IGVudHJ5LndhbGxldEFkZHJlc3MsCiAgICAgICAgICB0bzogcXVvdGUucmVjaXBpZW50LAogICAgICAgICAgdmFsdWU6IGAweCR7QmlnSW50KHF1b3RlLmFtb3VudFdlaSkudG9TdHJpbmcoMTYpfWAsCiAgICAgICAgfV0sCiAgICAgIH0pOwogICAgICBzdGF0dXNFbC50ZXh0Q29udGVudCA9ICJUeCB0ZXJraXJpbSwgbWVudW5nZ3UgdmVyaWZpa2FzaSBzZXJ2ZXLigKYiOwogICAgICBjb25zdCBkYXRhID0gYXdhaXQgbmV0KCkuY2xpZW50LnN1Ym1pdEVudHJ5UGF5bWVudCh0eEhhc2gpOwogICAgICBlbnRyeSA9IGRhdGEuZW50cnk7CiAgICAgIGlmIChkYXRhLnZlcmRpY3QgPT09ICJ2ZXJpZmllZCIpIHNob3dRdW90ZShudWxsKTsKICAgICAgcmVuZGVyKCk7CiAgICAgIGlmIChkYXRhLnZlcmRpY3QgIT09ICJ2ZXJpZmllZCIpIHsKICAgICAgICBzdGF0dXNFbC50ZXh0Q29udGVudCArPSBgIMK3ICR7ZGF0YS5yZWFzb24gPz8gZGF0YS52ZXJkaWN0fWA7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGUpIHsKICAgICAgc3RhdHVzRWwudGV4dENvbnRlbnQgPSBlPy5jb2RlID09PSAiUFJJQ0VfVU5BVkFJTEFCTEUiCiAgICAgICAgPyAiSGFyZ2EgRVRIIHRlcmtpbmkgdGlkYWsgdGVyc2VkaWEsIGNvYmEgbGFnaSBzZWJlbnRhciBsYWdpIgogICAgICAgIDogYEJheWFyIGdhZ2FsOiAke2U/Lm1lc3NhZ2UgPz8gZX1gOwogICAgfSBmaW5hbGx5IHsKICAgICAgcGF5QnRuLmRpc2FibGVkID0gZmFsc2U7CiAgICB9CiAgfSk7CgogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCJzdHJpa2UtaGFyYm9yOm5ldC1zdGF0dXMiLCAoZSkgPT4gewogICAgaWYgKGUuZGV0YWlsPy5vbmxpbmUpIHJlZnJlc2goKTsKICB9KTsKICByZW5kZXIoKTsKICByZXR1cm4geyByZWZyZXNoLCBnZXQgZW50cnkoKSB7IHJldHVybiBlbnRyeTsgfSB9Owp9Cgppbml0V2FsbGV0VWkoKTsK
+/**
+ * UI minimal connect wallet + status entry, menempel di layer net.
+ * Panel kecil kiri-bawah, tidak mengubah gameplay/visual game dan
+ * tidak menyentuh season gate mock lama. Alur:
+ *   Connect Wallet -> personal_sign challenge -> link ke akun guest
+ *   -> status entry tampil (beta gratis / owner bypass / paid / unpaid)
+ *   -> bila gate aktif + belum bayar + pembayaran terkonfigurasi server,
+ *      tombol Bayar Entry ambil quote dulu (entry $2 + buffer slippage
+ *      1,5% mengikuti harga ETH terkini, tampil jumlah ETH + harga ETH
+ *      + sisa masa berlaku quote 120 detik), switch/add Robinhood
+ *      Chain 4663, kirim transfer sebesar quote (penerima terima
+ *      bersih minimal $2, gas dibayar pengirim terpisah),
+ *      lalu submit tx hash ke server untuk verifikasi on-chain.
+ * Wallet tidak ada / API mati = pesan jelas, game tetap jalan.
+ */
+
+const LABELS = {
+  free_beta: "Beta gratis",
+  owner: "Owner — bypass, tidak perlu bayar",
+  paid: "Entry lunas",
+  pending: "Pembayaran menunggu verifikasi",
+  unpaid: "Entry belum dibayar",
+};
+
+function short(addr) {
+  return addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : "";
+}
+
+export function initWalletUi() {
+  if (typeof window === "undefined" || typeof document === "undefined") return null;
+  if (document.getElementById("shWalletPanel")) return null;
+
+  const panel = document.createElement("div");
+  panel.id = "shWalletPanel";
+  panel.style.cssText = [
+    "position:fixed", "left:12px", "bottom:12px", "z-index:70",
+    "background:rgba(4,32,52,.78)", "backdrop-filter:blur(8px)",
+    "border:1px solid rgba(255,255,255,.25)", "border-radius:14px",
+    "padding:10px 12px", "color:#fff", "font:600 13px system-ui,sans-serif",
+    "max-width:260px",
+  ].join(";");
+  panel.innerHTML = `
+    <div id="shWalletStatus" style="margin-bottom:8px;opacity:.92">Wallet belum terhubung</div>
+    <div id="shQuoteStatus" style="margin-bottom:8px;opacity:.85;font-weight:600" hidden></div>
+    <button id="shWalletBtn" type="button"
+      style="padding:8px 14px;border:0;border-radius:10px;font-weight:800;cursor:pointer">
+      Connect Wallet</button>
+    <button id="shEntryPayBtn" type="button" hidden
+      style="padding:8px 14px;border:0;border-radius:10px;font-weight:800;cursor:pointer;margin-left:6px">
+      Bayar Entry</button>`;
+  document.body.appendChild(panel);
+
+  const statusEl = panel.querySelector("#shWalletStatus");
+  const btn = panel.querySelector("#shWalletBtn");
+  const payBtn = panel.querySelector("#shEntryPayBtn");
+  const quoteEl = panel.querySelector("#shQuoteStatus");
+  let entry = null;
+  let quoteTimer = null;
+
+  const net = () => window.StrikeHarborNet;
+
+  function render() {
+    if (!entry) {
+      statusEl.textContent = window.ethereum
+        ? "Wallet belum terhubung"
+        : "Wallet browser tidak ditemukan";
+      btn.textContent = "Connect Wallet";
+      payBtn.hidden = true;
+      return;
+    }
+    statusEl.textContent =
+      `${short(entry.walletAddress)} · ${LABELS[entry.status] ?? entry.status}`;
+    btn.textContent = entry.walletAddress ? "Wallet Terhubung" : "Connect Wallet";
+    const canPay = entry.gateEnabled && entry.status === "unpaid"
+      && entry.payment?.configured && entry.walletAddress;
+    payBtn.hidden = !canPay;
+    if (entry.gateEnabled && entry.status === "unpaid" && !entry.payment?.configured) {
+      statusEl.textContent += " · pembayaran belum dikonfigurasi";
+    }
+  }
+
+  async function refresh() {
+    try {
+      const data = await net()?.client.entryStatus();
+      entry = data?.entry ?? null;
+    } catch { entry = null; }
+    render();
+  }
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      if (!net()) throw new Error("Layer network belum siap");
+      if (!net().client.token) await net().start();
+      const data = await net().client.connectWallet();
+      entry = data.entry;
+      render();
+    } catch (e) {
+      statusEl.textContent = e?.code === "NO_WALLET"
+        ? "Wallet browser tidak ditemukan (install MetaMask dsb)"
+        : `Gagal connect: ${e?.message ?? e}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function showQuote(quote) {
+    if (quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
+    if (!quote) { quoteEl.hidden = true; quoteEl.textContent = ""; return; }
+    quoteEl.hidden = false;
+    const priceLine = quote.ethUsdPrice
+      ? `ETH $${Number(quote.ethUsdPrice).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
+      : "harga fallback server";
+    const renderQuote = () => {
+      const sisa = Math.max(0, Math.round((Date.parse(quote.expiresAt) - Date.now()) / 1000));
+      const bufferPct = ((quote.slippageBps ?? 0) / 100).toString().replace(".", ",");
+      quoteEl.textContent =
+        `Entry $${quote.priceUsd} + buffer ${bufferPct}% ($${quote.bufferedPriceUsd}) = ${quote.amountEth} ETH (${priceLine}) · ` +
+        `penerima terima bersih minimal $${quote.priceUsd}, gas kamu bayar terpisah · ` +
+        (sisa > 0 ? `quote berlaku ${sisa} dtk lagi` : "quote kedaluwarsa, klik Bayar Entry untuk quote baru");
+      if (sisa <= 0 && quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
+    };
+    renderQuote();
+    quoteTimer = setInterval(renderQuote, 1000);
+  }
+
+  async function ensureChain(quote) {
+    const chainHex = `0x${quote.chainId.toString(16)}`;
+    const current = await window.ethereum.request({ method: "eth_chainId" });
+    if (parseInt(current, 16) === quote.chainId) return;
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }],
+      });
+    } catch (e) {
+      // 4902 = chain belum ada di wallet -> tambahkan (Robinhood Chain).
+      if (e?.code !== 4902 || !quote.publicRpcUrl) throw e;
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{
+          chainId: chainHex,
+          chainName: "Robinhood Chain",
+          nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+          rpcUrls: [quote.publicRpcUrl],
+          blockExplorerUrls: quote.explorerUrl ? [quote.explorerUrl] : [],
+        }],
+      });
+    }
+  }
+
+  payBtn.addEventListener("click", async () => {
+    payBtn.disabled = true;
+    try {
+      if (!window.ethereum) throw new Error("Wallet browser tidak ditemukan");
+      let { quote } = await net().client.entryQuote();
+      showQuote(quote);
+      if (!quote.paymentRequired) {
+        statusEl.textContent = "Tidak perlu bayar (owner/beta/lunas)";
+        return;
+      }
+      await ensureChain(quote);
+      // Quote bisa kedaluwarsa saat user switch chain: ambil yang segar
+      // sebelum kirim, jumlah baru tampil di panel + popup wallet.
+      if (Date.parse(quote.expiresAt) <= Date.now()) {
+        ({ quote } = await net().client.entryQuote());
+        showQuote(quote);
+      }
+      const txHash = await window.ethereum.request({
+        method: "eth_sendTransaction",
+        params: [{
+          from: entry.walletAddress,
+          to: quote.recipient,
+          value: `0x${BigInt(quote.amountWei).toString(16)}`,
+        }],
+      });
+      statusEl.textContent = "Tx terkirim, menunggu verifikasi server…";
+      const data = await net().client.submitEntryPayment(txHash);
+      entry = data.entry;
+      if (data.verdict === "verified") showQuote(null);
+      render();
+      if (data.verdict !== "verified") {
+        statusEl.textContent += ` · ${data.reason ?? data.verdict}`;
+      }
+    } catch (e) {
+      statusEl.textContent = e?.code === "PRICE_UNAVAILABLE"
+        ? "Harga ETH terkini tidak tersedia, coba lagi sebentar lagi"
+        : `Bayar gagal: ${e?.message ?? e}`;
+    } finally {
+      payBtn.disabled = false;
+    }
+  });
+
+  window.addEventListener("strike-harbor:net-status", (e) => {
+    if (e.detail?.online) refresh();
+  });
+  render();
+  return { refresh, get entry() { return entry; } };
+}
+
+initWalletUi();
