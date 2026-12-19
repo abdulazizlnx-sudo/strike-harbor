@@ -209,3 +209,191 @@ test("pembayaran terverifikasi via RPC mock, tx salah penerima ditolak", async (
     assert.equal(stolen.json.error.code, "TX_TAKEN");
   } finally { await app.close(); rpc.close(); }
 });
+
+// --- Quote entry $2 mengikuti ETH/USD (mock harga + mock RPC 4663) ---
+
+function mockPriceServer(handler) {
+  return new Promise((resolve) => {
+    const srv = createServer(handler);
+    srv.listen(0, "127.0.0.1", () =>
+      resolve({ srv, url: `http://127.0.0.1:${srv.address().port}/price` }));
+  });
+}
+const coinbasePrice = (amount) => (req, res) => {
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify({ data: { amount, base: "ETH", currency: "USD" } }));
+};
+/** RPC mock: txs = Map txHash -> {from,to,valueWei,blockTimeSec} */
+function mockRpcServer(txs, chainId = 4663) {
+  return new Promise((resolve) => {
+    const srv = createServer((req, res) => {
+      let raw = "";
+      req.on("data", (c) => { raw += c; });
+      req.on("end", () => {
+        const { method, params } = JSON.parse(raw);
+        let result = null;
+        if (method === "eth_chainId") result = "0x" + chainId.toString(16);
+        else if (method === "eth_getTransactionByHash") {
+          const tx = txs.get(params[0]);
+          result = tx ? {
+            from: tx.from, to: tx.to,
+            value: "0x" + tx.valueWei.toString(16), blockNumber: "0x10",
+          } : null;
+        } else if (method === "eth_getTransactionReceipt") {
+          result = txs.has(params[0]) ? { status: "0x1", blockNumber: "0x10" } : null;
+        } else if (method === "eth_getBlockByNumber") {
+          const tx = [...txs.values()][0];
+          const ts = tx?.blockTimeSec ?? Math.floor(Date.now() / 1000);
+          result = { timestamp: "0x" + ts.toString(16) };
+        }
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+      });
+    });
+    srv.listen(0, "127.0.0.1", () =>
+      resolve({ srv, url: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+const txHashOf = (byte) => "0x" + byte.repeat(32);
+
+test("quote $2 @ ETH $4000 = 0.0005 ETH; bayar pas lunas, kurang ditolak, lebih lunas, reuse 409", async () => {
+  const recipient = addressOf(9);
+  const price = await mockPriceServer(coinbasePrice("4000.00"));
+  const exactTx = txHashOf("11"), underTx = txHashOf("22"), overTx = txHashOf("33");
+  const quoteWei = 500_000_000_000_000n;
+  const rpc = await mockRpcServer(new Map([
+    [exactTx, { from: PLAYER, to: recipient, valueWei: quoteWei }],
+    [underTx, { from: OTHER, to: recipient, valueWei: quoteWei - 1n }],
+    [overTx, { from: addressOf(5), to: recipient, valueWei: quoteWei + 12345n }],
+  ]));
+  const { app, call, guest, link } = await startApp({
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: rpc.url, entryChainId: 4663, entryRecipient: recipient,
+    entryMinWei: "", entryPriceUsd: 2, entryPriceSourceUrl: price.url,
+    entryQuoteTtlSeconds: 300, entryPriceCacheSeconds: 45,
+  });
+  try {
+    const player = await guest("QuotePas");
+    await link(player.token, 3);
+    const q = await call("GET", "/entry/quote", null, player.token);
+    assert.equal(q.status, 200, JSON.stringify(q.json));
+    const quote = q.json.data.quote;
+    assert.equal(quote.priceUsd, 2);
+    assert.equal(quote.ethUsdPrice, 4000);
+    assert.equal(quote.amountWei, "500000000000000");
+    assert.equal(quote.amountEth, "0.0005");
+    assert.equal(quote.chainId, 4663);
+    assert.equal(quote.recipient, recipient);
+    assert.equal(quote.paymentRequired, true);
+    assert.equal(quote.publicRpcUrl, "https://rpc.mainnet.chain.robinhood.com");
+    const ttlMs = Date.parse(quote.expiresAt) - Date.parse(quote.quotedAt);
+    assert.ok(ttlMs >= 299_000 && ttlMs <= 301_000, `ttl ${ttlMs}`);
+    assert.equal(q.json.data.entry.payment.priceUsd, 2);
+    assert.equal(q.json.data.entry.payment.configured, true);
+
+    const exact = await call("POST", "/entry/payment", { txHash: exactTx }, player.token);
+    assert.equal(exact.json.data.verdict, "verified", JSON.stringify(exact.json));
+    assert.equal(exact.json.data.entry.status, "paid");
+
+    // Tx lunas tidak bisa diklaim akun lain.
+    const thief = await guest("QuoteMaling");
+    await link(thief.token, 4);
+    const stolen = await call("POST", "/entry/payment", { txHash: exactTx }, thief.token);
+    assert.equal(stolen.status, 409);
+    assert.equal(stolen.json.error.code, "TX_TAKEN");
+
+    // Bayar kurang 1 wei dari quote = rejected, tetap unpaid.
+    await call("GET", "/entry/quote", null, thief.token);
+    const under = await call("POST", "/entry/payment", { txHash: underTx }, thief.token);
+    assert.equal(under.json.data.verdict, "rejected", JSON.stringify(under.json));
+    assert.equal(under.json.data.entry.status, "unpaid");
+
+    // Bayar lebih dari quote = verified.
+    const over = await guest("QuoteLebih");
+    await link(over.token, 5);
+    await call("GET", "/entry/quote", null, over.token);
+    const overPay = await call("POST", "/entry/payment", { txHash: overTx }, over.token);
+    assert.equal(overPay.json.data.verdict, "verified", JSON.stringify(overPay.json));
+    assert.equal(overPay.json.data.entry.status, "paid");
+
+    // Owner boleh quote tapi paymentRequired=false.
+    const owner = await guest("QuoteOwner");
+    await link(owner.token, 1);
+    const oq = await call("GET", "/entry/quote", null, owner.token);
+    assert.equal(oq.status, 200);
+    assert.equal(oq.json.data.quote.paymentRequired, false);
+    assert.equal(oq.json.data.entry.status, "owner");
+  } finally { await app.close(); price.srv.close(); rpc.srv.close(); }
+});
+
+test("quote kedaluwarsa: blok dalam TTL tetap lunas; tanpa quote valid ditolak minta quote baru", async () => {
+  const recipient = addressOf(9);
+  const price = await mockPriceServer(coinbasePrice("2000"));
+  const inTtlTx = txHashOf("44"), noQuoteTx = txHashOf("55");
+  const txs = new Map([
+    [inTtlTx, { from: PLAYER, to: recipient, valueWei: 1_000_000_000_000_000n }],
+    [noQuoteTx, { from: OTHER, to: recipient, valueWei: 1_000_000_000_000_000n }],
+  ]);
+  const rpc = await mockRpcServer(txs);
+  const { app, call, guest, link } = await startApp({
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: rpc.url, entryChainId: 4663, entryRecipient: recipient,
+    entryMinWei: "", entryPriceUsd: 2, entryPriceSourceUrl: price.url,
+    entryQuoteTtlSeconds: 1, entryPriceCacheSeconds: 0,
+  });
+  try {
+    const player = await guest("QuoteExpiry");
+    await link(player.token, 3);
+    const q = await call("GET", "/entry/quote", null, player.token);
+    assert.equal(q.json.data.quote.amountWei, "1000000000000000"); // $2/$2000
+    // Blok tx masuk saat quote masih berlaku, bukti dikirim setelah expiry.
+    txs.get(inTtlTx).blockTimeSec =
+      Math.floor(Date.parse(q.json.data.quote.quotedAt) / 1000);
+    await new Promise((r) => setTimeout(r, 1200));
+    const late = await call("POST", "/entry/payment", { txHash: inTtlTx }, player.token);
+    assert.equal(late.json.data.verdict, "verified", JSON.stringify(late.json));
+
+    // Akun tanpa quote sama sekali + tanpa fallback = rejected, bukan lunas.
+    const noQuote = await guest("TanpaQuote");
+    await link(noQuote.token, 4);
+    txs.get(noQuoteTx).blockTimeSec = Math.floor(Date.now() / 1000);
+    // mock block memakai tx pertama di Map; pakai tx ini sebagai satu-satunya
+    txs.delete(inTtlTx);
+    const rejected = await call("POST", "/entry/payment", { txHash: noQuoteTx }, noQuote.token);
+    assert.equal(rejected.json.data.verdict, "rejected", JSON.stringify(rejected.json));
+    assert.match(rejected.json.data.reason, /quote/);
+    assert.equal(rejected.json.data.entry.canPlay, false);
+  } finally { await app.close(); price.srv.close(); rpc.srv.close(); }
+});
+
+test("sumber harga mati: 503 PRICE_UNAVAILABLE jujur; dengan ENTRY_MIN_WEI jadi quote fallback berlabel", async () => {
+  const recipient = addressOf(9);
+  const dead = await mockPriceServer((req, res) => {
+    res.statusCode = 500; res.end("boom");
+  });
+  const base = {
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: "http://127.0.0.1:1", entryChainId: 4663,
+    entryRecipient: recipient, entryPriceUsd: 2,
+    entryPriceSourceUrl: dead.url, entryPriceCacheSeconds: 0,
+  };
+  const noFallback = await startApp({ ...base, entryMinWei: "" });
+  try {
+    const p = await noFallback.guest("HargaMati");
+    await noFallback.link(p.token, 3);
+    const q = await noFallback.call("GET", "/entry/quote", null, p.token);
+    assert.equal(q.status, 503, JSON.stringify(q.json));
+    assert.equal(q.json.error.code, "PRICE_UNAVAILABLE");
+  } finally { await noFallback.app.close(); }
+
+  const withFallback = await startApp({ ...base, entryMinWei: "700000000000000" });
+  try {
+    const p = await withFallback.guest("HargaFallback");
+    await withFallback.link(p.token, 3);
+    const q = await withFallback.call("GET", "/entry/quote", null, p.token);
+    assert.equal(q.status, 200, JSON.stringify(q.json));
+    assert.equal(q.json.data.quote.source, "fallback_min_wei");
+    assert.equal(q.json.data.quote.amountWei, "700000000000000");
+    assert.equal(q.json.data.quote.ethUsdPrice, null);
+  } finally { await withFallback.app.close(); dead.srv.close(); }
+});
