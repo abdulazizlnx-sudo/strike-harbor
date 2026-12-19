@@ -13,12 +13,12 @@ ikan + koin + XP → jual/cook → upgrade → level naik → pulau baru kebuka.
 
 | Bagian | Status |
 | --- | --- |
-| `apps/web` | Frontend Vite + JS vanilla (Three.js), hasil ekstraksi legacy. **Belum wiring ke API Fastify baru** — game live masih memakai server Python. |
+| `apps/web` | Frontend Vite + JS vanilla (Three.js), hasil ekstraksi legacy. **Layer network ke API Fastify sudah wiring** (`src/net/`: guest auth, save/load, WS presence/move/chat, fallback offline) — tapi bundle legacy masih bicara protokol Python lama secara internal, jadi multiplayer/save di dalam game belum pindah (batasnya di bagian "Wiring client ke API Fastify"). Game live masih memakai server Python. |
 | `apps/api` | **B1 parity inti selesai**: Fastify + WebSocket + SQLite (`node:sqlite`, Node ≥22.5). Guest auth + session token opaque, save/load, inventory, shop buy/sell, shared market, quest harian+shared, leaderboard, WS join/presence, move sync ~10Hz + teleport reject, fishing roll di server + pity, chat global, rate limit, audit log, idempotency operasi ekonomi. |
 | `packages/shared` | **B0 selesai**: data game asli 40 spesies (38 + Boss Megalodon/Giant Squid), 5 rod, 5 bait, 4 tier kapal, 6 karakter + kontrak REST/WS. Harga masih **DRAFT**, belum dikunci. |
 | Database | SQLite, file default `apps/api/data/strike-harbor.db` (gitignored) |
-| Test | `npm test` di `apps/api`: **10/10 PASS**. Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). |
-| Migrasi data | **Belum** (tahap B2): save pemain dari server Python belum dipindah, cutover belum dilakukan. |
+| Test | `npm test` di `apps/api`: **14/14 PASS** (10 parity B1 + 4 migrasi B2 sintetis). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal): **10/10 PASS** + auto-reconnect WS terverifikasi. |
+| Migrasi data | **B2 sebagian**: skrip migrasi `apps/api/scripts/migrate-python-save.mjs` siap + uji data **sintetis** PASS; migrasi data asli **NOT TESTED** menunggu dump SQLite dari server Python, cutover belum dilakukan. Lihat [docs/MIGRATION_B2.md](docs/MIGRATION_B2.md). |
 | Ekonomi / Web3 | Ekonomi masih draft. Token/NFT/payout **belum dibangun**, menunggu persetujuan pemilik. |
 
 ## Struktur folder
@@ -81,9 +81,11 @@ Catatan:
 - Port mengikuti konfigurasi masing-masing app (cek `package.json` /
   `.env.example`). Salin `.env.example` menjadi `.env` bila perlu;
   **`.env` jangan pernah di-commit**.
-- Client web saat ini belum diarahkan ke API Fastify baru (wiring adalah
-  langkah berikutnya), jadi menjalankan keduanya lokal belum berarti game
-  otomatis memakai backend baru.
+- Client web sudah diarahkan ke API Fastify lewat layer `apps/web/src/net/`
+  (default `http://localhost:3001`). API mati = fallback offline, game tetap
+  jalan dari localStorage. Batas wiring-nya dibaca di bagian "Wiring client
+  ke API Fastify" — jangan anggap multiplayer/save internal bundle sudah
+  pindah.
 
 ## Test
 
@@ -97,6 +99,60 @@ Test mencakup health, guest auth, save/load anti-cheat, validasi shop,
 catch + sell + idempotency, market antar pemain, leaderboard/quest, pity,
 dan WebSocket join/move/chat/teleport + fishing penuh.
 
+## Wiring client ke API Fastify
+
+Layer network bersih ada di `apps/web/src/net/`:
+
+- `config.js` — konfigurasi dari env Vite `VITE_API_URL` / `VITE_WS_URL`
+  (contoh: `apps/web/.env.example`, salin jadi `.env`). Tanpa env:
+  hostname localhost → `http://localhost:3001` + `ws://localhost:3001/ws`
+  (port mengikuti `apps/api/.env.example`); hostname lain → same-origin.
+  Ingat `CORS_ORIGIN` di API harus memuat origin web (default API
+  `http://localhost:5173` = Vite dev; Vite preview `:4173` perlu
+  ditambahkan sendiri).
+- `api-client.js` — `guestAuth()` (session token opaque disimpan di
+  localStorage key `strikeHarbor.sessionToken`), `ensureSession()`, `me()`,
+  `loadSave()` (`GET /players/me`), `saveGame()` (`POST /save`, hanya
+  `characterId`/`tutorialStep` — koin/XP/level server-authoritative),
+  `getMarket/getQuests/getLeaderboard/getInventory/shopBuy`, dan WS:
+  `connectWs()` (auth pesan pertama → join → snapshot), `sendMove()`
+  throttled ~10Hz, `sendChat()`, intent fishing, event
+  presence/move/chat/market/quest, auto-reconnect backoff, status
+  online/offline. Tidak menyentuh DOM, jadi bisa diimpor di Node.
+- `adapter.js` — titik integrasi minimal yang dimuat `index.html` sebelum
+  bundle: saat START/creator Done, guest auth memakai nickname + karakter
+  dari save lokal `fishingBattleV1`, loadSave, connect WS, save berkala
+  30 detik, event server diteruskan sebagai CustomEvent
+  `strike-harbor:chat/:presence/:move/:market/:quest/:net-status`, dan API
+  diekspos di `window.StrikeHarborNet`. **Fallback offline:** API
+  mati/gagal → `console.warn` saja, game jalan persis seperti sebelumnya
+  (localStorage), tidak crash, tanpa UI baru.
+
+**Batas integrasi (jujur):** bundle legacy `game.bundle.js` masih bicara
+protokol server Python lama secara internal dan tertutup — fetch
+`/api/register|login|save`, WS `/ws?token=...` dengan pesan
+`{t:"state"|"chat"}`, state game dan remote player tidak diekspos (hanya
+`window.__mp`/`__mpAutoStart`). Jadi wiring ini **belum** menggantikan
+multiplayer/save/chat di dalam game: posisi pemain lokal belum terkirim
+ke API baru, remote player dari API baru belum dirender bundle, chat UI
+bundle belum terhubung, dan progres ekonomi bundle (koin/ikan lokal)
+belum tersinkron ke server (memang tidak boleh dipercaya dari client).
+Hook yang masih perlu di bundle untuk wiring penuh: (1) ganti blok MP
+internal bundle memakai `window.StrikeHarborNet` (kirim `sendMove` dari
+loop posisi, render presence dari event `strike-harbor:presence/:move`),
+(2) chat UI kirim/terima lewat `sendChat` + event `strike-harbor:chat`,
+(3) hasil fishing/shop/market/quest di UI memakai intent + respons
+server, bukan roll lokal. Sampai itu dikerjakan, cutover B2 belum bisa
+mengandalkan client ini untuk multiplayer.
+
+Verifikasi wiring (19 Desember 2026, lokal): build `packages/shared` +
+typecheck shared/api hijau, `npm test` api hijau, E2E headless layer
+network yang sama melawan API Fastify (DB temp) 10/10 — guest login →
+save → load → WS auth/join/move/chat diterima client kedua → API mati =
+error bersih; auto-reconnect WS setelah API dimatikan-dinyalakan PASS;
+`vite build` + preview HTTP 200. **NOT TESTED:** wiring di browser
+sungguhan (klik START, render game) dan perilaku di HP.
+
 ## Roadmap backend (B0–B6)
 
 Detail + definisi selesai per tahap ada di
@@ -106,7 +162,7 @@ Detail + definisi selesai per tahap ada di
 | --- | --- | --- |
 | B0 | Keputusan migrasi Fastify + shared data game asli | ✅ Selesai |
 | B1 | Parity inti: guest, save, shop/market/quest, WS sync + fishing server | ✅ Selesai |
-| B2 | Migrasi data save Python → SQLite baru + cutover | ⏳ Berikutnya |
+| B2 | Migrasi data save Python → SQLite baru + cutover | 🔶 Skrip + uji sintetis selesai; migrasi asli menunggu dump, cutover belum |
 | B3 | Dukung tutorial pemain baru + upgrade akun email/password | Belum |
 | B4 | Ekonomi dikunci (setelah revisi ekonomi game di-ACC pemilik) | Belum |
 | B5 | Anti-cheat kelas real-money (gerbang Season 1) | Belum |
@@ -141,8 +197,10 @@ sebelum mengubah apa pun:
    review minimal 1 orang, CI harus hijau.
 7. **Status jujur**: laporkan hasil test apa adanya — PASS / FAIL /
    NOT TESTED. Jangan klaim fitur selesai tanpa bukti test, dan jangan
-   mengarang fitur yang belum ada. Yang belum ada saat ini: wiring client
-   ke API baru, migrasi data B2, register/login email (masih 501),
+   mengarang fitur yang belum ada. Yang belum ada saat ini: wiring penuh
+   di dalam bundle legacy (layer `apps/web/src/net/` sudah ada, batasnya
+   di bagian "Wiring client ke API Fastify"), migrasi data asli B2
+   (skrip siap, menunggu dump), register/login email (masih 501),
    wallet/Web3 (501).
 8. **Kontrak dulu**: perubahan bentuk data web ↔ api dimulai dari
    `packages/shared`, lalu api dan web mengikuti. Build shared sebelum
