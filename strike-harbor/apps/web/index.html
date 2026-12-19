@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#06283d">
+<title>Strike Harbor — Web3 Catch &amp; Collect</title>
+<link rel="stylesheet" href="/src/styles/main.css"></head><body>
+<div id="game"></div>
+<div id="bootMsg" class="on" role="status" aria-label="Loading Strike Harbor">
+ <svg class="bootLogo" viewBox="0 0 680 380" role="img" aria-label="Strike Harbor">
+  <path d="M574 118C600 182 596 240 560 288" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+  <path d="M96 288C154 188 252 84 388 46C472 23 548 54 574 118" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+  <path d="M68 320L112 256" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="132" cy="264" r="23" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="132" cy="264" r="6" fill="#fff"/>
+  <circle cx="238" cy="112" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <circle cx="356" cy="58" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <circle cx="486" cy="56" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <text x="342" y="182" text-anchor="middle" transform="rotate(-3 342 160)" font-family="'Arial Black',system-ui,sans-serif" font-size="94" font-weight="900" letter-spacing="2" fill="#fff" stroke="#fff" stroke-width="3" paint-order="stroke">STRIKE</text>
+  <text x="354" y="278" text-anchor="middle" transform="rotate(-2 354 252)" font-family="'Arial Black',system-ui,sans-serif" font-size="102" font-weight="900" letter-spacing="7" fill="#ffd166" stroke="#0b5f7a" stroke-width="4" paint-order="stroke">HARBOR</text>
+  <path d="M104 322c14-11 33-11 47 0-14 11-33 11-47 0z" fill="#fff"/>
+  <path d="M104 322l-13-10v20z" fill="#fff"/>
+  <circle cx="139" cy="318" r="3.2" fill="#4393bd"/>
+  <path d="M178 318q28-15 56 0t56 0 56 0 56 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <g class="bootBobber">
+   <circle cx="560" cy="306" r="21" fill="#fff"/>
+   <path d="M539 306a21 21 0 0 1 42 0z" fill="#ef4444"/>
+   <rect x="556" y="278" width="8" height="12" rx="4" fill="#fff"/>
+  </g>
+ </svg>
+ <div id="bootDots" aria-hidden="true"><i></i><i></i><i></i></div>
+ <h2 id="bootTitle">Loading the ocean…</h2>
+ <p id="bootText">Preparing islands, boats and fish.</p>
+</div>
+<div id="rotatePrompt" role="alert" aria-label="Rotate your phone to landscape">
+ <div class="rotateCard">
+  <div class="rotatePhone"></div>
+  <h2>Rotate your phone</h2>
+  <p>Strike Harbor plays in <b>landscape</b>.<br>Turn your device sideways to play.</p>
+ </div>
+</div>
+
+<div id="hud">
+ <div id="hudLeft">
+  <div id="profileCard" title="Customize character" role="button" aria-label="Profile — customize character">
+   <canvas id="avatarCanvas" width="112" height="112"></canvas>
+   <div id="profileInfo">
+    <div id="profileName">Rzk Mew</div>
+    <div id="hudStats">Lv.1</div>
+    <div id="coinRow" title="Coins"></div>
+    <div id="energyRow"><svg class="energyBolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg><span id="energyBar"><i id="energyFill"></i></span><b id="energyVal">100%</b></div>
+   </div>
+  </div>
+  <button id="questCard" title="Daily quest"><svg class="qFlag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5h11l-2.6 3.5L17 12H6"/></svg><span><b>Daily Quest</b><small id="questCardText">Catch fish today</small></span></button>
+ </div>
+ <div id="hudBtns">
+  <button class="iconBtn" id="homeBtn" title="Beach house"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg></button>
+  <button class="iconBtn" id="bagBtn" title="Inventory"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.1 12H7.1L6 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg></button>
+  <button class="iconBtn" id="camBtn" title="Camera mode"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M8.5 8 10 5.5h4L15.5 8"/><circle cx="12" cy="14" r="3.4"/></svg></button>
+  <button class="iconBtn" id="mapBtn" title="Map"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <button class="iconBtn" id="questHudBtn" title="Quest" aria-label="Quest"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5h11l-2.6 3.5L17 12H6"/></svg></button>
+  <button class="iconBtn" id="fishdexHudBtn" title="Fishdex" aria-label="Fishdex"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.8-3.9 6.8-6 10.8-6 2.6 0 4.8 2 7.2 6-2.4 4-4.6 6-7.2 6C9.8 18 5.8 15.9 3 12z"/><circle cx="16.6" cy="10.4" r=".9" fill="currentColor" stroke="none"/><path d="M8.5 6.8c1.2 1.6 1.2 8.8 0 10.4"/></svg></button>
+  <button class="iconBtn" id="settingsBtn" title="Settings"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+ </div>
+</div>
+<button id="fsBtn" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fullscreen</span></button>
+<div id="driveUI" aria-label="Boat driving controls">
+ <button id="steerLBtn" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><small>LEFT</small></button>
+ <button id="brakeBtn" aria-label="Brake reverse"><span>BRAKE</span><small>REV</small></button><button id="gasBtn" aria-label="Gas"><span>GAS</span><small>HOLD</small></button>
+ <button id="steerRBtn" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><small>RIGHT</small></button>
+</div>
+<button id="jumpBtn" aria-label="Jump"><span><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15.5 12 8.5l7 7"/></svg></span><small>JUMP</small></button>
+<div id="raceHud"></div>
+<div id="pcHint"><b>WASD</b> move · <b>Shift</b> run · <b>Mouse drag</b> camera · <b>Scroll</b> zoom<br><b>Space</b> jump (onto / off the boat · walk to wheel = drive) · <b>F</b> hold to cast &amp; reel · <b>E</b> interact · <b>Q</b> disembark · boat: GAS/W bow, A/D steer, S brake/reverse, Q disembark · <b>C</b> camera · <b>M</b> map · <b>I</b> bag · <b>1–6</b> hotbar</div>
+<div id="prompt" class="glass"></div>
+<div id="fishCue"></div>
+<div id="joy"><div id="joyKnob"></div></div>
+<!-- original <style> block 2/7 merged into src/styles/main.css -->
+<button id="interactBtn"></button>
+<div id="sleepFade"><div><div class="moon">🌙</div><h2>Resting…</h2><p id="sleepText">Resting at the windmill</p></div></div>
+<div id="actionWrap">
+ <div id="meterWrap">
+  <div class="meterLabel" id="meterLabel">Power</div>
+  <div class="meter"><div id="tensionZone"></div><i id="meterFill"></i></div>
+  <div class="meterLabel" id="progressLabel"></div>
+ </div>
+ <button id="cancelBtn" aria-label="Cancel fishing">✕<small>CANCEL</small></button>
+ <button id="actionBtn">HOLD CAST</button>
+</div>
+<div id="hotbar" aria-label="Inventory hotbar"></div>
+<div id="toast" class="glass"></div>
+
+<div class="screen" id="startScreen"><div class="card">
+ <svg class="menuLogo" viewBox="0 0 680 380" role="img" aria-label="Strike Harbor">
+  <path d="M574 118C600 182 596 240 560 288" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+  <path d="M96 288C154 188 252 84 388 46C472 23 548 54 574 118" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+  <path d="M68 320L112 256" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="132" cy="264" r="23" fill="none" stroke="#fff" stroke-width="10"/>
+  <circle cx="132" cy="264" r="6" fill="#fff"/>
+  <circle cx="238" cy="112" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <circle cx="356" cy="58" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <circle cx="486" cy="56" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+  <text x="342" y="182" text-anchor="middle" transform="rotate(-3 342 160)" font-family="'Arial Black',system-ui,sans-serif" font-size="94" font-weight="900" letter-spacing="2" fill="#fff" stroke="#fff" stroke-width="3" paint-order="stroke">STRIKE</text>
+  <text x="354" y="278" text-anchor="middle" transform="rotate(-2 354 252)" font-family="'Arial Black',system-ui,sans-serif" font-size="102" font-weight="900" letter-spacing="7" fill="#ffd166" stroke="#0b5f7a" stroke-width="4" paint-order="stroke">HARBOR</text>
+  <path d="M104 322c14-11 33-11 47 0-14 11-33 11-47 0z" fill="#fff"/>
+  <path d="M104 322l-13-10v20z" fill="#fff"/>
+  <circle cx="139" cy="318" r="3.2" fill="#4393bd"/>
+  <path d="M178 318q28-15 56 0t56 0 56 0 56 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <g class="bootBobber">
+   <circle cx="560" cy="306" r="21" fill="#fff"/>
+   <path d="M539 306a21 21 0 0 1 42 0z" fill="#ef4444"/>
+   <rect x="556" y="278" width="8" height="12" rx="4" fill="#fff"/>
+  </g>
+ </svg>
+ <h1 class="srOnly">Strike Harbor</h1>
+ <p class="sub">Cast. Catch. Compete.</p>
+ <p class="sub" style="margin-top:2px"><span id="seasonBadge" style="background:#f59e0b;color:#1c1005;font-weight:800;padding:3px 12px;border-radius:999px;letter-spacing:.12em">BETA · ALL ITEMS FREE</span></p>
+ <div id="betaCountdown">Beta ends in 5d 0h 0m · progress saved</div>
+ <div id="betaEarly">⭐ BETA EARLY PLAYER</div>
+ <div class="stats">
+  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span><b id="statLevel">Lv. 1</b><small>Level</small></span></div>
+  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><span><b id="statCoins">40</b><small>Coins</small></span></div>
+  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 20C9 12 14 6 20.5 3.5"/><path d="M20.5 3.5v7"/><circle cx="20.5" cy="12" r="1.3"/><path d="M4 20l3.2-1.2"/></svg><span><b id="statRod">Lv. 1</b><small>Rod</small></span></div>
+  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.4 4M17 5h3a3 3 0 0 1-3.4 4M12 14v3M8.5 20h7M12 17l-1.8 3h3.6z"/></svg><span><b id="statBest">—</b><small>Best</small></span></div>
+ </div>
+ <button class="btn primary" id="startBtn">START PLAYING</button>
+ <button class="btn" id="seasonBtn">Season 1 Pass — $2 in ETH (Robinhood Chain)</button>
+ <div class="startSpacer"></div>
+ <button class="btn" id="walletBtn">Connect Wallet (read-only)</button>
+ <div class="tokenCa" aria-label="Token contract address">
+  <span class="tokenCaText"><span class="tokenCaLabel">Token CA:</span>
+  <code class="tokenCaAddr" id="tokenCaAddr">Coming Soon</code></span>
+  <button class="tokenCaCopy" id="tokenCaCopy" type="button" disabled aria-label="Copy token contract address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></svg></button>
+ </div>
+ <p class="foot">Guest mode · progress saves on this device · NFTs &amp; marketplace simulated<br>Assets: Quaternius CC0 · Poly Haven CC0 · Mint CC0 · Polyy CC0 · rods/fish by vinish.dev (CC BY 4.0, modified)</p>
+</div></div>
+
+
+<div id="chatWrap">
+ <button id="chatBubble" aria-label="Open chat"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg><i id="chatDot"></i></button>
+ <div id="chatPanel" class="glass">
+  <div id="chatHead"><b>Island Chat</b><small>online multiplayer</small>
+   <button id="chatClose" aria-label="Close chat">×</button></div>
+  <div id="chatMsgs"></div>
+  <div id="chatForm"><input id="chatInput" maxlength="120" placeholder="Type a message…" autocomplete="off">
+   <button id="chatSend">Send</button></div>
+ </div>
+</div>
+
+<div id="creatorScreen" aria-label="Character creator"><div class="creatorCard glass">
+ <div class="creatorHead"><h2 id="creatorTitle">Welcome, Angler</h2><p>Login nickname + pick your character</p></div>
+ <div class="creatorLeft">
+  <label class="creatorNameLabel" for="creatorName">1 · Login nickname</label>
+  <input id="creatorName" maxlength="16" value="Rzk Mew" aria-label="Character nickname" autocomplete="off">
+  <div id="nameStatus" role="status"></div>
+  <canvas id="creatorCanvas" width="360" height="360"></canvas>
+ </div>
+ <div class="creatorRight">
+  <h2>2 · Choose character</h2><p id="creatorSelName"></p>
+  <div id="creatorOpts"></div>
+  <div class="creatorBtns">
+   <button class="btn" id="creatorRandom">Random</button>
+   <button class="btn primary" id="creatorDone">Done</button>
+  </div>
+ </div>
+</div></div>
+
+<div class="modal" id="mapModal"><div class="sheet neonSheet">
+ <div class="neonScreen" id="neonMap" role="img" aria-label="Neon Harbor navigation map">
+  <svg class="neonSvg" id="mapSvg" viewBox="0 0 950 590" preserveAspectRatio="none">
+   <g fill="none" stroke="rgba(103,232,249,.22)"><circle cx="475" cy="330" r="120"/><circle cx="475" cy="330" r="210"/><circle cx="475" cy="330" r="305"/></g>
+   <g fill="none" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round">
+    <path data-route="coral" d="M475,360 L690,330" stroke="#f472b6"/><path data-route="deep" d="M475,360 L150,165" stroke="#22d3ee"/><path data-route="golden" d="M475,360 L488,158" stroke="#fbbf24"/>
+   </g>
+   <g fill="#ecfeff"><circle cx="582" cy="356" r="5"/><circle cx="348" cy="320" r="5"/><circle cx="482" cy="270" r="5"/></g>
+   <g data-mapkey="home" class="neonIsl" style="--sand:rgba(34,197,94,.12);--terrain:rgba(34,197,94,.2);--contour:#4ade80;--tree:#4ade80;--beach:#4ade80;--edge:#4ade80;--edgeW:2.4;--mark:#bbf7d0;filter:drop-shadow(0 0 13px rgba(74,222,128,.75))">
+    <g transform="translate(475 428) scale(0.96 1.171)"><g transform="translate(0.000 0.000) scale(1.0000 1.0000)"><path fill="rgba(34,197,94,.12)" stroke="#4ade80" stroke-width="2.4" d="M-94,4 C-90,-24 -68,-38 -48,-34 C-38,-55 -8,-64 18,-56 C42,-66 72,-50 78,-28 C98,-18 102,8 86,26 C76,48 42,56 16,48 C-8,64 -48,60 -66,40 C-86,34 -96,22 -94,4Z"/>
+ <path fill="rgba(34,197,94,.2)" stroke="#4ade80" stroke-width="2.4" d="M-76,3 C-72,-18 -55,-29 -39,-26 C-31,-42 -7,-49 14,-43 C33,-51 56,-39 61,-22 C77,-14 80,6 68,20 C60,37 34,43 13,37 C-6,49 -38,46 -53,31 C-69,26 -78,17 -76,3Z"/>
+ <path fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" opacity=".72" d="M-48,2 C-42,-18 -20,-29 4,-28 C30,-27 50,-15 53,2 C55,18 36,29 10,31 C-20,33 -44,20 -48,2Z"/>
+ <path fill="none" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 6" opacity=".55" d="M-28,0 C-20,-12 -2,-17 15,-14 C31,-11 39,-2 35,8 C30,18 12,22 -4,19 C-20,16 -32,10 -28,0Z"/>
+ <path fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round" opacity=".75" d="M-72,28 C-38,48 28,50 62,24"/>
+ <path fill="transparent" opacity=".6" d="M-58,-8 C-42,-24 -12,-20 -4,-4 C4,12 -18,24 -40,18 C-58,13 -66,4 -58,-8Z"/><path fill="transparent" opacity=".6" d="M28,-30 C48,-34 62,-20 54,-6 C46,7 24,4 20,-10 C17,-20 20,-28 28,-30Z"/><path fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".85" d="M-62,24 C-30,8 8,18 58,-16"/><g fill="#4ade80"><circle cx="-48" cy="-18" r="7"/><circle cx="-34" cy="-27" r="5"/><circle cx="38" cy="-25" r="7"/><circle cx="55" cy="-8" r="5"/><circle cx="-55" cy="12" r="5"/><circle cx="25" cy="25" r="5"/></g></g></g>
+    <g transform="translate(475 414) scale(0.62 0.756)"><g color="#bbf7d0" transform="translate(0.000 0.000) scale(0.8824 0.9130)"><path d="M-10,42 L-6,-6 L8,-6 L13,42Z" fill="currentColor"/>
+ <path d="M-8,-6 L1,-16 L10,-6Z" fill="currentColor"/>
+ <g fill="currentColor"><path d="M1,-14 L-30,-40 L-18,-42 L4,-20Z"/><path d="M1,-14 L30,-34 L31,-22 L6,-11Z"/><path d="M1,-14 L26,14 L15,16 L-2,-7Z"/><path d="M1,-14 L-26,12 L-27,0 L-3,-17Z"/></g>
+ <circle cx="1" cy="-14" r="6" fill="#fff7df"/><rect x="-3" y="24" width="8" height="18" rx="4" fill="#7c4a21"/></g></g>
+   </g>
+   <g data-mapkey="coral" class="neonIsl" style="--sand:rgba(236,72,153,.1);--terrain:rgba(236,72,153,.18);--contour:#f472b6;--tree:#f9a8d4;--beach:#f472b6;--edge:#f472b6;--edgeW:2.4;--mark:#fbcfe8;filter:drop-shadow(0 0 14px rgba(244,114,182,.8))">
+    <g transform="translate(705 318) scale(0.84 1.025)"><g transform="translate(0.000 0.000) scale(1.0000 1.0000)"><path fill="rgba(236,72,153,.1)" stroke="#f472b6" stroke-width="2.4" d="M-64,20 C-72,-4 -58,-28 -38,-34 C-34,-56 -4,-66 18,-54 C44,-60 64,-38 56,-16 C72,4 58,34 34,42 C24,62 -12,64 -28,48 C-52,48 -66,38 -64,20Z"/>
+ <path fill="rgba(236,72,153,.18)" stroke="#f472b6" stroke-width="2.4" d="M-50,16 C-56,-2 -45,-20 -30,-25 C-26,-41 -4,-48 13,-39 C32,-44 47,-28 42,-12 C54,3 44,25 26,31 C19,46 -9,47 -21,35 C-39,35 -50,29 -50,16Z"/>
+ <path fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" opacity=".72" d="M-29,10 C-31,-5 -17,-22 2,-23 C21,-24 33,-11 32,5 C31,20 17,29 0,28 C-16,27 -27,22 -29,10Z"/>
+ <path fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="5 6" opacity=".55" d="M-14,7 C-12,-3 -3,-10 7,-9 C17,-8 22,-1 19,7 C15,15 2,17 -6,14 C-12,12 -15,11 -14,7Z"/>
+ <path fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round" opacity=".75" d="M-43,34 C-15,50 28,46 48,20"/>
+ <path fill="transparent" opacity=".6" d="M-38,-6 C-26,-22 2,-20 8,-5 C13,9 -8,20 -26,14 C-40,9 -44,3 -38,-6Z"/><path fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".85" d="M-36,28 C-12,10 14,16 38,-14"/><g fill="#f9a8d4"><circle cx="-30" cy="-18" r="6"/><circle cx="27" cy="-20" r="6"/><circle cx="34" cy="14" r="5"/><circle cx="-34" cy="18" r="5"/></g></g></g>
+    <g transform="translate(705 311) scale(0.68 0.830)"><g color="#fbcfe8" transform="translate(0.000 0.000) scale(0.9545 0.8947)"><path d="M-38,16 C-40,-16 -18,-34 0,-34 C20,-34 40,-14 37,16 C18,5 -18,5 -38,16Z" fill="currentColor"/>
+ <g stroke="rgba(255,255,255,.65)" stroke-width="3" fill="none"><path d="M0,8 L-28,-18"/><path d="M0,8 L-13,-28"/><path d="M0,8 L2,-31"/><path d="M0,8 L17,-27"/><path d="M0,8 L30,-15"/></g>
+ <path d="M-36,18 C-16,32 18,32 36,18 C27,38 -27,38 -36,18Z" fill="currentColor"/>
+ <circle cx="0" cy="13" r="12" fill="#fff7df"/><circle cx="-4" cy="9" r="3.5" fill="white"/></g></g>
+   </g>
+   <g data-mapkey="deep" class="neonIsl" style="--sand:rgba(34,211,238,.09);--terrain:rgba(34,211,238,.16);--contour:#22d3ee;--tree:#67e8f9;--beach:#22d3ee;--edge:#22d3ee;--edgeW:2.4;--mark:#cffafe;filter:drop-shadow(0 0 14px rgba(34,211,238,.8))">
+    <g transform="translate(150 165) scale(0.9 1.098)"><g transform="translate(0.000 0.000) scale(1.0000 1.0000)"><path fill="rgba(34,211,238,.09)" stroke="#22d3ee" stroke-width="2.4" d="M-58,34 L-72,2 L-52,-34 L-18,-58 L24,-52 L58,-25 L66,14 L42,48 L-4,58 L-42,50Z"/>
+ <path fill="rgba(34,211,238,.16)" stroke="#22d3ee" stroke-width="2.4" d="M-45,27 L-55,2 L-40,-27 L-14,-44 L19,-39 L45,-19 L51,11 L32,37 L-3,44 L-33,38Z"/>
+ <path fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" opacity=".72" d="M-29,18 L-35,-2 L-24,-20 L-7,-29 L13,-25 L30,-12 L33,8 L20,25 L-2,29 L-21,25Z"/>
+ <path fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="5 6" opacity=".55" d="M-14,12 L-17,-1 L-9,-12 L4,-15 L16,-8 L18,5 L10,16 L-4,17Z"/>
+ <path fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" opacity=".75" d="M-40,39 L-4,51 L38,34"/>
+ <path fill="transparent" opacity=".6" d="M-36,-4 L-18,-24 L12,-18 L20,6 L-6,20 L-30,12Z"/><path fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".85" d="M-34,30 L-8,8 L24,-18"/><g fill="#67e8f9"><path d="M-34,-8 l7,-18 7,18Z"/><path d="M25,-22 l7,-18 7,18Z"/><path d="M34,18 l6,-15 6,15Z"/><path d="M-38,24 l6,-15 6,15Z"/></g></g></g>
+    <g transform="translate(150 149) scale(0.68 0.830)"><g color="#cffafe" transform="translate(0.000 0.000) scale(1.0000 1.0000)"><path d="M-12,44 L-8,-28 L10,-28 L15,44Z" fill="currentColor"/>
+ <path d="M-11,-4 L13,-4 L14,10 L-10,10Z" fill="#fff7df" opacity=".9"/>
+ <path d="M-15,-28 L1,-45 L18,-28Z" fill="currentColor"/>
+ <circle cx="1" cy="-31" r="6" fill="#ffe08a"/></g></g>
+   </g>
+   <g data-mapkey="golden" class="neonIsl" style="--sand:rgba(245,158,11,.1);--terrain:rgba(245,158,11,.18);--contour:#fbbf24;--tree:#fde68a;--beach:#fbbf24;--edge:#fbbf24;--edgeW:2.4;--mark:#fef3c7;filter:drop-shadow(0 0 15px rgba(251,191,36,.85))">
+    <g transform="translate(490 108) scale(0.92 1.122)"><g transform="translate(0.000 0.000) scale(1.0000 1.0000)"><path fill="rgba(245,158,11,.1)" stroke="#fbbf24" stroke-width="2.4" d="M-70,8 C-68,-24 -48,-42 -28,-40 C-18,-60 18,-64 36,-48 C62,-46 74,-20 62,-2 C76,20 58,48 30,50 C16,66 -24,64 -38,46 C-62,42 -74,28 -70,8Z"/>
+ <path fill="rgba(245,158,11,.18)" stroke="#fbbf24" stroke-width="2.4" d="M-55,6 C-53,-18 -38,-32 -22,-30 C-14,-45 14,-48 28,-36 C47,-34 56,-15 47,-1 C58,16 44,36 23,38 C13,50 -18,49 -29,35 C-48,32 -57,21 -55,6Z"/>
+ <path fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" opacity=".72" d="M-34,6 C-32,-13 -16,-27 4,-27 C24,-27 37,-14 36,4 C35,21 20,30 2,30 C-19,30 -36,20 -34,6Z"/>
+ <path fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 6" opacity=".55" d="M-17,3 C-15,-7 -6,-14 5,-14 C16,-14 23,-7 22,3 C21,13 12,18 1,17 C-10,16 -18,11 -17,3Z"/>
+ <path fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" opacity=".75" d="M-48,31 C-18,50 32,48 55,22"/>
+ <path fill="transparent" opacity=".6" d="M-40,-8 C-26,-26 6,-24 14,-7 C20,8 -4,22 -26,15 C-42,10 -47,2 -40,-8Z"/><path fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" opacity=".85" d="M-40,28 C-14,10 16,14 42,-16"/><g fill="#fde68a"><circle cx="-35" cy="-18" r="6"/><circle cx="34" cy="-20" r="6"/><circle cx="39" cy="16" r="5"/><circle cx="-38" cy="18" r="5"/></g></g></g>
+    <g transform="translate(490 102) scale(0.68 0.830)"><g color="#fef3c7" transform="translate(0.000 0.000) scale(0.9545 0.9130)"><path d="M-30,38 L-30,-4 A30,30 0 0 1 30,-4 L30,38" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+ <circle cx="0" cy="-4" r="13" fill="#ffe08a"/>
+ <g stroke="#ffe08a" stroke-width="4" stroke-linecap="round"><path d="M0,-28 L0,-22"/><path d="M-20,-18 L-15,-13"/><path d="M20,-18 L15,-13"/></g>
+ <path d="M-34,40 Q-17,31 0,40 T34,40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></g></g>
+   </g>
+   <g id="mapTargetRing" style="display:none"><circle r="26" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 6"/></g><g id="mapBoatMark" style="display:none"><path d="M0,-13 L7,10 L-7,10Z" fill="#f8fafc" stroke="#67e8f9" stroke-width="1.6"/></g><g id="mapYou" transform="translate(475 360)"><circle r="20" fill="none" stroke="#ef4444" stroke-width="2"/><circle r="7" fill="#ef4444"/><g id="mapYouArrow"><path d="M0,-28 L10,-8 L-10,-8Z" fill="white"/></g></g>
+    </svg>
+  <div class="neonTitle"><b>NAV SYSTEM</b><span>STRIKE HARBOR // LIVE CHART</span></div>
+  <button class="neonClose" data-close aria-label="Close">&times;</button>
+  <div class="neonTelemetry">HEADING <b id="telHeading">042&deg; NE</b><br>WIND <b id="telWind">12 KT</b><br>DEPTH <b id="telDepth">38 M</b><br><span id="telSeaLab">SEA</span> <b id="telSea">CALM</b></div>
+  <button class="neonTag" data-mapkey="golden" style="left:51.58%;top:30.17%;color:#fde68a">GOLDEN &middot; LV.21</button>
+  <button class="neonTag" data-mapkey="deep" style="left:15.79%;top:36.50%;color:#67e8f9">DEEP SEA &middot; LV.11</button>
+  <button class="neonTag" data-mapkey="coral" style="left:74.21%;top:66.78%;color:#f9a8d4">CORAL &middot; LV.5</button>
+  <button class="neonTag" data-mapkey="home" style="left:33.89%;top:74.24%;color:#86efac">HOME &middot; LV.1</button>
+  <div class="neonYou" id="mapYouLabel" style="left:53.89%;top:61.02%">YOU</div>
+  <div class="neonChips">
+   <button class="neonChip sel" data-mapkey="home"><b>Home</b><span>Lv.1 &middot; Start</span></button>
+   <button class="neonChip" data-mapkey="coral"><b>Coral</b><span>Lv.5 &middot; Reef</span></button>
+   <button class="neonChip" data-mapkey="deep"><b>Deep Sea</b><span>Lv.11 &middot; Abyss</span></button>
+   <button class="neonChip" data-mapkey="golden"><b>Golden</b><span>Lv.21 &middot; Boss</span></button>
+  </div>
+  <div id="mapInfo">Tap an island for dock distance and level requirement — sail there by boat.</div>
+ </div>
+</div></div>
+
+<div class="modal" id="inventoryModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Inventory · BETA</h2>
+ <h3 class="setH">Hotbar — drag items between the boxes</h3>
+ <div id="hotbarEditor"></div>
+ <p class="foot" style="text-align:center" id="hotbarHint">Slot 5 is your Bag. Drag an item itself to another box — layout saves automatically.</p>
+ <p style="text-align:center" id="invSummary"></p>
+ <h3 class="setH">Bag — only what you own</h3>
+ <div id="invGridBoxes" aria-label="Inventory grid"></div>
+ <p class="foot" style="text-align:center">Caught fish, owned rods, bait and boats only. Drag items between bag boxes, or up into the hotbar. Tap an item to equip it.</p>
+</div></div>
+
+<div class="modal" id="shopModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="shopTitle">Bait Shop · BETA FREE</h2>
+ <p style="text-align:center" id="shopCoins"></p>
+ <div class="exDir"><button class="gfxOpt" data-shopview="bait">Bait Shop</button><button class="gfxOpt" data-shopview="rod">Rod Shop</button></div>
+ <div id="baitSection"><h3 class="setH">Bait</h3><div id="baitList"></div></div>
+ <div id="rodSection"><h3 class="setH">Rod Upgrades</h3><div id="rodList"></div></div>
+ <p class="foot" style="text-align:center">Better bait = faster bites and rarer fish. Better rods cast farther and reel faster. BETA: bait is unlimited (∞). After Beta, bait is used up per cast (Earthworm stays free).</p>
+</div></div>
+
+<div class="modal" id="boatModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Boat Shop · BETA FREE</h2>
+ <p style="text-align:center" id="boatCoins"></p><div id="boatList"></div>
+ <p class="foot" style="text-align:center">Bigger boats float at the beach, attract rarer fish, earn more coins, and keep the shark away longer.</p>
+</div></div>
+
+<div class="modal" id="galleryModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Fishdex · Collection</h2>
+ <div id="galleryList"></div>
+</div></div>
+
+<div class="modal" id="marketModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Market · Coin Exchange</h2>
+ <p style="text-align:center"><b>SIMULATION ONLY</b> — exchange coins, USD value and mock ETH. No real transactions.</p>
+ <div id="marketList"></div>
+</div></div>
+
+<div class="modal" id="boardModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Leaderboard</h2>
+ <p style="text-align:center" class="foot">Mock rivals for v1 — real multiplayer board comes with the server phase.</p>
+ <div id="boardList"></div>
+</div></div>
+
+<div class="modal" id="settingsModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Settings</h2>
+ <h3 class="setH">Graphics</h3>
+ <p style="text-align:center">Pick quality yourself, or let <b>Auto</b> adjust to keep FPS smooth. Applies instantly.</p>
+ <div class="gfxRow">
+  <button class="gfxOpt" data-gfx="low">🐢 Low</button>
+  <button class="gfxOpt" data-gfx="medium">⚖️ Medium</button>
+  <button class="gfxOpt" data-gfx="high">✨ High</button>
+  <button class="gfxOpt" data-gfx="auto">🤖 Auto</button>
+  <button class="gfxOpt" data-gfx="emergency">🆘 Emergency</button>
+ </div>
+ <p id="gfxCurrent"></p>
+ <h3 class="setH">Water Style</h3>
+ <p style="text-align:center">Pick your sea — preview is live behind this panel, choice saves automatically.</p>
+ <div class="waterGrid">
+  <button class="waterOpt" data-water="tropical"><span class="sw sw-tropical"></span><b>🏝️ Tropical Turquoise</b><small>Clear turquoise, gentle waves</small></button>
+  <button class="waterOpt" data-water="deep"><span class="sw sw-deep"></span><b>🌊 Deep Ocean</b><small>Dark blue, big realistic waves</small></button>
+  <button class="waterOpt" data-water="sunset"><span class="sw sw-sunset"></span><b>🌅 Sunset Golden</b><small>Golden sun reflection</small></button>
+  <button class="waterOpt" data-water="crystal"><span class="sw sw-crystal"></span><b>💎 Crystal Shallow</b><small>Transparent — seabed &amp; fish visible</small></button>
+ </div>
+ <p id="waterCurrent"></p>
+ <h3 class="setH">Time &amp; Weather</h3>
+ <p style="text-align:center">Default: slow day cycle + Clear weather (auto-weather OFF). Set them yourself here — night and rain bring special fish!</p>
+ <div class="gfxRow">
+  <button class="gfxOpt" data-time="day">☀️ Day</button>
+  <button class="gfxOpt" data-time="sunset">🌅 Sunset</button>
+  <button class="gfxOpt" data-time="night">🌙 Night</button>
+  <button class="gfxOpt" data-time="auto">🤖 Auto</button>
+ </div>
+ <div class="gfxRow">
+  <button class="gfxOpt" data-weather="clear">🌤️ Clear</button>
+  <button class="gfxOpt" data-weather="rain">🌧️ Rain</button>
+  <button class="gfxOpt" data-weather="storm">⛈️ Storm</button>
+  <button class="gfxOpt" data-weather="auto">🤖 Auto weather</button>
+ </div>
+ <p id="envCurrent" style="font-weight:900;color:#fde68a;text-align:center"></p>
+ <h3 class="setH">Controls</h3>
+ <p style="text-align:center">PC: WASD move, Shift run, mouse drag camera, scroll zoom, Space/F cast, E interact, C camera, M map, I bag. POV look speed (drag) and joystick sensitivity. Small stick tilt = slow precise steps, full tilt = run.</p>
+ <div class="gfxRow">
+  <button class="gfxOpt" data-looksens="0.65">👁️ Look Slow</button>
+  <button class="gfxOpt" data-looksens="1">👁️ Look Normal</button>
+  <button class="gfxOpt" data-looksens="1.45">👁️ Look Fast</button>
+ </div>
+ <div class="gfxRow">
+  <button class="gfxOpt" data-joysens="0.75">🕹️ Stick Calm</button>
+  <button class="gfxOpt" data-joysens="1">🕹️ Stick Normal</button>
+  <button class="gfxOpt" data-joysens="1.3">🕹️ Stick Fast</button>
+ </div>
+ <h3 class="setH">Sound</h3>
+ <div class="gfxRow"><button class="gfxOpt" id="soundToggle">Sound: On</button></div>
+ <p style="text-align:center;margin:10px 0 2px;font-weight:900">Volume</p>
+ <div class="gfxRow"><input type="range" id="volumeSlider" min="0" max="100" value="70"
+  style="width:min(300px,80vw);accent-color:#f59e0b;height:34px"></div>
+ <p class="foot" style="text-align:center">Ocean waves, wind and gulls play softly while you fish.</p>
+</div></div>
+
+
+<div class="modal" id="warungModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Warung Pantai · BETA FREE</h2>
+ <p style="text-align:center" id="warungInfo"></p><div id="warungList"></div>
+ <h3 class="setH">Cook Your Fish</h3><div id="cookList"></div>
+ <p class="foot" style="text-align:center">Food restores energy for fishing. Sleep at home restores it free.</p>
+</div></div>
+
+<div class="modal" id="spotModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Fishing Spots</h2>
+ <p style="text-align:center">Each spot has different fish. 🪸 Coral Island is far NE across the sea — sail there by boat, follow the red buoys + compass. Reef fish live only there!</p>
+ <div id="spotList"></div>
+</div></div>
+
+<div class="modal" id="questModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Daily Missions</h2>
+ <p style="text-align:center" id="npcLine">🧓 Pak Tua: "New missions every day, kid. Finish them, claim your coins!"</p>
+ <div id="questList"></div>
+ <p class="foot" style="text-align:center">Missions reset daily. Night, rain, dock and boat fish count for their missions.</p>
+</div></div>
+
+<div class="modal" id="catchModal"><div id="catchCard">
+ <div id="catchFishWrap"><canvas id="catchFish3d"></canvas></div>
+ <div class="rarity" id="catchRarity">COMMON</div>
+ <h2 id="catchName">Fish</h2>
+ <div id="catchValue"><span>Fish value</span><b>$0.00</b><small>100,000 coins = $1.00 · draft value, not redeemable yet</small></div>
+ <div id="catchStats"></div>
+ <button class="btn primary" id="catchShow">📸 Show Fish</button>
+ <button class="btn" id="catchOk" style="margin-top:10px">Keep Fishing</button>
+</div></div>
+
+<div class="modal aqModal" id="aquariumModal"><div class="sheet glass aqSheet">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Home Aquarium</h2>
+ <p style="text-align:center" id="aquariumSummary"></p>
+ <p class="aqHint">Drag the tank left / right to look around · pinch to zoom · double-tap to reset</p>
+ <div id="aquariumList"></div>
+ <p class="foot" style="text-align:center">Every fish you catch is stored here and swims in the big tank inside your beach house.</p>
+</div></div>
+
+
+<div id="seasonGate" role="dialog" aria-label="Season 1 entry">
+ <div class="gateCard glass">
+  <div style="font-size:40px">🏝️</div>
+  <h2>Season 1</h2>
+  <p class="gateSub" id="gateSub">Beta has ended. Your Beta progress — level, fish &amp; coins — carries into Season 1, no reset. Pay the island entry to keep playing.</p>
+  <div class="gatePrice">$2 <small>worth of ETH</small></div>
+  <div class="gateRows">
+   <div><span>Network</span><b>Robinhood Chain (4663)</b></div>
+   <div><span>Entry fee</span><b>$2.00 in ETH</b></div>
+   <div><span>Wallet</span><b id="gateWallet">Not connected</b></div>
+   <div><span>Pass</span><b id="gatePass">Season 1 Island Pass</b></div>
+  </div>
+  <div id="gateStatus"></div>
+  <button class="btn primary" id="gatePayBtn">Connect Mock Wallet</button>
+  <button id="gateClose" type="button">Not now</button>
+  <p class="gateMock">BETA TEST — mock payment flow only. No real transaction is sent and no real ETH is charged.</p>
+ </div>
+</div>
+
+
+<script type="module" src="/src/boot/boot-guard.js"></script>
+<div id="showcaseBar" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;text-align:center;background:rgba(4,32,52,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:10px 14px;color:#fff">
+ <div id="showcaseLabel" style="font-weight:850;margin-bottom:8px"></div>
+ <button class="btn primary" id="showcaseShot" style="padding:10px 16px;font-size:16px">📸 Screenshot</button>
+ <button class="btn" id="showcaseDone" style="padding:10px 16px;margin-left:8px">Done</button>
+</div>
+
+<script type="module" src="/src/boot/season-gate.js"></script>
+
+<!-- original <style> block 3/7 merged into src/styles/main.css -->
+
+<!-- original <style> block 4/7 merged into src/styles/main.css -->
+
+<!-- original <style> block 5/7 merged into src/styles/main.css -->
+
+<!-- original <style> block 6/7 merged into src/styles/main.css -->
+
+<!-- original <style> block 7/7 merged into src/styles/main.css -->
+<!-- 54 GLB models extracted to public/assets/models/*.glb (was window.__GLB base85+gzip) --><!-- 4 MP3s extracted to public/assets/audio/*.mp3 (was window.__AUDIO base85) -->
+<script type="module" src="/src/game/game.bundle.js"></script></body></html>
