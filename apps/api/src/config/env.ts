@@ -1,1 +1,123 @@
-LyoqCiAqIEtvbmZpZ3VyYXNpIGRhcmkgZW52aXJvbm1lbnQgdmFyaWFibGUsIGRpdmFsaWRhc2kgc2VrYWxpIHNhYXQgc3RhcnR1cC4KICogVGFucGEgZGVwZW5kZW5jeSBkb3RlbnY6IE5vZGUgPj0gMjAuMTIgcHVueWEgcHJvY2Vzcy5sb2FkRW52RmlsZSgpLgogKi8KCmV4cG9ydCBpbnRlcmZhY2UgRW52IHsKICBwb3J0OiBudW1iZXI7CiAgaG9zdDogc3RyaW5nOwogIGNvcnNPcmlnaW5zOiBzdHJpbmdbXTsKICAvKiogUGF0aCBmaWxlIFNRTGl0ZSAoREFUQUJBU0VfVVJMPWZpbGU6Li4uIGF0YXUgcGF0aCBwb2xvcykuICovCiAgZGF0YWJhc2VQYXRoOiBzdHJpbmc7CiAgYXBwVmVyc2lvbjogc3RyaW5nOwogIG5vZGVFbnY6IHN0cmluZzsKICBtYXhQbGF5ZXJzOiBudW1iZXI7CiAgLyoqIE1ha3MgMiB3YWxsZXQgb3duZXIgKGxvd2VyY2FzZSkgeWFuZyBieXBhc3MgYmF5YXIgZW50cnkuIERhcmkgZW52CiAgICogIE9XTkVSX1dBTExFVFM7IGFsYW1hdCBhc2xpIGhhbnlhIGRpaXNpIHBlbWlsaWssIHRpZGFrIGRpLWhhcmRjb2RlLiAqLwogIG93bmVyV2FsbGV0czogc3RyaW5nW107CiAgLyoqIEdlcmJhbmcgYmF5YXIgZW50cnkgU2Vhc29uLiBEZWZhdWx0IGZhbHNlID0gYmV0YSBncmF0aXMgdGV0YXAgamFsYW4uICovCiAgZW50cnlHYXRlRW5hYmxlZDogYm9vbGVhbjsKICBlbnRyeVNlYXNvbjogc3RyaW5nOwogIC8qKiBQYXJhbWV0ZXIgdmVyaWZpa2FzaSBwZW1iYXlhcmFuIG9uLWNoYWluLiBSUEMvY2hhaW4vcmVjaXBpZW50IHdhamliCiAgICogIGRpaXNpIHBlbWlsaWsgc2ViZWx1bSBnYXRlIGRpYWt0aWZrYW47IGtvc29uZyA9IHBlbWJheWFyYW4KICAgKiAgcGVuZGluZy9tYW51YWwgcmV2aWV3LiBLZXB1dHVzYW4gcGVtaWxpazogUm9iaW5ob29kIENoYWluIG1haW5uZXQKICAgKiAgKGNoYWluIDQ2NjMpLCBwZW5lcmltYSA9IHdhbGxldCBvd25lciBwZXJ0YW1hIChlbnYgc2VydmVyIHNhamEsCiAgICogIGphbmdhbiBoYXJkY29kZSBhbGFtYXQgYXNsaSBkaSByZXBvIHB1YmxpaykuICovCiAgZW50cnlScGNVcmw6IHN0cmluZzsKICBlbnRyeUNoYWluSWQ6IG51bWJlciB8IG51bGw7CiAgZW50cnlSZWNpcGllbnQ6IHN0cmluZzsKICAvKiogRmFsbGJhY2sgc3RhdGlzIG9wc2lvbmFsIGJpbGEgc3VtYmVyIGhhcmdhIG1hdGk7IGphbHVyIHV0YW1hIHF1b3RlLiAqLwogIGVudHJ5TWluV2VpOiBzdHJpbmc7CiAgLyoqIEhhcmdhIGVudHJ5IFVTRCAoZGVmYXVsdCAyKS4gUGVuZXJpbWEgdGVyaW1hIGJlcnNpaCBzZW5pbGFpIGluaTsKICAgKiAgZ2FzIGRpYmF5YXIgcGVuZ2lyaW0gdGVycGlzYWggZGkgYXRhc255YS4gKi8KICBlbnRyeVByaWNlVXNkOiBudW1iZXI7CiAgLyoqIFN1bWJlciBoYXJnYSBFVEgvVVNEIHB1YmxpayB0YW5wYSBBUEkga2V5IChkZWZhdWx0IENvaW5iYXNlIHNwb3QpLgogICAqICBLb3NvbmdrYW4gaGFueWEgYmlsYSBzZW5nYWphIG1lbWFrYWkgZmFsbGJhY2sgRU5UUllfTUlOX1dFSSBzYWphLiAqLwogIGVudHJ5UHJpY2VTb3VyY2VVcmw6IHN0cmluZzsKICAvKiogTWFzYSBiZXJsYWt1IHF1b3RlIHBlciBha3VuIChkZXRpaywgZGVmYXVsdCAxMjApLiAqLwogIGVudHJ5UXVvdGVUdGxTZWNvbmRzOiBudW1iZXI7CiAgLyoqIEJ1ZmZlciBzbGlwcGFnZSBxdW90ZSBkYWxhbSBiYXNpcyBwb2luIChkZWZhdWx0IDE1MCA9IDEsNSUpOgogICAqICBxdW90ZSBkaWhpdHVuZyBkYXJpIGhhcmdhIGVudHJ5ICsgYnVmZmVyIChtaXMuICQyIC0+ICQyLDAzKQogICAqICBzdXBheWEgcGVuZXJpbWEgdGV0YXAgdGVyaW1hIGJlcnNpaCA+PSBoYXJnYSBlbnRyeSBtZXNraSBFVEgKICAgKiAgdHVydW4gc2VkaWtpdCBzZWxhbWEgbWFzYSBiZXJsYWt1IHF1b3RlLiAqLwogIGVudHJ5U2xpcHBhZ2VCcHM6IG51bWJlcjsKICAvKiogQ2FjaGUgaGFyZ2EgRVRIL1VTRCBkaSBtZW1vcmkgKGRldGlrLCBkZWZhdWx0IDQ1OyAwID0gdGFucGEgY2FjaGUpLiAqLwogIGVudHJ5UHJpY2VDYWNoZVNlY29uZHM6IG51bWJlcjsKfQoKZXhwb3J0IGNvbnN0IERFRkFVTFRfRU5UUllfUFJJQ0VfU09VUkNFX1VSTCA9CiAgImh0dHBzOi8vYXBpLmNvaW5iYXNlLmNvbS92Mi9wcmljZXMvRVRILVVTRC9zcG90IjsKCmZ1bmN0aW9uIHBhcnNlUG9ydChyYXc6IHN0cmluZyB8IHVuZGVmaW5lZCk6IG51bWJlciB7CiAgY29uc3QgcG9ydCA9IE51bWJlcihyYXcgPz8gIjMwMDEiKTsKICBpZiAoIU51bWJlci5pc0ludGVnZXIocG9ydCkgfHwgcG9ydCA8IDEgfHwgcG9ydCA+IDY1NTM1KSB7CiAgICB0aHJvdyBuZXcgRXJyb3IoYFBPUlQgdGlkYWsgdmFsaWQ6ICR7cmF3fWApOwogIH0KICByZXR1cm4gcG9ydDsKfQoKZnVuY3Rpb24gcGFyc2VPd25lcldhbGxldHMocmF3OiBzdHJpbmcgfCB1bmRlZmluZWQpOiBzdHJpbmdbXSB7CiAgY29uc3QgbGlzdCA9IChyYXcgPz8gIiIpLnNwbGl0KCIsIikubWFwKChhKSA9PiBhLnRyaW0oKS50b0xvd2VyQ2FzZSgpKS5maWx0ZXIoQm9vbGVhbik7CiAgZm9yIChjb25zdCBhIG9mIGxpc3QpIHsKICAgIGlmICghL14weFswLTlhLWZdezQwfSQvLnRlc3QoYSkpIHRocm93IG5ldyBFcnJvcihgT1dORVJfV0FMTEVUUyB0aWRhayB2YWxpZDogJHthfWApOwogIH0KICAvLyBLZXB1dHVzYW4gcGVtaWxpazogdGVwYXQgMiB3YWxsZXQgb3duZXIgeWFuZyBieXBhc3M7IGxlYmloIGRhcmkgaXR1CiAgLy8gZGlhYmFpa2FuIHN1cGF5YSB0aWRhayBhZGEgYnlwYXNzIGRpYW0tZGlhbS4KICByZXR1cm4gWy4uLm5ldyBTZXQobGlzdCldLnNsaWNlKDAsIDIpOwp9CmZ1bmN0aW9uIHBhcnNlUG9zaXRpdmVOdW1iZXIobmFtZTogc3RyaW5nLCByYXc6IHN0cmluZyB8IHVuZGVmaW5lZCwgZmFsbGJhY2s6IG51bWJlcik6IG51bWJlciB7CiAgaWYgKHJhdyA9PT0gdW5kZWZpbmVkIHx8IHJhdy50cmltKCkgPT09ICIiKSByZXR1cm4gZmFsbGJhY2s7CiAgY29uc3QgbiA9IE51bWJlcihyYXcpOwogIGlmICghTnVtYmVyLmlzRmluaXRlKG4pIHx8IG4gPD0gMCkgdGhyb3cgbmV3IEVycm9yKGAke25hbWV9IHRpZGFrIHZhbGlkOiAke3Jhd31gKTsKICByZXR1cm4gbjsKfQpmdW5jdGlvbiBwYXJzZUJvdW5kZWRJbnQobmFtZTogc3RyaW5nLCByYXc6IHN0cmluZyB8IHVuZGVmaW5lZCwgZmFsbGJhY2s6IG51bWJlciwKICBtaW46IG51bWJlciwgbWF4OiBudW1iZXIpOiBudW1iZXIgewogIGlmIChyYXcgPT09IHVuZGVmaW5lZCB8fCByYXcudHJpbSgpID09PSAiIikgcmV0dXJuIGZhbGxiYWNrOwogIGNvbnN0IG4gPSBOdW1iZXIocmF3KTsKICBpZiAoIU51bWJlci5pc0ludGVnZXIobikgfHwgbiA8IG1pbiB8fCBuID4gbWF4KSB7CiAgICB0aHJvdyBuZXcgRXJyb3IoYCR7bmFtZX0gdGlkYWsgdmFsaWQ6ICR7cmF3fSAoaGFydXMgJHttaW59LSR7bWF4fSlgKTsKICB9CiAgcmV0dXJuIG47Cn0KY29uc3QgcGFyc2VCb29sID0gKHJhdzogc3RyaW5nIHwgdW5kZWZpbmVkKTogYm9vbGVhbiA9PgogIFsiMSIsICJ0cnVlIiwgInllcyIsICJvbiJdLmluY2x1ZGVzKChyYXcgPz8gIiIpLnRyaW0oKS50b0xvd2VyQ2FzZSgpKTsKCmV4cG9ydCBmdW5jdGlvbiBsb2FkRW52KG92ZXJyaWRlczogUGFydGlhbDxFbnY+ID0ge30pOiBFbnYgewogIHRyeSB7CiAgICBwcm9jZXNzLmxvYWRFbnZGaWxlKCk7CiAgfSBjYXRjaCB7CiAgICAvLyB0aWRhayBhZGEgZmlsZSAuZW52IOKAlCBwYWthaSBwcm9jZXNzLmVudiBhcGEgYWRhbnlhCiAgfQogIGNvbnN0IHJhd0RiID0gcHJvY2Vzcy5lbnYuREFUQUJBU0VfVVJMID8/ICJkYXRhL3N0cmlrZS1oYXJib3IuZGIiOwogIHJldHVybiB7CiAgICBwb3J0OiBwYXJzZVBvcnQocHJvY2Vzcy5lbnYuUE9SVCksCiAgICBob3N0OiBwcm9jZXNzLmVudi5IT1NUID8/ICIwLjAuMC4wIiwKICAgIGNvcnNPcmlnaW5zOiAocHJvY2Vzcy5lbnYuQ09SU19PUklHSU4gPz8gImh0dHA6Ly9sb2NhbGhvc3Q6NTE3MyIpCiAgICAgIC5zcGxpdCgiLCIpLm1hcCgobykgPT4gby50cmltKCkpLmZpbHRlcihCb29sZWFuKSwKICAgIGRhdGFiYXNlUGF0aDogcmF3RGIuc3RhcnRzV2l0aCgiZmlsZToiKSA/IHJhd0RiLnNsaWNlKDUpIDogcmF3RGIsCiAgICBhcHBWZXJzaW9uOiBwcm9jZXNzLmVudi5BUFBfVkVSU0lPTiA/PyAiMC4xLjAiLAogICAgbm9kZUVudjogcHJvY2Vzcy5lbnYuTk9ERV9FTlYgPz8gImRldmVsb3BtZW50IiwKICAgIG1heFBsYXllcnM6IE1hdGgubWF4KDEsIE51bWJlcihwcm9jZXNzLmVudi5NQVhfUExBWUVSUyA/PyAiODAiKSB8fCA4MCksCiAgICBvd25lcldhbGxldHM6IHBhcnNlT3duZXJXYWxsZXRzKHByb2Nlc3MuZW52Lk9XTkVSX1dBTExFVFMpLAogICAgZW50cnlHYXRlRW5hYmxlZDogcGFyc2VCb29sKHByb2Nlc3MuZW52LkVOVFJZX0dBVEVfRU5BQkxFRCksCiAgICBlbnRyeVNlYXNvbjogcHJvY2Vzcy5lbnYuRU5UUllfU0VBU09OID8/ICJzZWFzb24tMSIsCiAgICBlbnRyeVJwY1VybDogcHJvY2Vzcy5lbnYuRU5UUllfUlBDX1VSTCA/PyAiIiwKICAgIGVudHJ5Q2hhaW5JZDogcHJvY2Vzcy5lbnYuRU5UUllfQ0hBSU5fSUQKICAgICAgPyBwYXJzZUJvdW5kZWRJbnQoIkVOVFJZX0NIQUlOX0lEIiwgcHJvY2Vzcy5lbnYuRU5UUllfQ0hBSU5fSUQsIDAsIDEsIE51bWJlci5NQVhfU0FGRV9JTlRFR0VSKQogICAgICA6IG51bGwsCiAgICBlbnRyeVJlY2lwaWVudDogKHByb2Nlc3MuZW52LkVOVFJZX1JFQ0lQSUVOVCA/PyAiIikudHJpbSgpLnRvTG93ZXJDYXNlKCksCiAgICBlbnRyeU1pbldlaTogKHByb2Nlc3MuZW52LkVOVFJZX01JTl9XRUkgPz8gIiIpLnRyaW0oKSwKICAgIGVudHJ5UHJpY2VVc2Q6IHBhcnNlUG9zaXRpdmVOdW1iZXIoIkVOVFJZX1BSSUNFX1VTRCIsIHByb2Nlc3MuZW52LkVOVFJZX1BSSUNFX1VTRCwgMiksCiAgICBlbnRyeVByaWNlU291cmNlVXJsOiBwcm9jZXNzLmVudi5FTlRSWV9QUklDRV9TT1VSQ0VfVVJMID09PSB1bmRlZmluZWQKICAgICAgPyBERUZBVUxUX0VOVFJZX1BSSUNFX1NPVVJDRV9VUkwKICAgICAgOiBwcm9jZXNzLmVudi5FTlRSWV9QUklDRV9TT1VSQ0VfVVJMLnRyaW0oKSwKICAgIGVudHJ5UXVvdGVUdGxTZWNvbmRzOiBwYXJzZUJvdW5kZWRJbnQoCiAgICAgICJFTlRSWV9RVU9URV9UVExfU0VDT05EUyIsIHByb2Nlc3MuZW52LkVOVFJZX1FVT1RFX1RUTF9TRUNPTkRTLCAxMjAsIDEsIDM2MDApLAogICAgZW50cnlTbGlwcGFnZUJwczogcGFyc2VCb3VuZGVkSW50KAogICAgICAiRU5UUllfU0xJUFBBR0VfQlBTIiwgcHJvY2Vzcy5lbnYuRU5UUllfU0xJUFBBR0VfQlBTLCAxNTAsIDAsIDEwMDApLAogICAgZW50cnlQcmljZUNhY2hlU2Vjb25kczogcGFyc2VCb3VuZGVkSW50KAogICAgICAiRU5UUllfUFJJQ0VfQ0FDSEVfU0VDT05EUyIsIHByb2Nlc3MuZW52LkVOVFJZX1BSSUNFX0NBQ0hFX1NFQ09ORFMsIDQ1LCAwLCAzMDApLAogICAgLi4ub3ZlcnJpZGVzLAogIH07Cn0K
+/**
+ * Konfigurasi dari environment variable, divalidasi sekali saat startup.
+ * Tanpa dependency dotenv: Node >= 20.12 punya process.loadEnvFile().
+ */
+
+export interface Env {
+  port: number;
+  host: string;
+  corsOrigins: string[];
+  /** Path file SQLite (DATABASE_URL=file:... atau path polos). */
+  databasePath: string;
+  appVersion: string;
+  nodeEnv: string;
+  maxPlayers: number;
+  /** Maks 2 wallet owner (lowercase) yang bypass bayar entry. Dari env
+   *  OWNER_WALLETS; alamat asli hanya diisi pemilik, tidak di-hardcode. */
+  ownerWallets: string[];
+  /** Gerbang bayar entry Season. Default false = beta gratis tetap jalan. */
+  entryGateEnabled: boolean;
+  entrySeason: string;
+  /** Parameter verifikasi pembayaran on-chain. RPC/chain/recipient wajib
+   *  diisi pemilik sebelum gate diaktifkan; kosong = pembayaran
+   *  pending/manual review. Keputusan pemilik: Robinhood Chain mainnet
+   *  (chain 4663), penerima = wallet owner pertama (env server saja,
+   *  jangan hardcode alamat asli di repo publik). */
+  entryRpcUrl: string;
+  entryChainId: number | null;
+  entryRecipient: string;
+  /** Fallback statis opsional bila sumber harga mati; jalur utama quote. */
+  entryMinWei: string;
+  /** Harga entry USD (default 2). Penerima terima bersih senilai ini;
+   *  gas dibayar pengirim terpisah di atasnya. */
+  entryPriceUsd: number;
+  /** Sumber harga ETH/USD publik tanpa API key (default Coinbase spot).
+   *  Kosongkan hanya bila sengaja memakai fallback ENTRY_MIN_WEI saja. */
+  entryPriceSourceUrl: string;
+  /** Masa berlaku quote per akun (detik, default 120). */
+  entryQuoteTtlSeconds: number;
+  /** Buffer slippage quote dalam basis poin (default 150 = 1,5%):
+   *  quote dihitung dari harga entry + buffer (mis. $2 -> $2,03)
+   *  supaya penerima tetap terima bersih >= harga entry meski ETH
+   *  turun sedikit selama masa berlaku quote. */
+  entrySlippageBps: number;
+  /** Cache harga ETH/USD di memori (detik, default 45; 0 = tanpa cache). */
+  entryPriceCacheSeconds: number;
+}
+
+export const DEFAULT_ENTRY_PRICE_SOURCE_URL =
+  "https://api.coinbase.com/v2/prices/ETH-USD/spot";
+
+function parsePort(raw: string | undefined): number {
+  const port = Number(raw ?? "3001");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`PORT tidak valid: ${raw}`);
+  }
+  return port;
+}
+
+function parseOwnerWallets(raw: string | undefined): string[] {
+  const list = (raw ?? "").split(",").map((a) => a.trim().toLowerCase()).filter(Boolean);
+  for (const a of list) {
+    if (!/^0x[0-9a-f]{40}$/.test(a)) throw new Error(`OWNER_WALLETS tidak valid: ${a}`);
+  }
+  // Keputusan pemilik: tepat 2 wallet owner yang bypass; lebih dari itu
+  // diabaikan supaya tidak ada bypass diam-diam.
+  return [...new Set(list)].slice(0, 2);
+}
+function parsePositiveNumber(name: string, raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`${name} tidak valid: ${raw}`);
+  return n;
+}
+function parseBoundedInt(name: string, raw: string | undefined, fallback: number,
+  min: number, max: number): number {
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < min || n > max) {
+    throw new Error(`${name} tidak valid: ${raw} (harus ${min}-${max})`);
+  }
+  return n;
+}
+const parseBool = (raw: string | undefined): boolean =>
+  ["1", "true", "yes", "on"].includes((raw ?? "").trim().toLowerCase());
+
+export function loadEnv(overrides: Partial<Env> = {}): Env {
+  try {
+    process.loadEnvFile();
+  } catch {
+    // tidak ada file .env — pakai process.env apa adanya
+  }
+  const rawDb = process.env.DATABASE_URL ?? "data/strike-harbor.db";
+  return {
+    port: parsePort(process.env.PORT),
+    host: process.env.HOST ?? "0.0.0.0",
+    corsOrigins: (process.env.CORS_ORIGIN ?? "http://localhost:5173")
+      .split(",").map((o) => o.trim()).filter(Boolean),
+    databasePath: rawDb.startsWith("file:") ? rawDb.slice(5) : rawDb,
+    appVersion: process.env.APP_VERSION ?? "0.1.0",
+    nodeEnv: process.env.NODE_ENV ?? "development",
+    maxPlayers: Math.max(1, Number(process.env.MAX_PLAYERS ?? "80") || 80),
+    ownerWallets: parseOwnerWallets(process.env.OWNER_WALLETS),
+    entryGateEnabled: parseBool(process.env.ENTRY_GATE_ENABLED),
+    entrySeason: process.env.ENTRY_SEASON ?? "season-1",
+    entryRpcUrl: process.env.ENTRY_RPC_URL ?? "",
+    entryChainId: process.env.ENTRY_CHAIN_ID
+      ? parseBoundedInt("ENTRY_CHAIN_ID", process.env.ENTRY_CHAIN_ID, 0, 1, Number.MAX_SAFE_INTEGER)
+      : null,
+    entryRecipient: (process.env.ENTRY_RECIPIENT ?? "").trim().toLowerCase(),
+    entryMinWei: (process.env.ENTRY_MIN_WEI ?? "").trim(),
+    entryPriceUsd: parsePositiveNumber("ENTRY_PRICE_USD", process.env.ENTRY_PRICE_USD, 2),
+    entryPriceSourceUrl: process.env.ENTRY_PRICE_SOURCE_URL === undefined
+      ? DEFAULT_ENTRY_PRICE_SOURCE_URL
+      : process.env.ENTRY_PRICE_SOURCE_URL.trim(),
+    entryQuoteTtlSeconds: parseBoundedInt(
+      "ENTRY_QUOTE_TTL_SECONDS", process.env.ENTRY_QUOTE_TTL_SECONDS, 120, 1, 3600),
+    entrySlippageBps: parseBoundedInt(
+      "ENTRY_SLIPPAGE_BPS", process.env.ENTRY_SLIPPAGE_BPS, 150, 0, 1000),
+    entryPriceCacheSeconds: parseBoundedInt(
+      "ENTRY_PRICE_CACHE_SECONDS", process.env.ENTRY_PRICE_CACHE_SECONDS, 45, 0, 300),
+    ...overrides,
+  };
+}
