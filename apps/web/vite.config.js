@@ -8,13 +8,14 @@ import { defineConfig } from "vite";
 // - public/assets/** is served/copied as-is at /assets/** (54 .glb models,
 //   4 .mp3, 1 .svg). The game bundle fetches them by absolute path, so the
 //   app must be served from the domain root (base "/").
-// - The game bundle also calls same-origin /api/* and /ws (multiplayer).
-//   In production those must be routed to the API server. For local dev,
-//   once the API port is fixed, add e.g.:
-//     server: { proxy: { "/api": "http://localhost:<port>",
-//                        "/ws": { target: "ws://localhost:<port>", ws: true } } }
-//   Without it the game still runs; multiplayer just stays offline
-//   (same as opening the original file over plain HTTP with no backend).
+// - Wiring ke API Fastify ada di src/net/ (adapter.js + api-client.js),
+//   konfigurasi lewat VITE_API_URL / VITE_WS_URL (lihat .env.example);
+//   default lokal http://localhost:3001, jadi proxy dev tidak diperlukan
+//   (CORS di API harus memuat origin web). API mati = fallback offline,
+//   game tetap jalan dari localStorage.
+// - Bundle legacy sendiri masih memanggil same-origin /api/* dan /ws
+//   protokol server Python lama secara internal; itu belum diganti
+//   (batas integrasi didokumentasikan di src/net/adapter.js + README).
 export default defineConfig({
   build: {
     // game.bundle.js is the original ~1 MB minified Three.js+game bundle;
