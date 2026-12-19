@@ -73,13 +73,46 @@ export interface EntryStatus {
     configured: boolean;
     chainId: number | null;
     recipient: string | null;
+    /** Fallback statis opsional (ENTRY_MIN_WEI); jalur utama = quote $USD. */
     minWei: string | null;
+    /** Harga entry dalam USD (default 2), dikonversi ke ETH saat quote. */
+    priceUsd: number;
+    quoteTtlSeconds: number;
   };
   latestPayment: {
     txHash: string;
     status: "pending" | "verified" | "rejected";
     createdAt: string;
   } | null;
+}
+
+/**
+ * Quote entry: harga USD tetap (default $2) dikonversi ke wei memakai
+ * harga ETH/USD terkini saat quote dibuat. Penerima menerima bersih
+ * senilai priceUsd (>=, dibulatkan ke atas ke wei); gas jaringan dibayar
+ * pengirim terpisah di atas jumlah ini. Quote berlaku sampai expiresAt;
+ * pembayaran yang bloknya masuk dalam masa berlaku quote tetap sah
+ * walau bukti tx dikirim setelah quote kedaluwarsa.
+ */
+export interface EntryQuote {
+  id: string;
+  season: string;
+  priceUsd: number;
+  /** Harga ETH/USD saat quote; null hanya pada fallback ENTRY_MIN_WEI. */
+  ethUsdPrice: number | null;
+  amountWei: string;
+  amountEth: string;
+  chainId: number;
+  recipient: string;
+  quotedAt: string;
+  expiresAt: string;
+  /** URL sumber harga, atau "fallback_min_wei" bila sumber mati. */
+  source: string;
+  /** false untuk owner/free_beta/paid: quote info saja, tidak perlu bayar. */
+  paymentRequired: boolean;
+  /** RPC publik untuk wallet_addEthereumChain (chain 4663), bukan RPC server. */
+  publicRpcUrl: string | null;
+  explorerUrl: string | null;
 }
 
 export interface LeaderboardEntry {
