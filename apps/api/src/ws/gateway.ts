@@ -171,7 +171,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
           const spotId = f?.spotId ?? (event.type === "catch:attempt" ? event.payload.spotId : "beach");
           const fresh = ctx.db.getPlayer(player.id)!;
           const bait = ctx.db.equippedBait(player.id);
-          const roll = rollCatch(spotId, bait, fresh.pity_counter);
+          const roll = rollCatch(spotId, bait, fresh.pity_counter, ctx.db.equippedRodTier(player.id));
           const item = ctx.db.tx(() => {
             ctx.db.consumeBait(player.id);
             const it = ctx.db.addCatch(player.id, roll.species.id, roll.species.rarity, roll.weightKg, roll.value);

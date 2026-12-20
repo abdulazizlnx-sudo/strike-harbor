@@ -29,7 +29,7 @@ export async function economyRoutes(app: FastifyInstance, ctx: Ctx): Promise<voi
     if (!player || !guard(request, reply)) return reply;
     const { rollCatch } = await import("../services/catchService.js");
     const bait = ctx.db.equippedBait(player.id);
-    const roll = rollCatch(request.body?.spotId ?? "beach", bait, player.pity_counter);
+    const roll = rollCatch(request.body?.spotId ?? "beach", bait, player.pity_counter, ctx.db.equippedRodTier(player.id));
     const item = ctx.db.tx(() => {
       ctx.db.consumeBait(player.id);
       const it = ctx.db.addCatch(player.id, roll.species.id, roll.species.rarity, roll.weightKg, roll.value);
