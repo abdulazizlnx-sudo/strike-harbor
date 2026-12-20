@@ -50,6 +50,10 @@ export interface Env {
   entrySlippageBps: number;
   /** Cache harga ETH/USD di memori (detik, default 45; 0 = tanpa cache). */
   entryPriceCacheSeconds: number;
+  /** Folder hasil build web yang di-serve same-origin. Kosong =
+   *  default apps/web/dist relatif repo; tidak ada foldernya =
+   *  API-only. Override lewat WEB_DIST_PATH. */
+  webDistPath: string;
 }
 
 export const DEFAULT_ENTRY_PRICE_SOURCE_URL =
@@ -113,8 +117,16 @@ export function loadEnv(overrides: Partial<Env> = {}): Env {
   return {
     port: parsePort(process.env.PORT),
     host: process.env.HOST ?? "0.0.0.0",
-    corsOrigins: (process.env.CORS_ORIGIN ?? "http://localhost:5173")
-      .split(",").map((o) => o.trim()).filter(Boolean),
+    corsOrigins: [
+      ...(process.env.CORS_ORIGIN ?? "http://localhost:5173")
+        .split(",").map((o) => o.trim()).filter(Boolean),
+      // Render menyuntikkan URL publik service ini; same-origin
+      // sebenarnya tidak butuh CORS, tapi ini membuat origin
+      // production otomatis benar tanpa isi manual di dashboard.
+      ...(process.env.RENDER_EXTERNAL_URL
+        ? [process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, "")]
+        : []),
+    ],
     databasePath: rawDb.startsWith("file:") ? rawDb.slice(5) : rawDb,
     appVersion: process.env.APP_VERSION ?? "0.1.0",
     nodeEnv: process.env.NODE_ENV ?? "development",
@@ -141,6 +153,7 @@ export function loadEnv(overrides: Partial<Env> = {}): Env {
       "ENTRY_SLIPPAGE_BPS", process.env.ENTRY_SLIPPAGE_BPS, 150, 0, 1000),
     entryPriceCacheSeconds: parseBoundedInt(
       "ENTRY_PRICE_CACHE_SECONDS", process.env.ENTRY_PRICE_CACHE_SECONDS, 45, 0, 300),
+    webDistPath: (process.env.WEB_DIST_PATH ?? "").trim(),
     ...overrides,
   };
 }
