@@ -1,4 +1,4 @@
-import { BAITS, FISH_SPECIES, PITY_HOOKS, RARITY_TIERS, RODS, type FishSpecies } from "@strike-harbor/shared";
+import { BAITS, FISH_SPECIES, PITY_HOOKS, RARITY_TIERS, RODS, fishSellPriceCoins, type FishSpecies } from "@strike-harbor/shared";
 
 const RARE_PLUS = new Set(["rare", "epic", "legendary", "mythic"]);
 
