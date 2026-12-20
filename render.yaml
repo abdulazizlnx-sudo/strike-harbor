@@ -1,0 +1,65 @@
+# Strike Harbor — deploy testing satu service di Render (free).
+#
+# Satu Web Service Node melayani semuanya same-origin:
+# halaman web (apps/web/dist), REST API, dan WebSocket /ws.
+# API meng-serve build web (apps/api/src/plugins/static-web.ts),
+# client web memang same-origin di hostname non-lokal.
+#
+# Batasan free tier yang sudah diketahui pemilik: service tidur
+# setelah ~15 menit tanpa traffic (bangun ~1 menit) dan filesystem
+# ephemeral — file SQLite hilang tiap restart/redeploy. Ini untuk
+# testing login/bayar, bukan production.
+#
+# Cara pakai: Render Dashboard -> New -> Blueprint -> pilih repo ini,
+# atau New -> Web Service -> pilih repo ini (render.yaml terbaca).
+# Env bertanda sync: false diisi manual di dashboard Render,
+# JANGAN ditulis di file ini / di-commit.
+services:
+  - type: web
+    name: strike-harbor
+    runtime: node
+    plan: free
+    # Node >= 22.5 wajib (node:sqlite bawaan, tanpa native build).
+    # Render membaca NODE_VERSION dari env di bawah.
+    buildCommand: >-
+      cd packages/shared && npm ci --include=dev && npm run build &&
+      cd ../../apps/web && npm ci --include=dev && npm run build &&
+      cd ../api && npm ci --include=dev && npm run build
+    startCommand: cd apps/api && node dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # PORT disuntikkan Render sendiri, jangan di-set manual.
+      - key: DATABASE_URL
+        value: file:data/strike-harbor.db
+      - key: AUTH_REQUIRE_WALLET
+        value: "true"
+      - key: ENTRY_GATE_ENABLED
+        value: "true"
+      - key: ENTRY_SEASON
+        value: season-1
+      # Harga testing receh. Balikkan ke 2 sebelum production.
+      - key: ENTRY_PRICE_USD
+        value: "0.001"
+      - key: ENTRY_SLIPPAGE_BPS
+        value: "150"
+      - key: ENTRY_QUOTE_TTL_SECONDS
+        value: "120"
+      - key: ENTRY_CHAIN_ID
+        value: "4663"
+      - key: ENTRY_RPC_URL
+        value: https://rpc.mainnet.chain.robinhood.com
+      # Diisi pemilik di dashboard Render (alamat wallet owner).
+      # sync: false = Render menanyakan nilainya saat blueprint
+      # dibuat dan tidak menyimpannya di repo.
+      - key: OWNER_WALLETS
+        sync: false
+      - key: ENTRY_RECIPIENT
+        sync: false
+      # CORS_ORIGIN tidak wajib: same-origin, dan API otomatis
+      # memasukkan RENDER_EXTERNAL_URL ke daftar origin.
