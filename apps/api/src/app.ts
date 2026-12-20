@@ -13,6 +13,7 @@ import { playerRoutes } from "./routes/players.js";
 import { economyRoutes } from "./routes/economy.js";
 import { walletRoutes } from "./routes/wallet.js";
 import { createHub, wsGateway } from "./ws/gateway.js";
+import { registerStaticWeb } from "./plugins/static-web.js";
 
 /** Bangun instance Fastify tanpa listen — gampang dites (app.inject). */
 export async function buildApp(env: Env): Promise<FastifyInstance> {
@@ -33,6 +34,9 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   await app.register(async (instance) => economyRoutes(instance, ctx));
   await app.register(async (instance) => walletRoutes(instance, ctx));
   await app.register(async (instance) => wsGateway(instance, ctx, clients as never));
+  // Web build same-origin (deploy satu service, mis. Render free).
+  // Tidak ada dist = API-only seperti sebelumnya, bukan error.
+  registerStaticWeb(app, env.webDistPath);
 
   app.setNotFoundHandler(async (_request, reply) =>
     fail(reply, 404, "NOT_FOUND", "Route not found"));
