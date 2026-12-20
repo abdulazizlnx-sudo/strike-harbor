@@ -1,0 +1,13 @@
+{
+    "description": "Strike Harbor monorepo root (deploy config: railway.json / render.yaml)",
+    "engines": {
+        "node": ">=22.5"
+    },
+    "name": "strike-harbor",
+    "private": true,
+    "scripts": {
+        "build": "cd packages/shared && npm ci --include=dev && npm run build && cd ../../apps/web && npm ci --include=dev && npm run build && cd ../api && npm ci --include=dev && npm run build",
+        "start": "cd apps/api && node dist/index.js"
+    },
+    "version": "0.1.0"
+}
