@@ -2,18 +2,21 @@
  * Adapter wiring client web -> API Fastify, titik integrasi minimal.
  *
  * Yang diintegrasikan di sini (aman, tanpa mengubah gameplay/visual):
- *   - Saat START / creator Done diklik: guest auth (nickname + karakter
- *     dibaca dari save lokal `fishingBattleV1`), loadSave, lalu WS
- *     auth pesan pertama + join (presence).
+ *   - Mode wajib MetaMask (default server): overlay login di
+ *     wallet-ui.js memblokir START sampai connect MetaMask + sign +
+ *     entry lolos (owner bypass / paid). Adapter start() login wallet
+ *     (nickname + karakter dari save lokal `fishingBattleV1`),
+ *     loadSave, lalu WS auth pesan pertama + join (presence).
+ *   - Beta lama (AUTH_REQUIRE_WALLET=false): guest auth seperti dulu.
  *   - Save berkala 30 detik + saat tab disembunyikan: hanya characterId
  *     (satu-satunya field client-owned yang diterima POST /save selain
  *     tutorialStep; koin/XP/level server-authoritative).
  *   - Event server diteruskan sebagai CustomEvent window
  *     (strike-harbor:chat / :presence / :move / :market / :quest /
  *      :net-status) dan API diekspos di window.StrikeHarborNet.
- *   - Fallback offline: API mati/gagal -> console.warn, status "offline",
- *     game jalan persis seperti sebelumnya (localStorage). Tidak ada
- *     throw ke bundle, tidak ada UI baru.
+ *   - Fallback offline HANYA beta lama. Mode wajib: API mati / belum
+ *     login wallet / entry belum bayar = game tidak mulai, overlay
+ *     menampilkan alasan + tombol coba lagi / bayar.
  *
  * Batas integrasi (jujur): bundle legacy (game.bundle.js) masih bicara
  * protokol server Python lama secara internal dan tertutup — fetch
@@ -82,7 +85,39 @@ export function initStrikeHarborNet() {
     try {
       return await client.saveGame({ characterId: localIdentity().characterId });
     } catch (e) {
-      console.warn("[StrikeHarborNet] save ke API gagal (tetap offline-safe):", e.message);
+      console.warn("[StrikeHarborNet] API save failed (still offline-safe):", e.message);
+      return null;
+    }
+  }
+
+  let authCfg = null;
+  let gateEntry = null;
+
+  async function refreshAuthConfig() {
+    authCfg = await client.authConfig();
+    return authCfg;
+  }
+
+  /** Sesi tersimpan masih sah untuk mode wajib? Wallet terhubung +
+   *  entry lolos. Null bila harus login MetaMask (lagi). */
+  async function reusableWalletSession() {
+    if (!client.token) return null;
+    try {
+      const { player: me } = await client.me();
+      if (!me?.walletAddress) return null;
+      // Akun MetaMask aktif harus sama dengan wallet sesi (cek diam
+      // tanpa popup; wallet terkunci/tidak ada = login ulang).
+      const accounts = await window.ethereum
+        ?.request({ method: "eth_accounts" }).catch(() => []);
+      const active = String(accounts?.[0] ?? "").toLowerCase();
+      if (active && active !== me.walletAddress.toLowerCase()) return null;
+      const { entry } = await client.entryStatus();
+      gateEntry = entry;
+      // Sesi wallet sah dikembalikan walau entry belum lolos, supaya
+      // start() melempar ENTRY_PAYMENT_REQUIRED tanpa minta sign ulang
+      // tiap klik Connect (modal stuck + signature berulang).
+      return entry?.walletAddress ? entry : null;
+    } catch {
       return null;
     }
   }
@@ -93,18 +128,42 @@ export function initStrikeHarborNet() {
     started = true;
     try {
       const { nickname, characterId } = localIdentity();
-      await client.ensureSession(nickname, { characterId });
+      const cfg = authCfg ?? await refreshAuthConfig().catch(() => null);
+      if (cfg?.authRequireWallet) {
+        // Mode wajib: tidak ada fallback offline/guest.
+        const reusable = await reusableWalletSession();
+        if (!reusable) {
+          const data = await client.loginWithWallet(window.ethereum,
+            { nickname, characterId });
+          gateEntry = data.entry;
+        }
+        if (!gateEntry?.canPlay) {
+          const err = new Error(
+            "Season entry not paid yet. Pay the entry first to enter.");
+          err.code = "ENTRY_PAYMENT_REQUIRED";
+          err.entry = gateEntry;
+          throw err;
+        }
+      } else {
+        await client.ensureSession(nickname, { characterId });
+      }
       const save = await client.loadSave();
       await client.connectWs({ characterId });
       console.info(
-        `[StrikeHarborNet] online sebagai ${save.player?.username} `
-        + `(level ${save.player?.level}, ${client.players.length} pemain lain terlihat)`,
+        `[StrikeHarborNet] online as ${save.player?.username} `
+        + `(level ${save.player?.level}, ${client.players.length} other players visible)`,
       );
       if (!saveTimer) saveTimer = setInterval(saveNow, SAVE_INTERVAL_MS);
+      dispatch("strike-harbor:gate-passed", { entry: gateEntry });
     } catch (e) {
-      // Fallback offline: game tidak boleh crash gara-gara API.
+      if (authCfg?.authRequireWallet) {
+        console.warn("[StrikeHarborNet] auth/entry gate not passed yet:", e.message);
+        dispatch("strike-harbor:gate-blocked", { code: e.code, message: e.message, entry: e.entry ?? gateEntry });
+        throw e;
+      }
+      // Beta lama: fallback offline, game tidak crash gara-gara API.
       console.warn(
-        "[StrikeHarborNet] API Fastify tidak terjangkau, main offline "
+        "[StrikeHarborNet] Fastify API unreachable, playing offline "
         + "seperti biasa (localStorage):", e.message,
       );
     } finally {
@@ -120,6 +179,9 @@ export function initStrikeHarborNet() {
     saveNow,
     sendChat: (text) => client.sendChat(text),
     sendMove: (pos, rotY, state) => client.sendMove(pos, rotY, state),
+    refreshAuthConfig,
+    get authConfig() { return authCfg; },
+    get gateEntry() { return gateEntry; },
     get status() { return client.status; },
     get online() { return client.online; },
     get players() { return client.players; },

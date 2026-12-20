@@ -3,7 +3,14 @@
  *
  * Kontrak mengikuti packages/shared (types.ts) + implementasi B1:
  *   REST envelope { success, data } / { success:false, error:{code,message} }
- *   POST /auth/guest { nickname, characterId? } -> { token, player, returning }
+ *   GET  /auth/config -> { authRequireWallet, entryGateEnabled, ... }
+ *   POST /auth/wallet/challenge { address } (tanpa sesi = login)
+ *   POST /auth/wallet/login { address, signature, nonce, nickname?,
+ *        characterId? } -> { token, player, returning, entry }
+ *        Mode wajib MetaMask (default server): ini login utamanya,
+ *        akun dibuat otomatis bila wallet baru.
+ *   POST /auth/guest { nickname, characterId? } -> hanya beta lama
+ *        (AUTH_REQUIRE_WALLET=false); mode wajib ditolak 403.
  *   GET  /auth/me            (Bearer) -> { player }
  *   GET  /players/me         (Bearer) -> { player, gear, fishdex, quests }
  *   POST /save               (Bearer) { characterId?, tutorialStep? }
@@ -32,7 +39,7 @@ export const NICKNAME_STORAGE_KEY = "strikeHarbor.nickname";
 
 export class ApiError extends Error {
   constructor(code, message, status) {
-    super(message || code || "Request gagal");
+    super(message || code || "Request failed");
     this.name = "ApiError";
     this.code = code || "UNKNOWN";
     this.status = status ?? 0;
@@ -110,7 +117,7 @@ export function createNetClient(options = {}) {
 
   // --- REST ---------------------------------------------------------------
   async function request(path, { method = "GET", body, auth = true, idempotencyKey } = {}) {
-    if (!fetchImpl) throw new ApiError("NO_FETCH", "fetch tidak tersedia di runtime ini");
+    if (!fetchImpl) throw new ApiError("NO_FETCH", "fetch is not available in this runtime");
     const headers = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (auth && token) headers.Authorization = `Bearer ${token}`;
@@ -133,7 +140,7 @@ export function createNetClient(options = {}) {
       // fallback offline; di sini cukup error yang jelas.
       throw new ApiError(
         e?.name === "AbortError" ? "TIMEOUT" : "NETWORK",
-        `Tidak bisa menghubungi API (${config.apiUrl || "same-origin"}${path}): ${e?.message ?? e}`,
+        `Could not reach the API (${config.apiUrl || "same-origin"}${path}): ${e?.message ?? e}`,
       );
     } finally {
       if (timer) clearTimeout(timer);
@@ -219,8 +226,16 @@ export function createNetClient(options = {}) {
   const getLeaderboard = (limit = 50, offset = 0) =>
     request(`/leaderboard?limit=${limit}&offset=${offset}`, { auth: false });
   // --- Wallet + entry gate --------------------------------------------------
-  const walletChallenge = (address) =>
-    request("/auth/wallet/challenge", { method: "POST", body: { address } });
+  const authConfig = () => request("/auth/config", { auth: false });
+  const walletChallenge = (address, { auth = true } = {}) =>
+    request("/auth/wallet/challenge", { method: "POST", body: { address }, auth });
+  const walletLogin = (address, signature, nonce, { nickname, characterId } = {}) =>
+    request("/auth/wallet/login", {
+      method: "POST", auth: false,
+      body: { address, signature, nonce,
+        ...(nickname ? { nickname } : {}),
+        ...(characterId ? { characterId } : {}) },
+    });
   const linkWallet = (address, signature, nonce) =>
     request("/auth/wallet", { method: "POST", body: { address, signature, nonce } });
   const unlinkWallet = () => request("/auth/wallet/unlink", { method: "POST", body: {} });
@@ -238,27 +253,77 @@ export function createNetClient(options = {}) {
    * yang sedang login. Butuh sesi dulu (ensureSession/start adapter).
    * Mengembalikan { walletAddress, entry }.
    */
-  async function connectWallet(ethereum = globalThis.ethereum) {
+  async function requestWalletAccount(ethereum) {
     if (!ethereum?.request) {
-      throw new ApiError("NO_WALLET", "Wallet browser tidak ditemukan (install MetaMask dsb)");
+      throw new ApiError("NO_WALLET",
+        "MetaMask not found. Install MetaMask, then reload the page.");
     }
-    if (!token) throw new ApiError("NO_TOKEN", "Masuk game dulu (START) sebelum connect wallet");
-    const accounts = await ethereum.request({ method: "eth_requestAccounts" });
+    let accounts;
+    try {
+      accounts = await ethereum.request({ method: "eth_requestAccounts" });
+    } catch (e) {
+      throw new ApiError(e?.code === 4001 ? "USER_REJECTED" : "WALLET_ERROR",
+        e?.code === 4001
+          ? "You rejected the MetaMask connection. Click Connect MetaMask again to log in."
+          : `MetaMask error: ${e?.message ?? e}`);
+    }
     const address = String(accounts?.[0] ?? "").toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(address)) {
-      throw new ApiError("NO_ACCOUNT", "Wallet tidak memberi alamat akun");
+      throw new ApiError("NO_ACCOUNT", "MetaMask did not provide an account address");
     }
+    return address;
+  }
+
+  async function signChallenge(ethereum, address, message) {
+    try {
+      return await ethereum.request({
+        method: "personal_sign", params: [message, address],
+      });
+    } catch (e) {
+      throw new ApiError(e?.code === 4001 ? "USER_REJECTED" : "WALLET_ERROR",
+        e?.code === 4001
+          ? "You rejected the login signature. Click again and approve the signature to log in."
+          : `MetaMask error: ${e?.message ?? e}`);
+    }
+  }
+
+  /**
+   * Login wajib MetaMask: connect -> challenge tanpa sesi -> sign ->
+   * akun berbasis wallet (baru otomatis / lama progres sama).
+   * Nickname+karakter pilihan pemain dikirim untuk akun baru.
+   * Mengembalikan { token, player, returning, walletAddress, entry }.
+   */
+  async function loginWithWallet(ethereum = globalThis.ethereum, { nickname, characterId } = {}) {
+    const address = await requestWalletAccount(ethereum);
+    const { nonce, message } = await walletChallenge(address, { auth: false });
+    const signature = await signChallenge(ethereum, address, message);
+    const data = await walletLogin(address, signature, nonce, { nickname, characterId });
+    persistSession(data.token, data.player?.username ?? nickname);
+    player = data.player ?? null;
+    emit("wallet", data);
+    return data;
+  }
+
+  /**
+   * Link wallet ke akun yang sedang login (beta lama / guest lama).
+   * Mode wajib memakai loginWithWallet sebagai pintu utama.
+   */
+  async function connectWallet(ethereum = globalThis.ethereum) {
+    if (!token) return loginWithWallet(ethereum);
+    const address = await requestWalletAccount(ethereum);
     const { nonce, message } = await walletChallenge(address);
-    const signature = await ethereum.request({
-      method: "personal_sign", params: [message, address],
-    });
+    const signature = await signChallenge(ethereum, address, message);
     const data = await linkWallet(address, signature, nonce);
     if (player) player = { ...player, walletAddress: data.walletAddress };
     emit("wallet", data);
     return data;
   }
 
-  const sellFish = (itemId) => request("/inventory/" + encodeURIComponent(itemId) + "/sell", { method: "POST", body: {}, idempotencyKey: randomKey() }); const simulateCoralExchange = (coins, coinsPerCoral) => request("/coral-market/simulate-exchange", { method: "POST", body: { coins, coinsPerCoral } }); const shopBuy = (itemId) =>
+  const sellFish = (itemId) =>
+    request("/inventory/" + encodeURIComponent(itemId) + "/sell", { method: "POST", body: {}, idempotencyKey: randomKey() });
+  const simulateCoralExchange = (coins, coinsPerCoral) =>
+    request("/coral-market/simulate-exchange", { method: "POST", body: { coins, coinsPerCoral } });
+  const shopBuy = (itemId) =>
     request("/shop/buy", { method: "POST", body: { itemId }, idempotencyKey: randomKey() });
 
   // --- WebSocket ------------------------------------------------------------
@@ -334,8 +399,8 @@ export function createNetClient(options = {}) {
     if (characterId !== undefined) lastCharacterId = characterId;
     if (ws && ws.readyState === 1 && wsAuthed) return Promise.resolve({ player });
     if (connectPromise) return connectPromise;
-    if (!token) return Promise.reject(new ApiError("NO_TOKEN", "Login guest dulu sebelum connectWs()"));
-    if (!WebSocketImpl) return Promise.reject(new ApiError("NO_WEBSOCKET", "WebSocket tidak tersedia di runtime ini"));
+    if (!token) return Promise.reject(new ApiError("NO_TOKEN", "Log in before calling connectWs()"));
+    if (!WebSocketImpl) return Promise.reject(new ApiError("NO_WEBSOCKET", "WebSocket is not available in this runtime"));
 
     manualClose = false;
     setStatus("connecting");
@@ -346,7 +411,7 @@ export function createNetClient(options = {}) {
         if (!settled) { settled = true; reject(err); }
       };
       const timeout = setTimeout(
-        () => fail(new ApiError("WS_TIMEOUT", "Timeout menunggu auth/snapshot WS")),
+        () => fail(new ApiError("WS_TIMEOUT", "Timed out waiting for WS auth/snapshot")),
         options.wsTimeoutMs ?? 10_000,
       );
 
@@ -356,7 +421,7 @@ export function createNetClient(options = {}) {
       } catch (e) {
         clearTimeout(timeout);
         setStatus("offline");
-        fail(new ApiError("WS_CONNECT", `Gagal membuka WebSocket: ${e?.message ?? e}`));
+        fail(new ApiError("WS_CONNECT", `Failed to open WebSocket: ${e?.message ?? e}`));
         return;
       }
       ws = socket;
@@ -380,12 +445,14 @@ export function createNetClient(options = {}) {
         } else if (event.type === "world:snapshot") {
           clearTimeout(timeout);
           if (!settled) { settled = true; resolve({ player, players: [...players.values()] }); }
-        } else if (event.type === "error" && !wsAuthed) {
+        } else if (event.type === "error" && !settled) {
+          // Termasuk ENTRY_PAYMENT_REQUIRED setelah auth:ok (join
+          // ditolak gate): reject jelas, jangan reconnect loop.
           clearTimeout(timeout);
           const code = event.payload?.code ?? "WS_ERROR";
-          if (code === "UNAUTHORIZED") {
-            persistSession(null);
-            manualClose = true; // jangan reconnect dengan token basi
+          if (code === "UNAUTHORIZED") persistSession(null);
+          if (["UNAUTHORIZED", "WALLET_REQUIRED", "ENTRY_PAYMENT_REQUIRED"].includes(code)) {
+            manualClose = true;
           }
           fail(new ApiError(code, event.payload?.message ?? "Auth WS ditolak"));
         }
@@ -402,7 +469,7 @@ export function createNetClient(options = {}) {
         players.clear();
         emitPresence();
         setStatus("offline");
-        fail(new ApiError("WS_CLOSED", "Koneksi WS tertutup sebelum snapshot"));
+        fail(new ApiError("WS_CLOSED", "WebSocket closed before the snapshot arrived"));
         if (shouldReconnect) scheduleReconnect();
       };
 
@@ -473,7 +540,10 @@ export function createNetClient(options = {}) {
     getQuests,
     getLeaderboard,
     shopBuy, sellFish, simulateCoralExchange,
+    authConfig,
     walletChallenge,
+    walletLogin,
+    loginWithWallet,
     linkWallet,
     unlinkWallet,
     entryStatus,

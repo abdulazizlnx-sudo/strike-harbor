@@ -8,7 +8,8 @@ let app, base, token, playerId;
 const auth = () => ({ authorization: `Bearer ${token}` });
 
 before(async () => {
-  app = await buildApp(loadEnv({ databasePath: ":memory:", nodeEnv: "test", port: 0 }));
+  app = await buildApp(loadEnv({ databasePath: ":memory:", nodeEnv: "test", port: 0,
+    authRequireWallet: false, entryGateEnabled: false }));
   await app.listen({ port: 0, host: "127.0.0.1" });
   base = `http://127.0.0.1:${app.server.address().port}`;
 });

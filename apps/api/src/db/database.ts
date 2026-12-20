@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
   delta_coins INTEGER NOT NULL DEFAULT 0, detail TEXT, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS wallet_challenges (
-  nonce TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id),
+  nonce TEXT PRIMARY KEY, player_id TEXT REFERENCES players(id),
   wallet_address TEXT NOT NULL, message TEXT NOT NULL,
   expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL
 );
@@ -114,9 +114,29 @@ export class GameDb {
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;");
     this.db.exec(SCHEMA);
+    this.migrateWalletChallenges();
     this.seedQuests();
   }
   close(): void { this.db.close(); }
+  /** DB lama: wallet_challenges.player_id NOT NULL (challenge hanya
+   *  untuk link ke akun guest). Login wallet wajib butuh challenge
+   *  sebelum akun ada -> player_id boleh NULL. Rebuild tabel sekali,
+   *  data lama dipertahankan. */
+  private migrateWalletChallenges(): void {
+    const cols = this.db.prepare("PRAGMA table_info(wallet_challenges)").all() as
+      { name: string; notnull: number }[];
+    const col = cols.find((c) => c.name === "player_id");
+    if (!col || col.notnull === 0) return;
+    this.db.exec(`
+      ALTER TABLE wallet_challenges RENAME TO wallet_challenges_old;
+      CREATE TABLE wallet_challenges (
+        nonce TEXT PRIMARY KEY, player_id TEXT REFERENCES players(id),
+        wallet_address TEXT NOT NULL, message TEXT NOT NULL,
+        expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL
+      );
+      INSERT INTO wallet_challenges SELECT * FROM wallet_challenges_old;
+      DROP TABLE wallet_challenges_old;`);
+  }
   tx<T>(fn: () => T): T {
     this.db.exec("BEGIN IMMEDIATE");
     try { const r = fn(); this.db.exec("COMMIT"); return r; }
@@ -167,14 +187,24 @@ export class GameDb {
     return (this.db.prepare("SELECT * FROM players WHERE wallet_address=?")
       .get(address) as PlayerRow | undefined) ?? null;
   }
-  createWalletChallenge(playerId: string, address: string, message: string, nonce: string): string {
+  /** Akun baru berbasis wallet (login MetaMask pertama kali):
+   *  nickname+karakter pilihan pemain, gear awal sama seperti guest. */
+  createWalletAccount(nickname: string, characterId: string, address: string):
+    { player: PlayerRow; token: string } {
+    const { player, token } = this.createGuest(nickname);
+    this.db.prepare("UPDATE players SET character_id=?,wallet_address=?,updated_at=? WHERE id=?")
+      .run(characterId, address, nowIso(), player.id);
+    this.audit(player.id, "wallet_register", 0, { walletAddress: address });
+    return { player: this.getPlayer(player.id)!, token };
+  }
+  createWalletChallenge(playerId: string | null, address: string, message: string, nonce: string): string {
     const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
     this.db.prepare(`INSERT INTO wallet_challenges(nonce,player_id,wallet_address,message,expires_at,created_at)
       VALUES(?,?,?,?,?,?)`).run(nonce, playerId, address, message, expiresAt, nowIso());
     return expiresAt;
   }
   getWalletChallenge(nonce: string): {
-    player_id: string; wallet_address: string; message: string;
+    player_id: string | null; wallet_address: string; message: string;
     expires_at: string; used_at: string | null;
   } | null {
     return (this.db.prepare("SELECT * FROM wallet_challenges WHERE nonce=?")
@@ -254,7 +284,7 @@ export class GameDb {
   adjustCoins(playerId: string, delta: number, action: string, detail: unknown): number {
     const p = this.getPlayer(playerId)!;
     const next = p.coins + delta;
-    if (next < 0) throw Object.assign(new Error("Saldo tidak cukup"), { code: "INSUFFICIENT_COINS", status: 409 });
+    if (next < 0) throw Object.assign(new Error("Insufficient coins"), { code: "INSUFFICIENT_COINS", status: 409 });
     const capped = Math.min(next, MAX_COINS);
     this.db.prepare("UPDATE players SET coins=?,updated_at=? WHERE id=?").run(capped, nowIso(), playerId);
     this.audit(playerId, action, capped - p.coins, detail);
@@ -380,9 +410,9 @@ export class GameDb {
   claimQuest(playerId: string, questId: string): QuestInfo {
     return this.tx(() => {
       const q = this.questsFor(playerId).find((x) => x.id === questId);
-      if (!q) throw Object.assign(new Error("Quest tidak ditemukan"), { code: "NOT_FOUND", status: 404 });
-      if (q.claimed) throw Object.assign(new Error("Reward sudah diklaim"), { code: "ALREADY_CLAIMED", status: 409 });
-      if (q.progress < q.target) throw Object.assign(new Error("Quest belum selesai"), { code: "QUEST_INCOMPLETE", status: 409 });
+      if (!q) throw Object.assign(new Error("Quest not found"), { code: "NOT_FOUND", status: 404 });
+      if (q.claimed) throw Object.assign(new Error("Reward already claimed"), { code: "ALREADY_CLAIMED", status: 409 });
+      if (q.progress < q.target) throw Object.assign(new Error("Quest not completed yet"), { code: "QUEST_INCOMPLETE", status: 409 });
       const pid = playerId;
       this.db.prepare(`INSERT INTO quest_progress(quest_id,player_id,progress,claimed_at) VALUES(?,?,?,?)
         ON CONFLICT(quest_id,player_id) DO UPDATE SET claimed_at=excluded.claimed_at`)

@@ -13,7 +13,9 @@ const OTHER = addressOf(4);
 
 async function startApp(overrides = {}) {
   const app = await buildApp(loadEnv({
-    databasePath: ":memory:", nodeEnv: "test", port: 0, ...overrides,
+    databasePath: ":memory:", nodeEnv: "test", port: 0,
+    // Test lama menguji beta/guest+link; mode wajib di auth-wajib.test.mjs.
+    authRequireWallet: false, entryGateEnabled: false, ...overrides,
   }));
   await app.listen({ port: 0, host: "127.0.0.1" });
   const base = `http://127.0.0.1:${app.server.address().port}`;

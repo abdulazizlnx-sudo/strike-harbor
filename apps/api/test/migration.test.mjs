@@ -148,7 +148,8 @@ test("migrasi SINTETIS: apply masuk skema baru + idempotent + bisa login guest",
 
   // Pemain hasil migrasi bisa masuk lagi lewat guest login (parity B1)
   // dan save-nya terbaca API.
-  const app = await buildApp(loadEnv({ databasePath: targetPath, nodeEnv: "test", port: 0 }));
+  const app = await buildApp(loadEnv({ databasePath: targetPath, nodeEnv: "test", port: 0,
+    authRequireWallet: false, entryGateEnabled: false }));
   await app.listen({ port: 0, host: "127.0.0.1" });
   const base = `http://127.0.0.1:${app.server.address().port}`;
   try {

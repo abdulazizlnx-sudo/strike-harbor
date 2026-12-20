@@ -61,7 +61,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
       client.lastSeenAt = Date.now();
       let event: ClientEvent;
       try { event = JSON.parse(raw.toString()) as ClientEvent; }
-      catch { err("BAD_JSON", "Pesan bukan JSON valid"); return; }
+      catch { err("BAD_JSON", "Message is not valid JSON"); return; }
 
       if (event.type === "ping") {
         send({ type: "pong", payload: { ts: event.payload?.ts ?? Date.now() } });
@@ -70,9 +70,14 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
       if (event.type === "auth") {
         // Auth WS pesan pertama (keputusan blueprint #2, bersih dari log URL).
         const player = ctx.db.playerByToken(event.payload?.token ?? "");
-        if (!player) { err("UNAUTHORIZED", "Session token tidak valid"); return; }
+        if (!player) { err("UNAUTHORIZED", "Invalid session token"); return; }
+        if (ctx.env.authRequireWallet && !player.wallet_address) {
+          err("WALLET_REQUIRED", "MetaMask login is required");
+          socket.close();
+          return;
+        }
         if (ctx.hub.onlineCount() >= ctx.env.maxPlayers) {
-          err("SERVER_FULL", "Server penuh, coba lagi sebentar");
+          err("SERVER_FULL", "Server is full, please try again shortly");
           socket.close();
           return;
         }
@@ -81,15 +86,21 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
         send({ type: "auth:ok", payload: { player: toPlayer(player) } });
         return;
       }
-      if (!client.player) { err("UNAUTHORIZED", "Kirim auth dulu"); return; }
+      if (!client.player) { err("UNAUTHORIZED", "Send auth first"); return; }
       const player = client.player;
+      // Event game hanya setelah join lolos entry gate; tanpa ini
+      // unpaid bisa move/chat/fishing tanpa pernah join.
+      if (event.type !== "join" && !client.pub) {
+        err("ENTRY_PAYMENT_REQUIRED", "Join first: the Season entry gate must pass");
+        return;
+      }
 
       switch (event.type) {
         case "join": {
           const entry = entryStatus(ctx.env, ctx.db, ctx.db.getPlayer(player.id) ?? player);
           if (!entry.canPlay) {
             err("ENTRY_PAYMENT_REQUIRED",
-              "Entry Season belum dibayar (wallet owner bypass, beta gratis saat gate mati)");
+              "Season entry not paid yet (owner wallets bypass)");
             break;
           }
           client.pub = {
@@ -109,7 +120,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
           if (now - client.lastMoveAt < 90) break; // drop di atas ~10Hz
           const { pos, rotY, state } = event.payload ?? ({} as never);
           if (!Array.isArray(pos) || pos.length !== 3 || pos.some((n) => !Number.isFinite(n))) {
-            err("BAD_MOVE", "pos tidak valid"); break;
+            err("BAD_MOVE", "Invalid position"); break;
           }
           if (client.pub && client.lastMoveAt > 0) {
             const dt = Math.max(0.05, (now - client.lastMoveAt) / 1000);
@@ -117,7 +128,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
               pos[0] - client.pub.pos[0], pos[1] - client.pub.pos[1], pos[2] - client.pub.pos[2]);
             const maxDist = (MAX_SPEED[state] ?? 14) * dt + 2;
             if (dist > maxDist) {
-              err("TELEPORT_REJECTED", "Gerakan terlalu jauh, posisi dikoreksi");
+              err("TELEPORT_REJECTED", "Movement too far, position corrected");
               send({ type: "player:move", payload: { playerId: player.id, pos: client.pub.pos, rotY: client.pub.rotY, state: client.pub.state } });
               break;
             }
@@ -151,11 +162,11 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
         }
         case "fishing:hook": {
           const f = client.fishing;
-          if (!f) { err("NO_CAST", "Belum cast"); break; }
+          if (!f) { err("NO_CAST", "You have not cast yet"); break; }
           const now = Date.now();
           if (now < f.biteAt || now > f.biteAt + HOOK_WINDOW_MS) {
             client.fishing = null;
-            err("HOOK_MISSED", "Ikan lepas, timing hook di luar jendela");
+            err("HOOK_MISSED", "The fish got away, hook timing was outside the window");
             break;
           }
           f.hooked = true;
@@ -166,7 +177,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
         case "catch:attempt": {
           const f = client.fishing;
           if (event.type === "fishing:land" && (!f || !f.hooked)) {
-            err("NOT_HOOKED", "Hook dulu sebelum land"); break;
+            err("NOT_HOOKED", "Hook the fish before landing it"); break;
           }
           const spotId = f?.spotId ?? (event.type === "catch:attempt" ? event.payload.spotId : "beach");
           const fresh = ctx.db.getPlayer(player.id)!;
@@ -195,7 +206,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
         }
         case "chat:send": {
           const now = Date.now();
-          if (now - client.lastChatAt < 2000) { err("CHAT_RATE_LIMITED", "Chat terlalu cepat"); break; }
+          if (now - client.lastChatAt < 2000) { err("CHAT_RATE_LIMITED", "Chat is too fast"); break; }
           const text = String(event.payload?.text ?? "").trim().slice(0, 200);
           if (!text) break;
           client.lastChatAt = now;
@@ -212,7 +223,7 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
           break;
         }
         default:
-          err("UNKNOWN_EVENT", "Event tidak dikenal");
+          err("UNKNOWN_EVENT", "Unknown event");
       }
     });
 

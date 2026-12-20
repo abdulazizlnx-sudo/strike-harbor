@@ -1,12 +1,17 @@
 # Strike Harbor API
 
 Backend Strike Harbor: REST API + WebSocket realtime.
-**B1 parity inti (19 Des 2026, migrasi Fastify ACC pemilik):** guest +
-session token opaque, save/load, inventory, shop buy/sell, shared market,
-quest harian+shared, leaderboard, WS auth/join/snapshot/move 10Hz +
-teleport reject/chat/fishing cast-hook-land dengan roll server + pity,
-rate limit, audit log, idempotency operasi ekonomi. Register/login email
-(B3) dan wallet (B6) masih stub `501`. Lihat `docs/BACKEND_BLUEPRINT.md`.
+**Auth wajib MetaMask (19 Des 2026, keputusan pemilik):** semua pemain
+login connect wallet + sign challenge (`POST /auth/wallet/challenge`
+tanpa sesi -> `POST /auth/wallet/login`, akun otomatis), non-owner
+wajib bayar entry $2+buffer 1,5% Robinhood Chain 4663, 2 wallet owner
+(env `OWNER_WALLETS`) bypass. Default `AUTH_REQUIRE_WALLET=true` +
+gate aktif; guest beta lama hanya bila dimatikan eksplisit. Di atas
+B1 parity inti: session token opaque, save/load, inventory, shop,
+shared market, quest, leaderboard, WS join/move/chat/fishing roll
+server + pity, rate limit, audit log, idempotency. Register/login
+email (B3) masih stub `501`; token/NFT/payout belum dibangun.
+Lihat `docs/BACKEND_BLUEPRINT.md` + README root.
 
 ## Keputusan stack
 

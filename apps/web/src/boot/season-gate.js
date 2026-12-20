@@ -23,21 +23,24 @@
    var badge=$('seasonBadge'), cd=$('betaCountdown'), early=$('betaEarly'),
        sBtn=$('seasonBtn'), start=$('startBtn');
    if(early) early.className=S.betaPlayer?'on':'';
+   // Gerbang wallet asli (wallet-ui.js) mengunci START sampai
+   // connect MetaMask + entry lolos; jangan timpa teks kuncinya.
+   var walletLocked=!!(window.__shWalletGate&&window.__shWalletGate.locked());
    if(ph==='beta'){
      if(badge) badge.textContent='BETA · ALL ITEMS FREE';
      if(cd) cd.textContent='⏳ Beta ends in '+fmtLeft(left)+' · progress saved';
-     if(sBtn) sBtn.textContent='Season 1 Pass — $2 in ETH (Robinhood Chain)';
-     if(start) start.textContent='START PLAYING';
+     if(sBtn) sBtn.textContent='Entry $2 in ETH (Robinhood Chain)';
+     if(start) start.textContent=walletLocked?'🔒 CONNECT WALLET TO PLAY':'START PLAYING';
    }else if(ph==='locked'){
      if(badge) badge.textContent='SEASON 1 · ISLAND LOCKED';
      if(cd) cd.textContent='🔒 Beta ended · Season 1 entry: $2 in ETH';
      if(sBtn) sBtn.textContent='🔒 Pay $2 in ETH — Enter Season 1';
-     if(start) start.textContent='🔒 ENTER SEASON 1';
+     if(start) start.textContent=walletLocked?'🔒 CONNECT WALLET TO PLAY':'🔒 ENTER SEASON 1';
    }else{
      if(badge) badge.textContent='SEASON 1 · PASS ACTIVE';
      if(cd) cd.textContent='✅ Season 1 pass active · Beta progress kept';
      if(sBtn) sBtn.textContent='✅ Season 1 Pass active';
-     if(start) start.textContent='START PLAYING';
+     if(start) start.textContent=walletLocked?'🔒 CONNECT WALLET TO PLAY':'START PLAYING';
    }
    var gw=$('gateWallet');
    if(gw) gw.textContent=S.wallet?S.wallet.slice(0,6)+'…'+S.wallet.slice(-4):'Not connected';

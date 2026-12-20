@@ -13,13 +13,13 @@ ikan + koin + XP → jual/cook → upgrade → level naik → pulau baru kebuka.
 
 | Bagian | Status |
 | --- | --- |
-| `apps/web` | Frontend Vite + JS vanilla (Three.js), hasil ekstraksi legacy. **Layer network ke API Fastify sudah wiring** (`src/net/`: guest auth, save/load, WS presence/move/chat, fallback offline) — tapi bundle legacy masih bicara protokol Python lama secara internal, jadi multiplayer/save di dalam game belum pindah (batasnya di bagian "Wiring client ke API Fastify"). Game live masih memakai server Python. |
-| `apps/api` | **B1 parity inti selesai**: Fastify + WebSocket + SQLite (`node:sqlite`, Node ≥22.5). Guest auth + session token opaque, save/load, inventory, shop buy/sell, shared market, quest harian+shared, leaderboard, WS join/presence, move sync ~10Hz + teleport reject, fishing roll di server + pity, chat global, rate limit, audit log, idempotency operasi ekonomi. |
+| `apps/web` | Frontend Vite + JS vanilla (Three.js), hasil ekstraksi legacy. **Layer network ke API Fastify sudah wiring** (`src/net/`: login wajib MetaMask + gerbang entry sebelum START, save/load, WS presence/move/chat) — tapi bundle legacy masih bicara protokol Python lama secara internal, jadi multiplayer/save di dalam game belum pindah (batasnya di bagian "Wiring client ke API Fastify"). Game live masih memakai server Python. |
+| `apps/api` | **B1 parity inti selesai**: Fastify + WebSocket + SQLite (`node:sqlite`, Node ≥22.5). Login wallet MetaMask (challenge + signature, akun otomatis) + session token opaque, guest hanya beta lama (`AUTH_REQUIRE_WALLET=false`), save/load, inventory, shop buy/sell, shared market, quest harian+shared, leaderboard, WS join/presence, move sync ~10Hz + teleport reject, fishing roll di server + pity, chat global, rate limit, audit log, idempotency operasi ekonomi. |
 | `packages/shared` | **B0 selesai**: data game asli 40 spesies (38 + Boss Megalodon/Giant Squid), 5 rod, 5 bait, 4 tier kapal, 6 karakter + kontrak REST/WS. Harga masih **DRAFT**, belum dikunci. |
 | Database | SQLite, file default `apps/api/data/strike-harbor.db` (gitignored) |
-| Test | `npm test` di `apps/api`: **22/22 PASS** (10 parity B1 + 4 migrasi B2 sintetis + 8 wallet/entry quote $2). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal): **10/10 PASS** + auto-reconnect WS terverifikasi. |
+| Test | `npm test` di `apps/api`: **27/27 PASS** (10 parity B1 + 5 auth wajib MetaMask/entry + 4 migrasi B2 sintetis + 8 wallet/entry quote $2). Load ringan 40 client WS × move 10Hz tanpa error (80 client belum dites). E2E layer network web (`npm run test:net` di `apps/web`, melawan API lokal mode wajib + mock MetaMask): **11/11 PASS** (guest ditolak, login wallet, unpaid ditolak WS). |
 | Migrasi data | **B2 sebagian**: skrip migrasi `apps/api/scripts/migrate-python-save.mjs` siap + uji data **sintetis** PASS; migrasi data asli **NOT TESTED** menunggu dump SQLite dari server Python, cutover belum dilakukan. Lihat [docs/MIGRATION_B2.md](docs/MIGRATION_B2.md). |
-| Wallet / entry | **Connect wallet + gerbang entry selesai** (ACC pemilik 19 Des 2026): challenge + verifikasi signature EIP-191 di server, wallet nempel ke akun guest, **2 wallet owner bypass bayar** (env `OWNER_WALLETS`), non-owner bayar entry Season **$2 + buffer slippage 1,5% mengikuti harga ETH terkini** (quote per akun berlaku 120 detik, Robinhood Chain 4663, penerima terima bersih minimal $2, gas dibayar pengirim terpisah) saat gate aktif (`ENTRY_GATE_ENABLED=true`; default mati = beta gratis), bukti bayar diverifikasi on-chain terhadap quote via RPC terkonfigurasi. Token/NFT/payout tetap **belum dibangun**. Detail bagian "Connect wallet + entry gate". |
+| Wallet / entry | **Auth wajib MetaMask + gerbang entry aktif** (keputusan pemilik 19 Des 2026): semua pemain wajib connect MetaMask + sign challenge (akun berbasis wallet dibuat otomatis, nickname/karakter tersimpan; guest nickname ditolak), **2 wallet owner bypass bayar** (env `OWNER_WALLETS`), non-owner wajib bayar entry Season **$2 + buffer slippage 1,5% mengikuti harga ETH terkini** (quote 120 detik, Robinhood Chain 4663, penerima terima bersih minimal $2, gas terpisah) sebelum join WS/save/economy. Default `AUTH_REQUIRE_WALLET=true` + gate aktif; beta lama hanya bila dimatikan eksplisit. Token/NFT/payout tetap **belum dibangun**. Detail bagian "Auth wajib MetaMask + entry gate". |
 
 ## Struktur folder
 
@@ -45,7 +45,7 @@ strike-harbor/
 - **Server-authoritative**: koin, XP, inventory, dan hasil mancing (roll
   spesies/rarity + pity 17 hook) diputuskan server. Field ekonomi dari
   client diabaikan.
-- **REST** untuk auth guest, save/load, inventory, shop, market, quest,
+- **REST** untuk auth wallet MetaMask, save/load, inventory, shop, market, quest,
   leaderboard. **WebSocket** (`/ws`, auth pesan pertama) untuk presence,
   move sync, fishing cast/hook/land, chat, dan update market/quest.
 - Kontrak data web ↔ api ada di `packages/shared` — ubah kontrak di sana
@@ -81,11 +81,12 @@ Catatan:
 - Port mengikuti konfigurasi masing-masing app (cek `package.json` /
   `.env.example`). Salin `.env.example` menjadi `.env` bila perlu;
   **`.env` jangan pernah di-commit**.
-- Client web sudah diarahkan ke API Fastify lewat layer `apps/web/src/net/`
-  (default `http://localhost:3001`). API mati = fallback offline, game tetap
-  jalan dari localStorage. Batas wiring-nya dibaca di bagian "Wiring client
-  ke API Fastify" — jangan anggap multiplayer/save internal bundle sudah
-  pindah.
+- Client web diarahkan ke API Fastify lewat layer `apps/web/src/net/`
+  (default `http://localhost:3001`). Mode wajib MetaMask (default):
+  isi `OWNER_WALLETS` + `ENTRY_RECIPIENT` di `apps/api/.env` sebelum
+  jalan; overlay login memblokir START sampai wallet + entry lolos,
+  API mati = game tidak mulai. Batas wiring bundle dibaca di bagian
+  "Wiring client ke API Fastify".
 
 ## Test
 
@@ -95,7 +96,7 @@ cd ../../apps/api
 npm test
 ```
 
-Test mencakup health, guest auth, save/load anti-cheat, validasi shop,
+Test mencakup health, auth wajib MetaMask (guest ditolak, wallet baru/lama, unpaid ditolak, owner bypass, paid lolos), save/load anti-cheat, validasi shop,
 catch + sell + idempotency, market antar pemain, leaderboard/quest, pity,
 WebSocket join/move/chat/teleport + fishing penuh, dan wallet/entry
 (keccak + recovery EIP-191, link/bentrok/unlink, owner bypass, non-owner
@@ -112,8 +113,10 @@ Layer network bersih ada di `apps/web/src/net/`:
   Ingat `CORS_ORIGIN` di API harus memuat origin web (default API
   `http://localhost:5173` = Vite dev; Vite preview `:4173` perlu
   ditambahkan sendiri).
-- `api-client.js` — `guestAuth()` (session token opaque disimpan di
-  localStorage key `strikeHarbor.sessionToken`), `ensureSession()`, `me()`,
+- `api-client.js` — `authConfig()`, `loginWithWallet()` (connect
+  MetaMask + sign challenge, session token opaque di localStorage key
+  `strikeHarbor.sessionToken`), `guestAuth()`/`ensureSession()` hanya
+  beta lama, `me()`,
   `loadSave()` (`GET /players/me`), `saveGame()` (`POST /save`, hanya
   `characterId`/`tutorialStep` — koin/XP/level server-authoritative),
   `getMarket/getQuests/getLeaderboard/getInventory/shopBuy`, dan WS:
@@ -122,13 +125,13 @@ Layer network bersih ada di `apps/web/src/net/`:
   presence/move/chat/market/quest, auto-reconnect backoff, status
   online/offline. Tidak menyentuh DOM, jadi bisa diimpor di Node.
 - `adapter.js` — titik integrasi minimal yang dimuat `index.html` sebelum
-  bundle: saat START/creator Done, guest auth memakai nickname + karakter
-  dari save lokal `fishingBattleV1`, loadSave, connect WS, save berkala
-  30 detik, event server diteruskan sebagai CustomEvent
-  `strike-harbor:chat/:presence/:move/:market/:quest/:net-status`, dan API
-  diekspos di `window.StrikeHarborNet`. **Fallback offline:** API
-  mati/gagal → `console.warn` saja, game jalan persis seperti sebelumnya
-  (localStorage), tidak crash, tanpa UI baru.
+  bundle: mode wajib login wallet memakai nickname + karakter dari save
+  lokal `fishingBattleV1`, loadSave, connect WS, save berkala 30 detik,
+  event server diteruskan sebagai CustomEvent
+  `strike-harbor:chat/:presence/:move/:market/:quest/:net-status`, API
+  diekspos di `window.StrikeHarborNet`. **Tanpa fallback offline di mode
+  wajib:** belum login/entry belum lolos = START ditahan overlay
+  `wallet-ui.js`. Fallback offline hanya beta lama.
 
 **Batas integrasi (jujur):** bundle legacy `game.bundle.js` masih bicara
 protokol server Python lama secara internal dan tertutup — fetch
@@ -149,21 +152,32 @@ mengandalkan client ini untuk multiplayer.
 
 Verifikasi wiring (19 Desember 2026, lokal): build `packages/shared` +
 typecheck shared/api hijau, `npm test` api hijau, E2E headless layer
-network yang sama melawan API Fastify (DB temp) 10/10 — guest login →
-save → load → WS auth/join/move/chat diterima client kedua → API mati =
-error bersih; auto-reconnect WS setelah API dimatikan-dinyalakan PASS;
+network yang sama melawan API Fastify mode wajib (DB temp, mock
+MetaMask) 11/11 — guest ditolak → login wallet → save → load → WS
+auth/join/move/chat client kedua → non-owner unpaid ditolak WS →
+API mati = error bersih;
 `vite build` + preview HTTP 200. **NOT TESTED:** wiring di browser
 sungguhan (klik START, render game) dan perilaku di HP.
 
-## Connect wallet + entry gate
+## Auth wajib MetaMask + entry gate
 
-Alur: pemain login guest seperti biasa, klik **Connect Wallet** (panel
-kiri-bawah), wallet browser (`window.ethereum`) minta akun lalu
-`personal_sign` challenge dari server; server memverifikasi signature
-EIP-191 (keccak + recovery secp256k1, tanpa dependency baru) dan
-menghubungkan wallet ke akun guest yang sama — progres tidak hilang,
-satu wallet satu akun, bisa unlink. Status entry tampil di panel:
-beta gratis / owner bypass / lunas / menunggu verifikasi / belum bayar.
+Alur: overlay **Login MetaMask untuk main** memblokir layar sebelum
+START. Pemain klik **Connect MetaMask**, wallet (`window.ethereum`)
+minta akun lalu `personal_sign` challenge dari server; server
+memverifikasi signature EIP-191 (keccak + recovery secp256k1, tanpa
+dependency baru) dan membuat akun berbasis wallet otomatis bila
+wallet baru (nickname + karakter pilihan pemain tersimpan), atau
+masuk ke akun lama wallet itu dengan progres yang sama. Game tidak
+mulai sebelum auth + entry lolos: owner bypass, non-owner bayar
+entry dulu (tombol **Bayar Entry** di overlay), status tampil jelas
+(owner bypass / lunas / menunggu verifikasi / belum bayar). MetaMask
+tidak ada / user menolak connect-sign / salah network ditampilkan
+sebagai pesan jelas; pembayaran switch/add Robinhood Chain 4663.
+Sesi guest lama tanpa wallet ditolak WS/save/economy — pemain lama
+harus connect wallet (link lewat sesi lama tetap bisa, lalu login
+wallet masuk ke progres yang sama). Unlink wallet dimatikan di mode
+wajib. Beta lama (guest + connect opsional) hanya bila server
+`AUTH_REQUIRE_WALLET=false` dan `ENTRY_GATE_ENABLED=false` eksplisit.
 
 Aturan bayar (keputusan pemilik): **2 wallet owner tidak perlu bayar**,
 sisanya bayar entry Season **$2 + buffer slippage 1,5% mengikuti
@@ -176,8 +190,9 @@ terpisah di atas jumlah transfer. Konfigurasi di `apps/api/.env`
 asli owner/penerima hanya di env server, tidak di repo):
 
 ```bash
+AUTH_REQUIRE_WALLET=true             # default wajib MetaMask; false = beta lama guest
 OWNER_WALLETS=0x<40 hex>,0x<40 hex>  # tepat 2 alamat owner (maks 2 dipakai)
-ENTRY_GATE_ENABLED=false             # default beta gratis; true = gate aktif
+ENTRY_GATE_ENABLED=true              # default ikut mode wajib; false eksplisit = gratis
 ENTRY_SEASON=season-1
 ENTRY_PRICE_USD=2                    # harga entry bersih USD
 ENTRY_SLIPPAGE_BPS=150               # buffer slippage quote (150 = 1,5%)
@@ -210,8 +225,8 @@ dan `ENTRY_MIN_WEI` kosong = `503 PRICE_UNAVAILABLE` jujur (harga
 tidak dikarang); bila `ENTRY_MIN_WEI` terisi, quote memakai fallback
 itu berlabel `source: "fallback_min_wei"`.
 
-Selama `ENTRY_GATE_ENABLED=false` semua pemain `free_beta`. Saat gate
-aktif: owner langsung lolos, non-owner wajib bayar — tx hash dikirim
+Mode wajib adalah default: owner langsung lolos, non-owner wajib bayar.
+Hanya bila `ENTRY_GATE_ENABLED=false` eksplisit semua pemain `free_beta`. — tx hash dikirim
 ke server (`POST /entry/payment`) dan diverifikasi on-chain: chain
 4663, pengirim = wallet terhubung, penerima = `ENTRY_RECIPIENT`,
 status tx sukses, dan nilai tx >= jumlah quote yang berlaku untuk tx
@@ -226,8 +241,10 @@ audit log. Parameter pembayaran belum diisi = bukti bayar berstatus
 `pending`/manual review, tidak pernah ditandai lunas tanpa
 verifikasi. Non-owner yang belum lunas ditolak join WebSocket
 (`ENTRY_PAYMENT_REQUIRED`). Endpoint:
-`POST /auth/wallet/challenge`, `POST /auth/wallet`,
-`POST /auth/wallet/unlink`, `GET /entry/status`, `GET /entry/quote`,
+`GET /auth/config`, `POST /auth/wallet/challenge` (tanpa sesi =
+login), `POST /auth/wallet/login`, `POST /auth/wallet` (link ke akun
+login), `POST /auth/wallet/unlink` (beta lama saja),
+`GET /entry/status`, `GET /entry/quote`,
 `POST /entry/payment`.
 Token/NFT/payout tidak dibangun di fitur ini. Wallet browser asli
 **NOT TESTED** (verifikasi signature + quote + alur server teruji

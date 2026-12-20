@@ -96,7 +96,7 @@ function modInv(a: bigint, m: bigint): bigint {
     [oldR, r] = [r, oldR - q * r];
     [oldS, s] = [s, oldS - q * s];
   }
-  if (oldR !== 1n) throw new Error("tidak ada invers modular");
+  if (oldR !== 1n) throw new Error("no modular inverse");
   return mod(oldS, m);
 }
 function modPow(base: bigint, exp: bigint, m: bigint): bigint {

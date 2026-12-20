@@ -35,7 +35,7 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   await app.register(async (instance) => wsGateway(instance, ctx, clients as never));
 
   app.setNotFoundHandler(async (_request, reply) =>
-    fail(reply, 404, "NOT_FOUND", "Route tidak ditemukan"));
+    fail(reply, 404, "NOT_FOUND", "Route not found"));
   app.setErrorHandler(async (error, request, reply) => {
     request.log.error(error);
     const statusCode =
@@ -45,7 +45,7 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
     return fail(reply, statusCode,
       statusCode >= 500 ? "INTERNAL_ERROR" : "REQUEST_ERROR",
       statusCode >= 500 ? "Terjadi kesalahan di server"
-        : error instanceof Error ? error.message : "Request tidak valid");
+        : error instanceof Error ? error.message : "Invalid request");
   });
   return app;
 }

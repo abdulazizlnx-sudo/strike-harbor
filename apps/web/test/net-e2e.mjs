@@ -15,6 +15,19 @@
  */
 import assert from "node:assert/strict";
 import { createNetClient, createMemoryStorage } from "../src/net/api-client.js";
+import { addressOf, signMessage } from "../../api/test/helpers/wallet-sign.mjs";
+
+/** Mock MetaMask EIP-1193: akun + personal_sign pakai kunci test. */
+const mockMetaMask = (privateKey) => ({
+  async request({ method, params }) {
+    if (method === "eth_requestAccounts" || method === "eth_accounts") {
+      return [addressOf(privateKey)];
+    }
+    if (method === "personal_sign") return signMessage(privateKey, params[0]);
+    if (method === "eth_chainId") return "0x1237"; // 4663
+    throw new Error(`mock MetaMask: method ${method} tidak didukung`);
+  },
+});
 
 const apiUrl = process.env.API_URL ?? "http://127.0.0.1:3001";
 const suffix = Math.random().toString(36).slice(2, 7);
@@ -48,15 +61,24 @@ async function main() {
   const a = mkClient();
   const b = mkClient();
 
-  // 1. Guest login + token tersimpan + me()
-  const login = await a.guestAuth(`E2EAlice${suffix}`, { characterId: "char2" });
+  // 1. Config wajib + guest ditolak + login MetaMask + me()
+  const cfg = await a.authConfig();
+  assert.equal(cfg.authRequireWallet, true);
+  assert.equal(cfg.entryGateEnabled, true);
+  await assert.rejects(
+    () => a.guestAuth(`E2EGuest${suffix}`),
+    (e) => e.code === "WALLET_REQUIRED",
+  );
+  const login = await a.loginWithWallet(mockMetaMask(3),
+    { nickname: `E2EAlice${suffix}`, characterId: "char2" });
+  assert.equal(login.entry.status, "owner");
   assert.ok(login.token.length >= 32, "token session opaque");
   assert.equal(login.player.username, `E2EAlice${suffix}`);
   assert.equal(login.player.characterId, "char2");
   assert.ok(a.token, "token tersimpan di storage");
   const me = await a.me();
   assert.equal(me.player.id, login.player.id);
-  pass("guestAuth + token tersimpan + me()");
+  pass("config wajib + guest ditolak + loginWithWallet + token + me()");
 
   // 2. Save -> load; koin dari client wajib diabaikan server.
   const coinsBefore = me.player.coins;
@@ -68,10 +90,12 @@ async function main() {
   assert.ok(Array.isArray(loaded.gear) && Array.isArray(loaded.quests));
   pass("saveGame -> loadSave (characterId/tutorialStep tersimpan, koin client diabaikan)");
 
-  // 3. ensureSession memakai token lama; nickname sama = pemain sama.
-  const again = await a.ensureSession(`E2EAlice${suffix}`);
+  // 3. Login wallet lagi = akun sama, progres sama.
+  const again = await a.loginWithWallet(mockMetaMask(3),
+    { nickname: `E2EAlice${suffix}`, characterId: "char3" });
   assert.equal(again.player.id, login.player.id);
-  pass("ensureSession reuse token tersimpan");
+  assert.equal(again.returning, true);
+  pass("loginWithWallet lagi = akun sama (returning)");
 
   // 4. WS client A: auth pesan pertama + join -> snapshot kosong.
   const joinA = await a.connectWs({ characterId: "char3" });
@@ -80,7 +104,7 @@ async function main() {
   pass("WS A auth pesan pertama + join + world:snapshot");
 
   // 5. WS client B: snapshot melihat A; A menerima player:join B.
-  await b.guestAuth(`E2EBob${suffix}`, { characterId: "char1" });
+  await b.loginWithWallet(mockMetaMask(4), { nickname: `E2EBob${suffix}`, characterId: "char1" });
   const aSeesJoin = waitForEvent(a, "player:join",
     (p) => p.player.username === `E2EBob${suffix}`);
   const joinB = await b.connectWs({ characterId: "char1" });
@@ -126,7 +150,20 @@ async function main() {
   assert.equal(a.status, "offline");
   pass("disconnect B -> player:leave di A, status offline");
 
-  // 10. API mati: error bersih berkode NETWORK/TIMEOUT, bukan crash.
+  // 10. Non-owner unpaid: login bisa, WS join ditolak entry.
+  const c = mkClient();
+  const cLogin = await c.loginWithWallet(mockMetaMask(5),
+    { nickname: `E2ECarol${suffix}`, characterId: "char1" });
+  assert.equal(cLogin.entry.status, "unpaid");
+  assert.equal(cLogin.entry.canPlay, false);
+  await assert.rejects(
+    () => c.connectWs({ characterId: "char1" }),
+    (e) => e.code === "ENTRY_PAYMENT_REQUIRED",
+  );
+  c.disconnect();
+  pass("non-owner unpaid: WS join ditolak ENTRY_PAYMENT_REQUIRED");
+
+  // 11. API mati: error bersih berkode NETWORK/TIMEOUT, bukan crash.
   const dead = createNetClient({
     apiUrl: "http://127.0.0.1:9",
     storage: createMemoryStorage(),
@@ -134,10 +171,10 @@ async function main() {
     logger: { warn: () => {} },
   });
   await assert.rejects(
-    () => dead.guestAuth(`E2EDead${suffix}`),
+    () => dead.loginWithWallet(mockMetaMask(3), { nickname: `E2EDead${suffix}` }),
     (e) => ["NETWORK", "TIMEOUT"].includes(e.code),
   );
-  pass("API mati -> ApiError NETWORK/TIMEOUT (adapter fallback offline)");
+  pass("API mati -> ApiError NETWORK/TIMEOUT (gerbang menampilkan error)");
 
   console.log(`\nE2E net layer: ${step}/${step} PASS (API ${apiUrl})`);
 }

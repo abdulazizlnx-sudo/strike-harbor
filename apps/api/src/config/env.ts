@@ -15,7 +15,14 @@ export interface Env {
   /** Maks 2 wallet owner (lowercase) yang bypass bayar entry. Dari env
    *  OWNER_WALLETS; alamat asli hanya diisi pemilik, tidak di-hardcode. */
   ownerWallets: string[];
-  /** Gerbang bayar entry Season. Default false = beta gratis tetap jalan. */
+  /** Mode wajib MetaMask (keputusan pemilik 19 Des 2026): semua pemain
+   *  login pakai wallet (sign challenge), guest nickname tanpa wallet
+   *  ditolak masuk game/WS. Default true; matikan hanya eksplisit
+   *  AUTH_REQUIRE_WALLET=false untuk beta lama. */
+  authRequireWallet: boolean;
+  /** Gerbang bayar entry Season. Default mengikuti authRequireWallet
+   *  (mode wajib = non-owner wajib bayar, owner bypass). Set eksplisit
+   *  ENTRY_GATE_ENABLED=false hanya bila sengaja gratis. */
   entryGateEnabled: boolean;
   entrySeason: string;
   /** Parameter verifikasi pembayaran on-chain. RPC/chain/recipient wajib
@@ -82,12 +89,25 @@ function parseBoundedInt(name: string, raw: string | undefined, fallback: number
 }
 const parseBool = (raw: string | undefined): boolean =>
   ["1", "true", "yes", "on"].includes((raw ?? "").trim().toLowerCase());
+/** Bool dengan default bila env tidak diset sama sekali. */
+const parseBoolDefault = (raw: string | undefined, fallback: boolean): boolean =>
+  raw === undefined || raw.trim() === "" ? fallback : parseBool(raw);
 
 export function loadEnv(overrides: Partial<Env> = {}): Env {
-  try {
-    process.loadEnvFile();
-  } catch {
-    // tidak ada file .env — pakai process.env apa adanya
+  // Muat apps/api/.env relatif ke file ini (src/config maupun
+  // dist/config sama-sama dua tingkat di bawah apps/api), BUKAN hanya
+  // dari cwd: process.loadEnvFile() tanpa path membaca .env dari
+  // folder kerja, jadi API yang dijalankan dari root repo tidak
+  // pernah melihat apps/api/.env (OWNER_WALLETS kosong -> owner
+  // dianggap unpaid, modal login stuck). Env yang sudah ada di
+  // process.env tidak ditimpa loadEnvFile.
+  const apiEnvPath = new URL("../../.env", import.meta.url);
+  for (const candidate of [apiEnvPath, undefined] as const) {
+    try {
+      process.loadEnvFile(candidate);
+    } catch {
+      // tidak ada file .env di kandidat ini — lanjut kandidat berikut
+    }
   }
   const rawDb = process.env.DATABASE_URL ?? "data/strike-harbor.db";
   return {
@@ -100,7 +120,10 @@ export function loadEnv(overrides: Partial<Env> = {}): Env {
     nodeEnv: process.env.NODE_ENV ?? "development",
     maxPlayers: Math.max(1, Number(process.env.MAX_PLAYERS ?? "80") || 80),
     ownerWallets: parseOwnerWallets(process.env.OWNER_WALLETS),
-    entryGateEnabled: parseBool(process.env.ENTRY_GATE_ENABLED),
+    authRequireWallet: parseBoolDefault(process.env.AUTH_REQUIRE_WALLET, true),
+    entryGateEnabled: parseBoolDefault(
+      process.env.ENTRY_GATE_ENABLED,
+      parseBoolDefault(process.env.AUTH_REQUIRE_WALLET, true)),
     entrySeason: process.env.ENTRY_SEASON ?? "season-1",
     entryRpcUrl: process.env.ENTRY_RPC_URL ?? "",
     entryChainId: process.env.ENTRY_CHAIN_ID

@@ -20,5 +20,5 @@ export function fail(
 
 /** Stub rapi untuk endpoint yang belum diimplementasikan (501). */
 export function notImplemented(reply: FastifyReply, feature: string): FastifyReply {
-  return fail(reply, 501, "NOT_IMPLEMENTED", `${feature} belum diimplementasikan`);
+  return fail(reply, 501, "NOT_IMPLEMENTED", `${feature} is not implemented yet`);
 }

@@ -4,7 +4,9 @@ import type { EntryQuoteRow, GameDb, PlayerRow } from "../db/database.js";
 
 /**
  * Gerbang entry Season: 2 wallet owner bypass, sisanya bayar.
- * Beta: ENTRY_GATE_ENABLED=false (default) -> semua free_beta.
+ * Mode wajib MetaMask (default): gate aktif, non-owner unpaid tidak
+ * bisa join WS / save / economy. ENTRY_GATE_ENABLED=false eksplisit
+ * -> semua free_beta (beta lama).
  *
  * Harga entry = ENTRY_PRICE_USD (default $2) mengikuti harga ETH/USD
  * terkini: GET /entry/quote mengonversi $2 + buffer slippage
@@ -111,7 +113,7 @@ export function parseEthUsdPrice(json: unknown): string | null {
 
 export async function fetchEthUsdPrice(env: Env): Promise<string> {
   const url = env.entryPriceSourceUrl;
-  if (!url) throw new PriceUnavailableError("ENTRY_PRICE_SOURCE_URL kosong");
+  if (!url) throw new PriceUnavailableError("ENTRY_PRICE_SOURCE_URL is empty");
   const ttlMs = env.entryPriceCacheSeconds * 1000;
   const cached = priceCache.get(url);
   if (cached && ttlMs > 0 && Date.now() - cached.fetchedAtMs < ttlMs) {
@@ -127,9 +129,9 @@ export async function fetchEthUsdPrice(env: Env): Promise<string> {
     price = parseEthUsdPrice(await res.json());
   } catch (e) {
     throw new PriceUnavailableError(
-      `sumber harga ETH tidak tersedia: ${e instanceof Error ? e.message : e}`);
+      `ETH price source unavailable: ${e instanceof Error ? e.message : e}`);
   }
-  if (!price) throw new PriceUnavailableError("respons sumber harga ETH tidak valid");
+  if (!price) throw new PriceUnavailableError("Invalid ETH price source response");
   priceCache.set(url, { price, fetchedAtMs: Date.now() });
   return price;
 }
@@ -197,7 +199,7 @@ export async function createEntryQuote(
 ): Promise<EntryQuote> {
   if (env.entryChainId === null || !/^0x[0-9a-f]{40}$/.test(env.entryRecipient)) {
     throw Object.assign(
-      new Error("ENTRY_CHAIN_ID/ENTRY_RECIPIENT belum dikonfigurasi pemilik"),
+      new Error("ENTRY_CHAIN_ID/ENTRY_RECIPIENT are not configured by the owner yet"),
       { code: "PAYMENT_NOT_CONFIGURED", status: 503 });
   }
   const status = entryStatus(env, db, player);
@@ -214,7 +216,7 @@ export async function createEntryQuote(
   };
   let row: EntryQuoteRow;
   try {
-    if (!quoteModeConfigured(env)) throw new PriceUnavailableError("quote mode mati");
+    if (!quoteModeConfigured(env)) throw new PriceUnavailableError("Quote mode is off");
     const ethUsdPrice = await fetchEthUsdPrice(env);
     row = db.createEntryQuote({
       ...base,
@@ -305,7 +307,7 @@ export async function verifyEntryPayment(
   env: Env, db: GameDb, playerId: string, txHash: string, expectedFrom: string,
 ): Promise<PaymentVerdict> {
   if (!paymentConfigured(env)) {
-    return { outcome: "pending", reason: "parameter pembayaran belum dikonfigurasi pemilik" };
+    return { outcome: "pending", reason: "Payment parameters are not configured by the owner yet" };
   }
   try {
     const chainHex = await rpc(env, "eth_chainId", []) as string;
@@ -315,16 +317,16 @@ export async function verifyEntryPayment(
     }
     const tx = await rpc(env, "eth_getTransactionByHash", [txHash]) as
       { from?: string; to?: string | null; value?: string; blockNumber?: string | null } | null;
-    if (!tx) return { outcome: "pending", reason: "tx belum ditemukan di chain" };
+    if (!tx) return { outcome: "pending", reason: "Transaction not found on-chain yet" };
     const receipt = await rpc(env, "eth_getTransactionReceipt", [txHash]) as
       { status?: string; blockNumber?: string | null } | null;
-    if (!receipt) return { outcome: "pending", reason: "tx belum terkonfirmasi" };
-    if (receipt.status !== "0x1") return { outcome: "rejected", reason: "tx gagal on-chain" };
+    if (!receipt) return { outcome: "pending", reason: "Transaction not confirmed yet" };
+    if (receipt.status !== "0x1") return { outcome: "rejected", reason: "Transaction failed on-chain" };
     if ((tx.from ?? "").toLowerCase() !== expectedFrom.toLowerCase()) {
-      return { outcome: "rejected", reason: "pengirim tx bukan wallet terhubung" };
+      return { outcome: "rejected", reason: "Transaction sender is not the connected wallet" };
     }
     if ((tx.to ?? "").toLowerCase() !== env.entryRecipient) {
-      return { outcome: "rejected", reason: "penerima tx bukan alamat entry" };
+      return { outcome: "rejected", reason: "Transaction recipient is not the entry address" };
     }
     // Waktu blok untuk mencocokkan quote; gagal ambil = lanjut tanpa
     // waktu blok (jalur quote terakhir yang belum kedaluwarsa).
@@ -343,7 +345,7 @@ export async function verifyEntryPayment(
     if (!threshold) {
       return {
         outcome: "rejected",
-        reason: "tidak ada quote entry yang berlaku untuk tx ini; ambil quote baru (GET /entry/quote) lalu bayar sesuai jumlahnya",
+        reason: "No valid entry quote applies to this transaction; get a new quote (GET /entry/quote) and pay that amount",
         detail: { via: "no_valid_quote", blockTime: blockTimeIso },
       };
     }
@@ -351,7 +353,7 @@ export async function verifyEntryPayment(
     if (value < threshold.wei) {
       return {
         outcome: "rejected",
-        reason: `nilai tx di bawah jumlah quote entry $${env.entryPriceUsd} + buffer ${(env.entrySlippageBps / 100).toString().replace(".", ",")}%`,
+        reason: `Transaction value is below the entry quote amount of $${env.entryPriceUsd} + ${(env.entrySlippageBps / 100).toString()}% buffer`,
         detail: { ...threshold.detail, amountWei: value.toString() },
       };
     }
@@ -360,6 +362,6 @@ export async function verifyEntryPayment(
       detail: { ...threshold.detail, amountWei: value.toString() },
     };
   } catch (e) {
-    return { outcome: "pending", reason: `verifikasi RPC gagal: ${e instanceof Error ? e.message : e}` };
+    return { outcome: "pending", reason: `RPC verification failed: ${e instanceof Error ? e.message : e}` };
   }
 }
