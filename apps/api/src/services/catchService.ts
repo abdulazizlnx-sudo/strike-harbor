@@ -5,7 +5,9 @@ const RARE_PLUS = new Set(["rare", "epic", "legendary", "mythic"]);
 export interface CatchRoll {
   species: FishSpecies;
   weightKg: number;
+  /** Fish Market sell price in coins; paid only when the fish is sold. */
   value: number;
+  /** XP granted on catch. Catching never grants coins. */
   xp: number;
   pityAfter: number;
 }
@@ -50,10 +52,9 @@ export function rollCatch(
   }
   const t = rng();
   const weightKg = Math.round((species.minWeightKg + t * (species.maxWeightKg - species.minWeightKg)) * 100) / 100;
-  // Nilai jual mengikuti formula bundle: base * (0.7 + posisiBerat*0.9) * baitCoins.
-  const pos = Math.min(1, Math.max(0,
-    (weightKg - species.minWeightKg) / Math.max(0.001, species.maxWeightKg - species.minWeightKg)));
-  const value = Math.max(1, Math.round(species.baseValue * (0.7 + pos * 0.9) * bait.coinMultiplier));
+  // Fish Market price only: species baseValue scaled by weight, in coins,
+  // paid when the fish is sold. No bait coin multiplier and no coins on catch.
+  const value = fishSellPriceCoins(species.id, weightKg);
   const tier = RARITY_TIERS.find((x) => x.rarity === species.rarity);
   const xp = Math.round((tier?.baseXp ?? 18) + Math.min(60, weightKg * 2));
   return {

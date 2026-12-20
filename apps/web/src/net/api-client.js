@@ -258,7 +258,7 @@ export function createNetClient(options = {}) {
     return data;
   }
 
-  const shopBuy = (itemId) =>
+  const sellFish = (itemId) => request("/inventory/" + encodeURIComponent(itemId) + "/sell", { method: "POST", body: {}, idempotencyKey: randomKey() }); const simulateCoralExchange = (coins, coinsPerCoral) => request("/coral-market/simulate-exchange", { method: "POST", body: { coins, coinsPerCoral } }); const shopBuy = (itemId) =>
     request("/shop/buy", { method: "POST", body: { itemId }, idempotencyKey: randomKey() });
 
   // --- WebSocket ------------------------------------------------------------
@@ -472,7 +472,7 @@ export function createNetClient(options = {}) {
     getMarket,
     getQuests,
     getLeaderboard,
-    shopBuy,
+    shopBuy, sellFish, simulateCoralExchange,
     walletChallenge,
     linkWallet,
     unlinkWallet,

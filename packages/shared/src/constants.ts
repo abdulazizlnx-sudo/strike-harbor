@@ -161,3 +161,50 @@ export const DEFAULT_PAGE_LIMIT = 50;
 export const MAX_PAGE_LIMIT = 200;
 export const WS_PATH = "/ws";
 export const MAX_PLAYERS_DEFAULT = 80;
+
+
+// Coin economy (agreed rules):
+// - Catching a fish grants XP only; it never grants coins.
+// - Coins from a caught fish are earned only by selling that fish.
+// - Fish Market: sell fish only, for coins only, priced from the species
+//   baseValue scaled by where the fish weight sits in its weight range.
+// - Coral Market: coin exchange is a simulation only. It must never move
+//   a real coin or coral balance.
+export const FISH_MARKET = {
+  id: "fish-market",
+  currency: "coins",
+  sellOnly: true,
+  simulationOnly: false,
+} as const;
+
+export const CORAL_MARKET = {
+  id: "coral-market",
+  currency: "coins",
+  simulationOnly: true,
+  realExchange: false,
+} as const;
+
+// Coins paid by the Fish Market for one fish: baseValue scaled by weight.
+export function fishSellPriceCoins(speciesId: string, weightKg: number): number {
+  const species = FISH_SPECIES.find((s) => s.id === speciesId);
+  if (!species || !Number.isFinite(weightKg)) return 0;
+  const span = species.maxWeightKg - species.minWeightKg;
+  const pos = span > 0 ? Math.min(1, Math.max(0, (weightKg - species.minWeightKg) / span)) : 0;
+  return Math.max(1, Math.round(species.baseValue * (0.7 + pos * 0.9)));
+}
+
+// Coral Market quote only: converts at a caller-supplied rate for display.
+// Simulation only -- callers must not credit or debit any balance from this.
+export function simulateCoralCoinExchange(coins: number, coinsPerCoral: number) {
+  const safeCoins = Number.isFinite(coins) ? Math.max(0, coins) : 0;
+  const rate = Number.isFinite(coinsPerCoral) ? Math.max(0, coinsPerCoral) : 0;
+  return {
+    market: CORAL_MARKET.id,
+    currency: CORAL_MARKET.currency,
+    simulationOnly: true,
+    realExchange: false,
+    coins: safeCoins,
+    coinsPerCoral: rate,
+    coral: rate > 0 ? safeCoins / rate : 0,
+  };
+}

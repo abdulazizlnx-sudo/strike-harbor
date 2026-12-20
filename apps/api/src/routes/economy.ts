@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { BAITS, BOATS, RODS, type LeaderboardEntry, type Paginated, type InventoryItem } from "@strike-harbor/shared";
+import { BAITS, BOATS, FISH_MARKET, RODS, fishSellPriceCoins, simulateCoralCoinExchange, type LeaderboardEntry, type Paginated, type InventoryItem } from "@strike-harbor/shared";
 import { handleError, rateLimited, requirePlayer, type Ctx } from "../lib/context.js";
 import { fail, ok } from "../lib/responses.js";
 
@@ -38,7 +38,7 @@ export async function economyRoutes(app: FastifyInstance, ctx: Ctx): Promise<voi
       ctx.db.audit(player.id, "catch", 0, { speciesId: roll.species.id, value: roll.value, via: "rest" });
       return it;
     });
-    return ok(reply, { item }, 201);
+    return ok(reply, { item, coins: 0, xp: roll.xp }, 201); // XP on catch, never coins
   });
 
   app.post<{ Params: { id: string } }>("/inventory/:id/sell", async (request, reply) => {
@@ -49,15 +49,15 @@ export async function economyRoutes(app: FastifyInstance, ctx: Ctx): Promise<voi
         ctx.db.tx(() => {
           const item = ctx.db.getItem(player.id, request.params.id);
           if (!item) throw Object.assign(new Error("Item tidak ditemukan"), { code: "NOT_FOUND", status: 404 });
-          ctx.db.removeItem(player.id, item.id);
-          const balance = ctx.db.adjustCoins(player.id, item.value, "sell", { itemId: item.id, speciesId: item.speciesId });
-          return { coins: item.value, balance };
+          const coins = fishSellPriceCoins(item.speciesId, item.weightKg); if (coins <= 0) throw Object.assign(new Error("Item tidak bisa dijual"), { code: "NOT_SELLABLE", status: 422 }); ctx.db.removeItem(player.id, item.id); // Fish Market: sell fish only, coins only, baseValue scaled by weight
+          const balance = ctx.db.adjustCoins(player.id, coins, "fish_market_sell", { itemId: item.id, speciesId: item.speciesId, weightKg: item.weightKg, currency: FISH_MARKET.currency, market: FISH_MARKET.id });
+          return { coins, balance, currency: FISH_MARKET.currency, market: FISH_MARKET.id };
         }));
       return ok(reply, result);
     } catch (e) { return handleError(reply, e); }
   });
 
-  app.delete<{ Params: { id: string }; Body: { action?: string } }>("/inventory/:id", async (request, reply) => {
+  app.post<{ Body: { coins?: number; coinsPerCoral?: number } }>("/coral-market/simulate-exchange", async (request, reply) => { const player = requirePlayer(ctx, request, reply); if (!player || !guard(request, reply)) return reply; return ok(reply, simulateCoralCoinExchange(Number(request.body?.coins) || 0, Number(request.body?.coinsPerCoral) || 0)); }); // Coral Market: simulation only, never moves a balance   app.delete<{ Params: { id: string }; Body: { action?: string } }>("/inventory/:id", async (request, reply) => {
     const player = requirePlayer(ctx, request, reply);
     if (!player) return reply;
     const item = ctx.db.getItem(player.id, request.params.id);
