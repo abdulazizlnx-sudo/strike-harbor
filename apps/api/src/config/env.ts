@@ -126,6 +126,11 @@ export function loadEnv(overrides: Partial<Env> = {}): Env {
       ...(process.env.RENDER_EXTERNAL_URL
         ? [process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, "")]
         : []),
+      // Railway menyuntikkan hostname publik (tanpa skema) setelah
+      // Generate Domain; origin-nya https://<hostname>.
+      ...(process.env.RAILWAY_PUBLIC_DOMAIN
+        ? [`https://${process.env.RAILWAY_PUBLIC_DOMAIN.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`]
+        : []),
     ],
     databasePath: rawDb.startsWith("file:") ? rawDb.slice(5) : rawDb,
     appVersion: process.env.APP_VERSION ?? "0.1.0",
