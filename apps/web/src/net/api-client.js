@@ -7,7 +7,7 @@
  *   POST /auth/wallet/challenge { address } (tanpa sesi = login)
  *   POST /auth/wallet/login { address, signature, nonce, nickname?,
  *        characterId? } -> { token, player, returning, entry }
- *        Mode wajib MetaMask (default server): ini login utamanya,
+ *        Mode wajib wallet (default server): ini login utamanya,
  *        akun dibuat otomatis bila wallet baru.
  *   POST /auth/guest { nickname, characterId? } -> hanya beta lama
  *        (AUTH_REQUIRE_WALLET=false); mode wajib ditolak 403.
@@ -248,7 +248,7 @@ export function createNetClient(options = {}) {
     request("/entry/payment", { method: "POST", body: { txHash } });
 
   /**
-   * Connect wallet browser (EIP-1193 window.ethereum): minta akun,
+   * Connect wallet browser (EIP-1193 provider pilihan pemain): minta akun,
    * ambil challenge dari server, personal_sign, link ke akun guest
    * yang sedang login. Butuh sesi dulu (ensureSession/start adapter).
    * Mengembalikan { walletAddress, entry }.
@@ -256,7 +256,7 @@ export function createNetClient(options = {}) {
   async function requestWalletAccount(ethereum) {
     if (!ethereum?.request) {
       throw new ApiError("NO_WALLET",
-        "MetaMask not found. Install MetaMask, then reload the page.");
+        "No EVM wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page.");
     }
     let accounts;
     try {
@@ -264,12 +264,12 @@ export function createNetClient(options = {}) {
     } catch (e) {
       throw new ApiError(e?.code === 4001 ? "USER_REJECTED" : "WALLET_ERROR",
         e?.code === 4001
-          ? "You rejected the MetaMask connection. Click Connect MetaMask again to log in."
-          : `MetaMask error: ${e?.message ?? e}`);
+          ? "You rejected the wallet connection. Click Connect again to log in."
+          : `Wallet error: ${e?.message ?? e}`);
     }
     const address = String(accounts?.[0] ?? "").toLowerCase();
     if (!/^0x[0-9a-f]{40}$/.test(address)) {
-      throw new ApiError("NO_ACCOUNT", "MetaMask did not provide an account address");
+      throw new ApiError("NO_ACCOUNT", "Your wallet did not provide an account address");
     }
     return address;
   }
@@ -283,12 +283,12 @@ export function createNetClient(options = {}) {
       throw new ApiError(e?.code === 4001 ? "USER_REJECTED" : "WALLET_ERROR",
         e?.code === 4001
           ? "You rejected the login signature. Click again and approve the signature to log in."
-          : `MetaMask error: ${e?.message ?? e}`);
+          : `Wallet error: ${e?.message ?? e}`);
     }
   }
 
   /**
-   * Login wajib MetaMask: connect -> challenge tanpa sesi -> sign ->
+   * Login wajib wallet: connect -> challenge tanpa sesi -> sign ->
    * akun berbasis wallet (baru otomatis / lama progres sama).
    * Nickname+karakter pilihan pemain dikirim untuk akun baru.
    * Mengembalikan { token, player, returning, walletAddress, entry }.
