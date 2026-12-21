@@ -1,0 +1,4 @@
+# Changelog
+2026-12-20 ~00:07 WIB: rod system v2 lokal (Tuan ACC) — stat ladder 1.00/1.25/1.55/1.90/2.40 power, reel 1.00/1.20/1.45/1.75/2.20, luck 0/5/10/16/25%, spesialis Common+15/Uncommon+20/Rare+25/Epic+30/Legendary+40(+Boss rod5); under-rodded tension berat, matched reel ringan, over-rodded ikan kecil cepat. Harga draft tetap. Build lokal 9,995,430 byte SHA d74c9b85, regression 62 PASS 1 todo, browser specs 14/0. BELUM deploy/push, tunggu Tuan.
+2026-12-18: pirate characters live Altare 08:11, creator 3D preview fix 08:32 (9,978,043 bytes). Coding discipline + game-development-commander v2 installed. Earlier history: ~/memory/topics/fishing-battle.md
+2026-12-18 ~11:58 WIB: far-island deferred build + boot sub-timings (exSky/exV5/freeze/gfx) + bounding-sphere cache in freeze traverse. Local only, awaiting Tuan deploy approval.
