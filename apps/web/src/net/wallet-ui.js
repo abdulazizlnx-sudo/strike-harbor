@@ -92,8 +92,7 @@ export function initWalletUi() {
         <button id="shWalletBtn" type="button">Connect MetaMask</button>
         <button id="shEntryPayBtn" type="button" hidden>Pay Entry $2</button>
       </div>
-      <p id="shGateNote">Network gas is paid separately by the sender.
-        The ETH quote follows the current price + a 1.5% buffer.</p>
+      <p id="shGateNote">Network gas is paid separately by the sender.</p>
     </div>`;
   document.body.appendChild(overlay);
 
@@ -273,16 +272,11 @@ export function initWalletUi() {
     if (quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
     if (!quote) { quoteEl.hidden = true; quoteEl.textContent = ""; return; }
     quoteEl.hidden = false;
-    const priceLine = quote.ethUsdPrice
-      ? `ETH $${Number(quote.ethUsdPrice).toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-      : "server fallback price";
     const renderQuote = () => {
       const sisa = Math.max(0, Math.round((Date.parse(quote.expiresAt) - Date.now()) / 1000));
-      const bufferPct = ((quote.slippageBps ?? 0) / 100).toString();
       quoteEl.textContent =
-        `Entry $${quote.priceUsd} + buffer ${bufferPct}% ($${quote.bufferedPriceUsd}) = ${quote.amountEth} ETH (${priceLine}) · ` +
-        `the recipient receives at least $${quote.priceUsd} net, you pay gas separately · ` +
-        (sisa > 0 ? `quote valid for ${sisa}s more` : "quote expired, click Pay Entry for a new quote");
+        `Entry $2` +
+        (sisa > 0 ? ` · quote valid for ${sisa}s more` : " · quote expired, click Pay Entry for a new quote");
       if (sisa <= 0 && quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
     };
     renderQuote();
