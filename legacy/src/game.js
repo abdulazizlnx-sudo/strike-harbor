@@ -79,6 +79,143 @@ function persist(){try{localStorage.setItem('fishingBattleV1',JSON.stringify(sav
  catch(e){if(!persistWarned){persistWarned=true;
   setTimeout(()=>{try{toast('⚠️ Save failed — device storage is full');}catch(_){}},800);}}}
 
+
+/* TUTORIAL_DAILY_START */
+/* Tutorial pemain baru (poster ACC Tuan 21 Dec 2026) + daily reward.
+   Coral Island gate Lv.5 tetap; Coral Market exchange unlock Lv.20,
+   SIMULATION ONLY. Player lama tidak mengulang tutorial. */
+const MARKET_UNLOCK_LEVEL=20;
+const TUTORIAL_STEPS=[
+ {key:'rod',title:'Ambil Rod',desc:'Ke Rod Shop, equip Driftwood Rod',place:'Rod Shop',x:-12.8,z:-7.5,reward:25},
+ {key:'bait',title:'Ambil Umpan',desc:'Ke Bait & Lures, equip Earthworm',place:'Bait & Lures',x:-7.2,z:-10.1,reward:25},
+ {key:'boat',title:'Ambil Kapal',desc:'Ke Boat Yard, spawn kapal di laut',place:'Boat Yard',x:12.8,z:-7.5,reward:50},
+ {key:'catch',title:'Tangkap Ikan',desc:'Ke pier, HOLD CAST, HOOK saat BITE',place:'Long Pier',x:0,z:24.6,reward:25},
+ {key:'sell',title:'Jual Ikan',desc:'Ke Fish Market, jual ikan jadi coin',place:'Fish Market',x:6.3,z:-10.1,reward:50},
+ {key:'lv5',title:'Naik ke Lv.5 — Coral Terbuka',desc:'Tangkap ikan + quest sampai Lv.5',place:'Coral Island',x:90.5,z:124,reward:100,needLevel:5},
+ {key:'lv20',title:'Naik ke Lv.20 — Market Unlock',desc:'Lanjut mancing + quest sampai Lv.20',place:'Coral Market',x:122.1,z:132.9,reward:200,needLevel:20},
+ {key:'exchange',title:'Tukar Coin ke ETH',desc:'Berlayar ke Coral Market, tukar coin (SIMULASI)',place:'Coral Market',x:122.1,z:132.9,reward:50}];
+function tutorialInit(sv,hasProgress){
+ if(sv.tutorial&&typeof sv.tutorial==='object'&&isFinite(sv.tutorial.step)){
+  sv.tutorial.step=Math.max(0,Math.min(TUTORIAL_STEPS.length,Math.round(sv.tutorial.step)));
+  sv.tutorial.skipped=!!sv.tutorial.skipped;
+  sv.tutorial.done=!!sv.tutorial.done||sv.tutorial.step>=TUTORIAL_STEPS.length;
+  return sv.tutorial;}
+ sv.tutorial=hasProgress?{step:TUTORIAL_STEPS.length,skipped:false,done:true}
+  :{step:0,skipped:false,done:false};
+ return sv.tutorial;}
+function marketUnlocked(sv){return (sv.level||1)>=MARKET_UNLOCK_LEVEL;}
+function tutorialAdvance(sv,event){
+ const t=tutorialInit(sv,false);
+ if(t.done||t.skipped||t.step>=TUTORIAL_STEPS.length)return null;
+ const step=TUTORIAL_STEPS[t.step];
+ const match=step.needLevel?(event==='level'&&(sv.level||1)>=step.needLevel)
+  :event===step.key;
+ if(!match)return null;
+ t.step++;if(t.step>=TUTORIAL_STEPS.length)t.done=true;
+ sv.coins=(sv.coins||0)+step.reward;
+ return step;}
+/* Daily reward: klaim sekali per hari kalender WIB (UTC+7), streak
+   7 hari, reward coin/XP/umpan naik. Lewat sehari = streak reset. */
+const DAILY_REWARDS=[
+ {coins:50,xp:20,bait:{key:'worm',name:'Earthworm',n:10}},
+ {coins:75,xp:30,bait:{key:'worm',name:'Earthworm',n:15}},
+ {coins:100,xp:40,bait:{key:'leech',name:'Leech',n:5}},
+ {coins:150,xp:60,bait:{key:'leech',name:'Leech',n:10}},
+ {coins:200,xp:80,bait:{key:'shrimp',name:'Fresh Shrimp',n:5}},
+ {coins:300,xp:110,bait:{key:'shrimp',name:'Fresh Shrimp',n:10}},
+ {coins:500,xp:160,bait:{key:'glow',name:'Glow Lure',n:5}}];
+function wibDateKey(ts){
+ const d=new Date((ts==null?Date.now():ts)+7*3600e3);
+ return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+
+  '-'+String(d.getUTCDate()).padStart(2,'0');}
+function dailyInit(sv){
+ if(!sv.daily||typeof sv.daily!=='object'||Array.isArray(sv.daily))
+  sv.daily={last:'',streak:0,total:0};
+ sv.daily.last=typeof sv.daily.last==='string'?sv.daily.last:'';
+ sv.daily.streak=Math.max(0,Math.round(+sv.daily.streak||0));
+ sv.daily.total=Math.max(0,Math.round(+sv.daily.total||0));
+ return sv.daily;}
+function dailyState(sv,now){
+ const d=dailyInit(sv),today=wibDateKey(now);
+ const yesterday=wibDateKey((now==null?Date.now():now)-86400e3);
+ const canClaim=d.last!==today&&!(d.last>today);
+ const nextStreak=!canClaim?d.streak:(d.last===yesterday?d.streak+1:1);
+ return{canClaim,today,streak:d.streak,nextStreak,
+  reward:DAILY_REWARDS[(Math.max(1,nextStreak)-1)%7],total:d.total};}
+function claimDaily(sv,now){
+ const st=dailyState(sv,now);
+ if(!st.canClaim)return{ok:false,reason:'already-claimed',streak:st.streak,reward:null};
+ const d=dailyInit(sv);
+ d.last=st.today;d.streak=st.nextStreak;d.total++;
+ sv.coins=(sv.coins||0)+st.reward.coins;
+ return{ok:true,streak:d.streak,reward:st.reward};}
+function mergeTutorialDaily(sv,lt,ld){const st=sv.tutorial||{},sd=sv.daily||{};
+ const step=Math.max(st.step|0,(lt&&lt.step)|0);
+ sv.tutorial={step:Math.min(8,step),done:!!(st.done||(lt&&lt.done)||step>=8),skipped:!!(st.skipped||(lt&&lt.skipped))};
+ const last=[sd.last||'',(ld&&ld.last)||''].sort().pop();
+ const src=(ld&&ld.last===last)?ld:sd;
+ sv.daily={last,streak:src.streak|0,total:Math.max(sd.total|0,(ld&&ld.total)|0)};}
+/* TUTORIAL_DAILY_END */
+tutorialInit(save,_hasProgress);dailyInit(save);
+/* SHOP_NPC_START */
+/* NPC toko (sample ACC Tuan 21 Dec 2026): beda NPC tiap toko +
+   dialog pas akses. Pertama dialog penuh, berikutnya sapaan pendek
+   berganti. Coral Market exchange terkunci di bawah Lv.20. */
+const SHOP_NPCS=[
+ {key:'rod',short:'Bram',act:'rodTent',name:'Bram “Tangan Besi”',role:'Pengrajin Rod',icon:'🎣',color:'#b45309',look:'apron-kulit-tua',
+  full:['Hoi, nak. Bram “Tangan Besi” di sini — rod bagus itu separuh hasil tangkapanmu.',
+   'Tiap rod spesialis satu rarity. Cocokkan rod-mu sama ikan incaran, reel-nya terasa jauh lebih ringan.'],
+  greet:['Rod-mu masih tajam? Cek stokku, nak.','Ikan besar butuh rod yang bener. Masuk aja.','Tangan besi, harga bersahabat. Silakan lihat-lihat.']},
+ {key:'bait',short:'Luma',act:'baitTent',name:'Luma',role:'Penjual Umpan',icon:'🦐',color:'#0f766e',look:'kerudung-teal-keranjang',
+  full:['Halo! Aku Luma. Umpan segar tiap pagi, dari Earthworm sampai Glow Lure.',
+   'Luck paling besar datang dari umpan, lho. Umpan yang tepat juga narik spesies tertentu tiga kali lebih sering.'],
+  greet:['Umpan segar hari ini, mau yang mana?','Glow Lure lagi laris buat ikan malam!','Jangan mancing pakai tangan kosong, ya.']},
+ {key:'boat',short:'Kapten Mara',act:'boatTent',name:'Kapten Mara',role:'Shipwright',icon:'⛵',color:'#1d4ed8',look:'topi-kapten-sabuk-perkakas',
+  full:['Kapten Mara, shipwright pelabuhan ini. Empat tier kapal kubangun dengan tanganku sendiri.',
+   'Kapal lebih besar = lebih cepat, lebih beruntung, dan hiu mikir dua kali. Pilih yang cocok sama rute-mu.'],
+  greet:['Laut lagi tenang, enak buat berlayar.','Kapalmu butuh upgrade? Aku siap.','Cek lambung kapalmu sebelum jauh-jauh, ya.']},
+ {key:'fish',short:'Dimas',act:'market',name:'Dimas',role:'Pedagang Ikan',icon:'🐟',color:'#be123c',look:'apron-pasar',
+  full:['Dimas di Fish Market! Di sini ikanmu kutukar jadi coin, harga sesuai berat dan rarity.',
+   'Ingat ya: coin cuma dari jual ikan. Mancing dapat XP, jual di sini baru dapat coin.'],
+  greet:['Ada tangkapan segar buatku?','Harga ikan lagi bagus hari ini!','Jual semua sekalian biar tasmu lega.']},
+ {key:'coral',short:'Nara Pearl',act:'exchange',name:'Nara Pearl',role:'Broker Coral Market',icon:'🪸',color:'#7c3aed',look:'mutiara-elegan',
+  full:['Selamat datang di Coral Market. Aku Nara Pearl, broker tukar coin ke ETH dan USD.',
+   'Kurs simulasi: 100.000 coin = $1. Ini simulasi saja, bukan ETH asli — tapi hitungannya persis.'],
+  greet:['Kurs hari ini stabil. Mau tukar berapa?','Coin-mu sudah cukup buat ditukar?','Simulasi saja, tanpa risiko. Silakan.'],
+  locked:['Halo, aku Nara Pearl dari Coral Market. Maaf, tukar coin ke ETH masih terkunci buatmu.',
+   'Fitur exchange terbuka di Lv.20. Naikkan levelmu dulu lewat mancing dan quest, lalu kembali ke sini.']},
+ {key:'quest',short:'Pak Tua Elias',act:'questBoard',name:'Pak Tua Elias',role:'Tetua Pelabuhan',icon:'🗺️',color:'#92400e',look:'janggut-putih-lentera',
+  full:['Ah, wajah baru. Pak Tua Elias, tetua pelabuhan ini. Papan misi di sampingku penuh pekerjaan.',
+   'Selesaikan misi harian buat XP dan coin. Pelan-pelan saja, laut tidak ke mana-mana.'],
+  greet:['Misi hari ini sudah kau lihat?','Laut memberi pada yang sabar, nak.','Ada kabar dari pulau seberang buatmu.']}];
+const npcForAction=act=>SHOP_NPCS.find(n=>n.act===act)||null;
+function npcSeenInit(sv){
+ if(!sv.npcSeen||typeof sv.npcSeen!=='object'||Array.isArray(sv.npcSeen))sv.npcSeen={};
+ for(const k of Object.keys(sv.npcSeen)){
+  const v=Math.round(+sv.npcSeen[k]||0);
+  if(v>0)sv.npcSeen[k]=v;else delete sv.npcSeen[k];}
+ return sv.npcSeen;}
+function markNpcSeen(sv,key){const seen=npcSeenInit(sv);
+ seen[key]=(seen[key]||0)+1;return seen[key];}
+function npcDialogLines(sv,key){
+ const npc=SHOP_NPCS.find(n=>n.key===key);if(!npc)return[];
+ if(key==='coral'&&!marketUnlocked(sv))return npc.locked.slice();
+ const seen=npcSeenInit(sv),count=seen[key]||0;
+ seen[key]=count+1;
+ if(count===0)return npc.full.slice();
+ return [npc.greet[(count-1)%npc.greet.length]];}
+/* SHOP_NPC_END */
+npcSeenInit(save);
+
+function tutorialEvent(event){
+ let done=null,guard=0;
+ while(guard++<4){const d=tutorialAdvance(save,event);if(!d)break;done=d;
+  toast('Tutorial '+d.title+' selesai · +'+d.reward+' coins'+
+   (save.tutorial.done?' · Tutorial tamat!':''));}
+ if(done){persist();refreshHUD();}
+ if(typeof updateTutorialHud==='function')updateTutorialHud();
+ return done;}
+
 /* Token contract address shown on the start menu. Empty = not launched yet:
    the menu shows "Coming Soon" and the Copy button stays disabled. Paste the
    real CA here at launch and the address + copy button light up. */
@@ -139,6 +276,7 @@ function gainXP(amount,reason){
     if(typeof paintRod==='function')paintRod();
     if(typeof applyRodEquip==='function')applyRodEquip();}}}
  persist();
+ if(ups&&typeof tutorialEvent==='function')tutorialEvent('level');
  if(ups){celebrateLevelUp(save.level,rewardCoins,BETA_MODE&&newRod?newRod.name:null);
   try{sfx.coin();setTimeout(()=>sfx.catch&&sfx.catch(),250);}catch(e){}
   toast('⭐ LEVEL '+save.level+'! +🪙'+rewardCoins.toLocaleString('en-US')+' · ⚡ +50'+
@@ -466,6 +604,7 @@ function renderAquarium(){
   f.rarity+'">'+f.rarity.toUpperCase()+'</span> · '+f.kg+' kg · <b style="color:#4ade80">'+fishUSDLabel(f)+'</b></small></div></div>').join(''):
   '<p style="text-align:center">No fish stored yet.</p>';}
 function goHome(){
+ if(npcDialogState){toast('💬 Selesaikan dialog dulu');return;}
  if(boatDrive.on){boatDrive.speed=0;gasHeld=false;brakeHeld=false;boatDrive.on=false;boatDrive.mode='deck';document.body.classList.remove('driving');} /* stranded recovery: Home always works */
  if(state!=='idle'){toast('🎣 Finish this cast first!');return;}
  closeModals();travelAnim=null;currentSpot='beach';save.spot='beach';persist();
@@ -495,23 +634,62 @@ function sleepInBed(){
   setTimeout(()=>{$('sleepFade').className='';sleeping=false;joyVec.x=joyVec.y=joyVec.mag=0;
    toast('☀️ Rested at the windmill — energy 100%');refreshHUD();},650);
  },1100);}
+/* NPC dialog pas akses toko (ACC Tuan 21 Dec): dialog dulu
+   (Lanjut/Lewati), baru panel shop terbuka. */
+let npcDialogState=null;
+function showNpcDialog(action,openFn){
+ const npc=npcForAction(action);
+ if(!npc){openFn();return;}
+ const lines=npcDialogLines(save,npc.key);persist();
+ npcDialogState={npc,lines,idx:0,openFn};
+ joyVec.x=joyVec.y=joyVec.mag=0;moveVel.x=moveVel.z=0;
+ $('npcPortrait').textContent=npc.icon;
+ $('npcPortrait').style.background='linear-gradient(145deg,'+npc.color+',#0b2537)';
+ $('npcName').textContent=npc.name;
+ $('npcRole').textContent=npc.role;
+ renderNpcDialogLine();
+ $('npcDialog').classList.add('on');
+ if(typeof updateInteract==='function')updateInteract(0,true);}
+function renderNpcDialogLine(){
+ if(!npcDialogState)return;
+ const{lines,idx}=npcDialogState;
+ $('npcText').textContent=lines[idx];
+ $('npcNext').textContent=idx>=lines.length-1?'Buka Toko ▶':'Lanjut ▶';
+ $('npcDots').textContent=lines.map((_,i)=>i===idx?'●':'○').join(' ');}
+function cancelNpcDialog(){npcDialogState=null;
+ const d=$('npcDialog');if(d)d.classList.remove('on');}
+function finishNpcDialog(){
+ if(!npcDialogState)return;
+ const openFn=npcDialogState.openFn;npcDialogState=null;
+ $('npcDialog').classList.remove('on');openFn();}
+function npcDialogNext(){
+ if(!npcDialogState)return;
+ if(npcDialogState.idx>=npcDialogState.lines.length-1)finishNpcDialog();
+ else{npcDialogState.idx++;renderNpcDialogLine();}}
 function doInteract(){
+ if(npcDialogState){npcDialogNext();return;}
  if(typeof updateInteract==='function')updateInteract(0,true);
  if(!interactAction||sleeping)return;
  const a=interactAction;
- if(a==='rodTent'){openShop('rod');}
- else if(a==='baitTent'){openShop('bait');}
- else if(a==='boatTent')openBoatShop();
+ const openers={
+  rodTent:()=>openShop('rod'),
+  baitTent:()=>openShop('bait'),
+  boatTent:()=>openBoatShop(),
+  market:()=>{renderMarket();openModal('marketModal');},
+  exchange:()=>{renderExchange();openModal('exchangeModal');},
+  questBoard:()=>{renderQuests();openModal('questModal');}};
+ if(openers[a])showNpcDialog(a,openers[a]);
  else if(a==='warung'){renderWarung();openModal('warungModal');}
- else if(a==='market'){renderMarket();openModal('marketModal');}
- else if(a==='exchange'){renderExchange();openModal('exchangeModal');}
- else if(a==='questBoard'){renderQuests();openModal('questModal');}
  else if(a==='pearlGallery'){renderGallery();openModal('galleryModal');}
  else if(a==='enter'||a==='sleep')sleepInBed(); /* rest at windmill door: direct refill, no house */
  else if(a==='boatMode')toggleBoatMode();
  else if(a==='disembark')doJump();
 }
-$('interactBtn').addEventListener('click',doInteract);
+$('interactBtn').addEventListener('click',()=>{
+ if(document.body.classList.contains('pc'))return; /* PC: prompt E saja, bukan tombol klik */
+ doInteract();});
+$('npcNext').addEventListener('click',npcDialogNext);
+$('npcSkip').addEventListener('click',finishNpcDialog);
 $('homeBtn').addEventListener('click',goHome);
 /* Shop/quest interact points on the outer islands, in V5 local
    coords [lx,lz,act,label]; converted to world once at boot. */
@@ -551,7 +729,7 @@ function updateInteract(dt,force){
  if(!force){_interactT-=(dt||0);if(_interactT>0)return;}
  _interactT=.1; /* 10Hz: prompt latency imperceptible, zero per-frame DOM churn */
  const btn=$('interactBtn');
- if(!playing||sleeping||document.querySelector('.modal.on')){
+ if(!playing||sleeping||npcDialogState||document.querySelector('.modal.on')){
   if(_interactLabel!==''){btn.className='';_interactLabel='';}
   interactAction=null;return;}
  const x=charGroup.position.x,z=charGroup.position.z;
@@ -567,12 +745,17 @@ function updateInteract(dt,force){
    const li=islandByKey(best.isl);
    action=null;label='🔒 '+li.name+' locked · needs '+islandGateText(li)+
     ' (you Lv.'+save.level+')';}
-  else if(best){action=best.act;label=best.label;}
+  else if(best){action=best.act;const _npc=npcForAction(best.act);
+   label=_npc?'Bicara · '+_npc.short+' · '+best.label:best.label;}
   else if(Math.abs(x)<3.6&&z>-20.2&&z<-15.6){action='enter';const cd=sleepCooldownLeft();
    label=cd>0?'Windmill Rest · ready in '+fmtCountdown(cd):'Rest at Windmill · refill energy to 100%';}}
  interactAction=action;
- if(label!==_interactLabel){_interactLabel=label;
-  btn.textContent=label;btn.className=(action||label.startsWith('🔒'))?'on':'';}}
+ const pc=document.body.classList.contains('pc');
+ const cacheKey=label+'|'+(pc&&action?'pc':'');
+ if(cacheKey!==_interactLabel){_interactLabel=cacheKey;
+  if(pc&&action)btn.innerHTML='<span class="keycapE" aria-hidden="true">E</span><span>'+label+'</span>';
+  else btn.textContent=label;
+  btn.className=(action||label.startsWith('🔒'))?'on':'';}}
 /* ===== character creator (16 Dec): skin / hair / outfit / hat =====
    Choices persist in save.character and recolor Lewis by remapping the
    baked COLOR_0 vertex palette (skin/cream shirt/vest/khaki/boot/hair)
@@ -853,6 +1036,7 @@ function refreshHotbar(){
  bar.querySelectorAll('[data-hotbar-slot]').forEach(el=>
   el.addEventListener('click',()=>hotbarAction(el.dataset.hotbarItem)));}
 function hotbarAction(key){
+ if(npcDialogState)return;
  if(key==='bag'){renderInventory();openModal('inventoryModal');return;}
  if(key==='empty'){renderInventory();openModal('inventoryModal');
   toast('🎒 Empty slot — tap it above, then tap an item');return;}
@@ -863,7 +1047,7 @@ function hotbarAction(key){
  if(key==='bait'){
   if(state!=='idle'){toast('🎣 Finish this cast before switching bait');return;}
   const owned=BETA_MODE?BAITS.slice():BAITS.filter(b=>b.key==='worm'||(save.bait[b.key]||0)>0);
-  if(owned.length<2){renderShop();openModal('shopModal');
+  if(owned.length<2){showNpcDialog('baitTent',()=>openShop('bait'));
    toast('🎣 Buy more bait in the Bait & Lures shop');return;}
   const i=owned.findIndex(b=>b.key===save.baitEquipped);
   const next=owned[(i+1)%owned.length];save.baitEquipped=next.key;persist();
@@ -884,10 +1068,10 @@ function hotbarAction(key){
   if(boatDrive.on){toast('⚓ On deck · JUMP at the edge to go ashore');return;}
   spawnBoatNearPlayer();return;} /* spawn only: boarding is a free jump, no snap */
  if(key==='map'){openMap();return;}
- if(key==='shop'){renderShop();openModal('shopModal');return;}
- if(key==='boatshop'){renderBoatShop();openModal('boatModal');return;}
+ if(key==='shop'){showNpcDialog(shopView==='rod'?'rodTent':'baitTent',()=>openShop(shopView));return;}
+ if(key==='boatshop'){showNpcDialog('boatTent',openBoatShop);return;}
  if(key==='gallery'){renderGallery();openModal('galleryModal');return;}
- if(key==='market'){renderMarket();openModal('marketModal');return;}
+ if(key==='market'){showNpcDialog('market',()=>{renderMarket();openModal('marketModal');});return;}
  if(key==='ranking'){renderBoard();openModal('boardModal');return;}
  if(key==='spots'){renderSpots();openModal('spotModal');return;}
  if(key==='aquarium'){openAquarium();return;}
@@ -945,13 +1129,13 @@ function equipInvItem(id){
  const [kind,val]=String(id).split(/:(.+)/);
  if(kind==='rod'){const r=RODS[+val-1];if(!r)return null;
   if(!rodUnlocked(r)){toast('🔒 '+r.name+' unlocks at Level '+r.reqLevel);return null;}
-  save.rod=r.tier;save.rodEquipped=true;persist();paintRod();applyRodEquip();refreshHUD();
+  save.rod=r.tier;save.rodEquipped=true;persist();paintRod();applyRodEquip();refreshHUD();tutorialEvent('rod');
   toast('🎣 '+r.name+' equipped');return 'rod';}
  if(kind==='bait'){const b=BAITS.find(x=>x.key===val);if(!b)return null;
-  save.baitEquipped=b.key;if(BETA_MODE)save.bait[b.key]=999;persist();paintBait();refreshHUD();
+  save.baitEquipped=b.key;if(BETA_MODE)save.bait[b.key]=999;persist();paintBait();refreshHUD();tutorialEvent('bait');
   toast(b.name+' equipped');return 'bait';}
  if(kind==='boat'){const b=BOATS[+val-1];if(!b)return null;
-  save.boat=b.tier;persist();boatDrive.spawned=true;buildBoat();buildDisplayBoat(save.boat);
+  save.boat=b.tier;persist();boatDrive.spawned=true;buildBoat();buildDisplayBoat(save.boat);tutorialEvent('boat');
   if(boat)boat.visible=true;refreshHUD();toast(b.emoji+' '+b.name+' equipped');return 'boat';}
  if(kind==='fish'){const f=(save.caught||[]).find(x=>'fish:'+x.id===id);
   const sp=f?SPECIES.find(x=>x.key===f.key):
@@ -1048,10 +1232,10 @@ function renderInventory(){
   '</b> · 📜 quests <b>'+li.quests+'</b> · total XP <b>'+li.totalXp+'</b><br>'+
   '🖼️ collection <b>'+collectionInfo().owned+'/'+collectionInfo().total+' species</b>';}
 $('bagBtn').addEventListener('click',()=>{renderInventory();openModal('inventoryModal');});
-$('questHudBtn').addEventListener('click',()=>{renderQuests();openModal('questModal');});
+$('questHudBtn').addEventListener('click',()=>showNpcDialog('questBoard',()=>{renderQuests();openModal('questModal');}));
 $('fishdexHudBtn').addEventListener('click',()=>{renderGallery();openModal('galleryModal');}); /* Fishdex top-right with Quest */
 /* Layout 3 Premium: profile avatar + quest card + character creator */
-$('questCard').addEventListener('click',()=>{renderQuests();openModal('questModal');});
+$('questCard').addEventListener('click',()=>showNpcDialog('questBoard',()=>{renderQuests();openModal('questModal');}));
 $('profileCard').addEventListener('click',()=>openCreator({}));
 {const _cb=$('customizeBtn');if(_cb)_cb.addEventListener('click',()=>openCreator({fromMenu:true}));}
 $('creatorDone').addEventListener('click',closeCreator);
@@ -3427,6 +3611,152 @@ function questBoardNpc(){
  lampBulbs.push(lantern.material);
  limb(npcGroup,[-1.35,.02,-.2],[-1.35,.95,-.2],.05,MAT(0x334155));
 }
+/* Shop NPC models (ACC sample 21 Dec): distinct detailed 3D per shop,
+   standing BESIDE the shop front, never blocking door/interact point.
+   Home quest = existing Pak Tua (Elias) beside board, not duplicated. */
+const SHOP_NPC_MODELS=[];
+function makeShopNpcModel(key,x,z,ry){
+ const g=new THREE.Group();
+ const y=npcGroundY(x,z);
+ g.position.set(x,y+.02,z);g.rotation.y=ry;world.add(g);
+ solid(x,z,.42);blobShadow(world,x,y+.05,z,.8,.65);
+ const skin=MAT(key==='bait'||key==='coral'?0xf2c49b:key==='boat'?0xc68642:0xb87a52);
+ const dark=MAT(0x1f2937),bootM=MAT(0x292524);
+ const leg=(px,pants)=>{box(g,px,.09,.08,.3,.18,.54,bootM);
+  limb(g,[px,.16,0],[px,1.0,0],.155,pants);};
+ const arm=(side,shirt,raise)=>{const sx=side*.45;
+  limb(g,[sx,1.84,0],[side*.7,1.3,.16],.125,shirt);
+  limb(g,[side*.7,1.3,.16],raise?[side*.42,1.72,.42]:[side*.5,.98,.34],.105,skin);};
+ const eyes=()=>{ball(g,-.12,2.38,.32,.042,dark);ball(g,.12,2.38,.32,.042,dark);
+  ball(g,0,2.24,.35,.05,MAT(0x9c6642));};
+ const belt=(col)=>{box(g,0,1.04,0,.84,.16,.52,MAT(col));
+  box(g,0,1.04,.28,.2,.13,.05,MAT(0xd9a441));};
+ if(key==='rod'){ /* Bram: bulky, grey beard, leather apron, hammer */
+  g.scale.setScalar(1.14);
+  leg(-.24,MAT(0x44403c));leg(.24,MAT(0x44403c));
+  box(g,0,1.48,0,.9,.94,.54,MAT(0x7c2d12));
+  const apron=new THREE.Mesh(new THREE.BoxGeometry(.68,.98,.08),
+   new THREE.MeshPhongMaterial({map:woodTex,color:0xa16207,bumpMap:woodTex,bumpScale:.4}));
+  apron.position.set(0,1.34,.3);apron.castShadow=true;g.add(apron);
+  box(g,0,1.62,.35,.5,.3,.04,MAT(0x713f12)); /* apron pocket */
+  belt(0x451a03);arm(-1,MAT(0x7c2d12),false);arm(1,MAT(0x7c2d12),true);
+  ball(g,0,2.32,0,.37,skin,1.08);eyes();
+  const beard=new THREE.Mesh(new THREE.ConeGeometry(.3,.8,12),MAT(0xd6d3d1));
+  beard.position.set(0,1.96,.24);beard.rotation.x=.2;beard.castShadow=true;g.add(beard);
+  ball(g,-.34,2.44,-.05,.16,MAT(0xd6d3d1));ball(g,.34,2.44,-.05,.16,MAT(0xd6d3d1));
+  limb(g,[.42,1.72,.42],[.72,2.18,.55],.05,MAT(0x8a6844)); /* hammer */
+  box(g,.78,2.24,.57,.34,.16,.16,MAT(0x64748b));
+  limb(g,[-.95,.02,.3],[-1.45,3.1,.75],.035,MAT(0x6b4e2e)); /* leaning rod */
+  ball(g,-1.45,3.1,.75,.06,MAT(0xd9a441));}
+ else if(key==='bait'){ /* Luma: teal hijab + dress, shrimp basket, glow jar */
+  const teal=MAT(0x0f766e),tealD=MAT(0x115e59);
+  const dress=new THREE.Mesh(new THREE.CylinderGeometry(.42,.72,1.25,16),teal);
+  dress.position.y=.78;dress.castShadow=true;g.add(dress);
+  box(g,0,1.62,0,.72,.62,.46,tealD);belt(0xf59e0b);
+  arm(-1,tealD,false);arm(1,tealD,true);
+  ball(g,0,2.34,.06,.34,skin,1.08);
+  const hijab=ball(g,0,2.42,-.1,.42,teal,1.12);hijab.scale.z=.95;
+  ball(g,0,2.34,.14,.3,skin,1.05);eyes();
+  const drape=new THREE.Mesh(new THREE.CylinderGeometry(.44,.58,.62,16,1,true),
+   new THREE.MeshPhongMaterial({color:0x0f766e,side:THREE.DoubleSide}));
+  drape.position.set(0,1.98,-.06);drape.castShadow=true;g.add(drape);
+  const basket=new THREE.Mesh(new THREE.CylinderGeometry(.5,.38,.62,12,1,true),
+   new THREE.MeshPhongMaterial({map:woodTex,side:THREE.DoubleSide}));
+  basket.position.set(-.92,.32,.5);basket.castShadow=true;g.add(basket);
+  for(let i=0;i<5;i++)ball(g,-.92+Math.cos(i*2.2)*.22,.66,.5+Math.sin(i*2.2)*.22,.13,MAT(0xfb923c),.7);
+  const jar=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.34,12),
+   new THREE.MeshPhongMaterial({color:0xa5f3fc,emissive:0x22d3ee,emissiveIntensity:.85,transparent:true,opacity:.9}));
+  jar.position.set(.5,1.0,.42);g.add(jar);
+  box(g,.5,1.2,.42,.2,.06,.2,MAT(0x92400e));}
+ else if(key==='boat'){ /* Kapten Mara: captain hat, jacket, tool belt */
+  leg(-.23,MAT(0x1e3a5f));leg(.23,MAT(0x1e3a5f));
+  box(g,0,1.5,0,.84,.94,.5,MAT(0x1d4ed8));
+  box(g,0,1.52,.27,.2,.8,.05,MAT(0xf8fafc)); /* shirt front */
+  [-.3,.3].forEach(px=>{ball(g,px,1.78,.28,.055,MAT(0xd9a441));
+   ball(g,px,1.5,.28,.055,MAT(0xd9a441));});
+  belt(0x451a03);
+  box(g,-.34,.92,.26,.22,.3,.1,MAT(0x92400e));box(g,.34,.92,.26,.22,.3,.1,MAT(0x92400e));
+  arm(-1,MAT(0x1d4ed8),false);arm(1,MAT(0x1d4ed8),true);
+  limb(g,[.42,1.72,.42],[.66,2.05,.52],.04,MAT(0x94a3b8)); /* wrench */
+  ball(g,.7,2.1,.54,.09,MAT(0x64748b));
+  ball(g,0,2.32,0,.36,skin,1.08);eyes();
+  ball(g,0,2.5,-.3,.2,MAT(0x292524)); /* ponytail */
+  limb(g,[0,2.5,-.38],[.1,1.95,-.48],.09,MAT(0x292524));
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.52,.55,.07,20),MAT(0x172554));
+  brim.position.y=2.62;brim.castShadow=true;g.add(brim);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.3,16),MAT(0x1e3a8a));
+  cap.position.y=2.78;cap.castShadow=true;g.add(cap);
+  ball(g,0,2.74,.38,.08,MAT(0xfbbf24));}
+ else if(key==='fish'){ /* Dimas: market apron, cap, fish crate */
+  leg(-.23,MAT(0x334155));leg(.23,MAT(0x334155));
+  box(g,0,1.5,0,.84,.94,.5,MAT(0xbe123c));
+  box(g,0,1.34,.29,.64,1.0,.07,MAT(0xfef3c7)); /* apron */
+  box(g,0,1.78,.33,.64,.1,.04,MAT(0xbe123c));
+  box(g,0,1.06,.33,.44,.26,.04,MAT(0xfde68a)); /* pocket */
+  belt(0x7f1d1d);arm(-1,MAT(0xbe123c),false);arm(1,MAT(0xbe123c),true);
+  ball(g,0,2.32,0,.36,skin,1.08);eyes();
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.2,16),MAT(0x9f1239));
+  cap.position.y=2.62;cap.castShadow=true;g.add(cap);
+  box(g,0,2.54,.48,.52,.06,.34,MAT(0x881337)); /* cap peak */
+  const crate=new THREE.Mesh(new THREE.BoxGeometry(.95,.5,.7),
+   new THREE.MeshPhongMaterial({map:woodTex,bumpMap:woodTex,bumpScale:.4}));
+  crate.position.set(-.95,.26,.45);crate.castShadow=true;g.add(crate);
+  for(let i=0;i<3;i++){const f=ball(g,-1.15+i*.22,.58,.45,.17,MAT(0x9fc8dd),.55);
+   f.scale.z=1.7;const tail=new THREE.Mesh(new THREE.ConeGeometry(.11,.24,8),MAT(0x5b8db8));
+   tail.position.set(-1.15+i*.22,.58,.12);tail.rotation.x=-Math.PI/2;g.add(tail);}}
+ else if(key==='coral'){ /* Nara Pearl: purple dress, pearls, bun, gem */
+  const pur=MAT(0x6d28d9),purD=MAT(0x4c1d95);
+  const dress=new THREE.Mesh(new THREE.CylinderGeometry(.4,.78,1.45,18),pur);
+  dress.position.y=.82;dress.castShadow=true;g.add(dress);
+  const hem=new THREE.Mesh(new THREE.TorusGeometry(.76,.06,8,24),MAT(0xfbbf24));
+  hem.rotation.x=Math.PI/2;hem.position.y=.14;g.add(hem);
+  box(g,0,1.66,0,.7,.6,.44,purD);belt(0xfbbf24);
+  arm(-1,purD,false);arm(1,purD,true);
+  ball(g,0,2.34,0,.35,skin,1.08);eyes();
+  ball(g,0,2.52,-.16,.36,MAT(0x1c1917),.9); /* hair */
+  ball(g,0,2.34,.1,.31,skin,1.05);eyes();
+  ball(g,0,2.86,-.22,.19,MAT(0x1c1917)); /* bun */
+  ball(g,0,2.86,-.22,.07,MAT(0xfbbf24));
+  for(let i=0;i<9;i++){const a=(i/8-.5)*1.9; /* pearl necklace */
+   ball(g,Math.sin(a)*.3,2.02-Math.cos(a)*.16+.16,.3+Math.cos(a)*.08,.05,MAT(0xffffff));}
+  ball(g,-.36,2.28,.05,.05,MAT(0xffffff));ball(g,.36,2.28,.05,.05,MAT(0xffffff));
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.11),
+   new THREE.MeshPhongMaterial({color:0xc084fc,emissive:0x9333ea,emissiveIntensity:.9}));
+  gem.position.set(0,1.78,.3);g.add(gem);
+  ball(g,.95,.5,.4,.3,MAT(0xfb7185),.7); /* coral prop */
+  ball(g,1.1,.82,.35,.2,MAT(0xfda4af),.8);ball(g,.8,.8,.5,.16,MAT(0xf472b6),.8);}
+ else{ /* Elias: robe, white beard, lantern, map scroll */
+  const robe=new THREE.Mesh(new THREE.CylinderGeometry(.44,.74,1.5,16),MAT(0x78350f));
+  robe.position.y=.85;robe.castShadow=true;g.add(robe);
+  box(g,0,1.66,0,.76,.6,.48,MAT(0x92400e));belt(0x451a03);
+  arm(-1,MAT(0x92400e),false);arm(1,MAT(0x92400e),true);
+  ball(g,0,2.34,0,.36,skin,1.08);eyes();
+  const beard=new THREE.Mesh(new THREE.ConeGeometry(.31,.95,12),MAT(0xf5f5f4));
+  beard.position.set(0,1.9,.24);beard.rotation.x=.2;beard.castShadow=true;g.add(beard);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.58,.62,.07,20),MAT(0xc9a86a));
+  brim.position.y=2.62;brim.castShadow=true;g.add(brim);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.36,16),MAT(0xb8934f));
+  top.position.y=2.8;top.castShadow=true;g.add(top);
+  const lantern=box(g,.55,1.35,.5,.3,.42,.3,
+   new THREE.MeshPhongMaterial({color:0xffedb5,emissive:0xffb347,emissiveIntensity:.55}));
+  lampBulbs.push(lantern.material);
+  const scroll=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.85,12),MAT(0xfde68a));
+  scroll.position.set(-.55,1.05,.42);scroll.rotation.z=.5;scroll.castShadow=true;g.add(scroll);}
+ g.userData={baseY:y,ph:Math.random()*9,ry,key};
+ SHOP_NPC_MODELS.push(g);return g;}
+function buildShopNpcs(){
+ if(SHOP_NPC_MODELS.length)return;
+ const place=(poi,cx,cz)=>{
+  const npc=npcForAction(poi.act);if(!npc)return;
+  if(!poi.isl&&npc.key==='quest')return; /* home Elias already stands by board */
+  const dx=cx-poi.x,dz=cz-poi.z,d=Math.hypot(dx,dz)||1;
+  const fx=dx/d,fz=dz/d; /* toward plaza/centre = player approach side */
+  const side=(poi.x+poi.z)>0?1:-1;
+  const nx=poi.x+(-fz)*side*1.95+fx*.35,nz=poi.z+(fx)*side*1.95+fz*.35;
+  makeShopNpcModel(npc.key,nx,nz,Math.atan2(fx,fz));};
+ HOME_POIS.forEach(poi=>place(poi,0,3.6));
+ ISLAND_POIS.forEach(poi=>{const isl=islandByKey(poi.isl);
+  if(isl)place(poi,isl.x,isl.z);});}
 /* Wandering villagers (17 Dec): NPCs MOVE -- waypoint loops around
    each island's plaza/pool/canal with a real walk swing, then stop
    and idle-gesture (wave / look around / stretch) before walking on.
@@ -4603,7 +4933,7 @@ function buildExtras(){
   ['goldenTerrain',async()=>{await islandTerrain(islandByKey('golden'),{dry:0xf2ead8,grass:0xe9dfc6,wet:0xdcc9a3,under:0x3fa8a0,deep:0x046a8a,flat:true});
    islandDock(islandByKey('golden'),'GOLDEN ISLAND','SUNSET MARINA','#2b2108','#ffd94d',0xd9a441);}]];
  _bt('exTerrainDock');
- {const _far=buildV5Islands();window.__farIslandQueue=[['ambient',()=>{skyLife();questBoardNpc();buildWanderNpcs();ISLANDS.forEach(isl=>islGulls(isl,3));makeCrab(10,4.8);makeCrab(-9,4.6);}],];
+ {const _far=buildV5Islands();window.__farIslandQueue=[['ambient',()=>{skyLife();questBoardNpc();buildShopNpcs();buildWanderNpcs();ISLANDS.forEach(isl=>islGulls(isl,3));makeCrab(10,4.8);makeCrab(-9,4.6);}],];
   _farTerrain.forEach(([k,fn])=>{const key=k.replace('Terrain','');
    window.__farIslandQueue.push([k,async()=>{await fn();hideIslandLOD(key);}]);});
   _far.forEach(([k,fn])=>window.__farIslandQueue.push([k,fn]));}
@@ -5674,16 +6004,17 @@ function refreshHUD(){const b=currentBait();
  if($('statLevel'))$('statLevel').textContent='Lv. '+save.level;
  if($('statBest'))$('statBest').textContent=bestKg?bestKg.toFixed(1)+'kg':'—';
  if(typeof refreshHotbar==='function')refreshHotbar();}
-function uiBlocked(){return $('creatorScreen').classList.contains('on')||!!document.querySelector('.modal.on')
+function uiBlocked(){return $('creatorScreen').classList.contains('on')||!!document.querySelector('.modal.on')||!!npcDialogState
  ||$('seasonGate').classList.contains('on')||(showcase.on&&!showcase.hold)||sleeping;}
 function openModal(id){
+ if(npcDialogState)return false;
  if(id!=='catchModal'&&state!=='idle'){
   toast('🎣 Finish this cast first!');return false;}
  document.querySelectorAll('.modal').forEach(m=>{if(m.id!==id)m.classList.remove('on');});
  if(id!=='aquariumModal')aqView=false;
  if(id!=='boatModal'&&boatView){boatView=false;buildDisplayBoat(save.boat);}
  $(id).classList.add('on');return true;}
-function closeModals(){aqView=false;
+function closeModals(){cancelNpcDialog();aqView=false;
  if(boatView){boatView=false;buildDisplayBoat(save.boat);}
  catchCardOpen=false;document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModals));
@@ -5704,7 +6035,9 @@ function renderShop(){
   b.classList.toggle('on',b.dataset.shopview===shopView));
  if(!renderShop._tabs){renderShop._tabs=1;
   document.querySelectorAll('[data-shopview]').forEach(b=>
-   b.addEventListener('click',()=>{shopView=b.dataset.shopview;renderShop();}));}
+   b.addEventListener('click',()=>{const v=b.dataset.shopview;
+   if(v===shopView)return;closeModals();
+   showNpcDialog(v==='rod'?'rodTent':'baitTent',()=>openShop(v));}));}
  $('shopCoins').innerHTML=(BETA_MODE?'<b style="color:#f59e0b">BETA — everything FREE</b> · ':'')+
   'Your coins: <b>🪙 '+fmtCoins(save.coins)+'</b> <small>('+coinsUSDLabel(save.coins)+' · '+USD_CONVERSION_LABEL+')</small> · Equipped bait: <b>'+
   baitThumbHTML(currentBait().key)+' '+currentBait().name+'</b>';
@@ -5713,19 +6046,19 @@ function renderShop(){
   const equipped=save.baitEquipped===b.key;
   return '<div class="row"><div><b>'+baitThumbHTML(b.key)+' '+b.name+' <small style="display:inline">× '+count+'</small></b>'+
    '<small>'+b.desc+'</small></div><span style="display:flex;gap:6px">'+
-   (equipped?'<span class="buy" style="background:#22c55e;color:#fff">Equipped</span>'
+   (equipped?'<button class="buy" data-tut="bait" style="background:#22c55e;color:#fff">Equipped</button>'
     :'<button class="buy" data-equip="'+b.key+'">Equip</button>')+
    '<button class="buy" data-bait="'+b.key+'">'+(BETA_MODE?'FREE':'🪙 '+fmtCoins(b.price))+'</button></span></div>';}).join('');
  document.querySelectorAll('[data-bait]').forEach(btn=>btn.addEventListener('click',()=>{
   const b=BAITS.find(x=>x.key===btn.dataset.bait);
   if(BETA_MODE||save.coins>=b.price){if(!BETA_MODE)save.coins-=b.price;
    save.bait[b.key]=BETA_MODE?999:(save.bait[b.key]||0)+b.pack;
-   save.baitEquipped=b.key;persist();paintBait();refreshHUD();renderShop();sfx.coin();
+   save.baitEquipped=b.key;persist();paintBait();refreshHUD();renderShop();sfx.coin();tutorialEvent('bait');
    toast(b.name+(BETA_MODE?' equipped — BETA FREE ×∞':' ×'+b.pack+' bought & equipped!'));}}));
  document.querySelectorAll('[data-equip]').forEach(btn=>btn.addEventListener('click',()=>{
   if(!BETA_MODE&&btn.dataset.equip!=='worm'&&!(save.bait[btn.dataset.equip]>0)){
    toast('🪱 No stock — buy this bait first');return;}
-  save.baitEquipped=btn.dataset.equip;if(BETA_MODE)save.bait[save.baitEquipped]=999;persist();paintBait();refreshHUD();renderShop();
+  save.baitEquipped=btn.dataset.equip;if(BETA_MODE)save.bait[save.baitEquipped]=999;persist();paintBait();refreshHUD();renderShop();tutorialEvent('bait');
   toast(currentBait().name+' equipped');}));
  $('rodList').innerHTML=RODS.map(r=>{const un=rodUnlocked(r);
   return '<div class="row"'+(un?'':' style="opacity:.55"')+'><div><b>'+rodThumbHTML(r.tier)+' '+r.name+
@@ -5733,7 +6066,7 @@ function renderShop(){
    ' - Luck +'+Math.round(r.luck*100)+'% · Specialist: '+r.spec+
    ' +'+Math.round(r.specBonus*100)+'% chance, matched reel lighter'+
    (r.tier===5?' + Boss':'')+'</small></div>'+
-   (save.rod===r.tier?'<span class="buy" style="background:#22c55e;color:#fff">Equipped</span>'
+   (save.rod===r.tier?'<button class="buy" data-tut="rod" style="background:#22c55e;color:#fff">Equipped</button>'
     :un?'<button class="buy" data-rod="'+r.tier+'">'+(BETA_MODE?'FREE · Equip':'🪙 '+fmtCoins(r.price))+'</button>'
     :'<button class="buy" data-rod-locked="'+r.tier+'" style="background:#475569;color:#e2e8f0">🔒 Lv.'+r.reqLevel+'</button>')+'</div>';}).join('');
  document.querySelectorAll('[data-rod-locked]').forEach(b=>b.addEventListener('click',()=>{
@@ -5747,7 +6080,8 @@ function renderShop(){
    if(!BETA_MODE&&!save.ownedRods.includes(r.tier))save.coins-=r.price;
    if(!save.ownedRods.includes(r.tier))save.ownedRods.push(r.tier);save.rod=r.tier;
    save.rodEquipped=true;persist();paintRod();applyRodEquip();refreshHUD();renderShop();sfx.coin();
-   toast(r.name+' equipped'+(BETA_MODE?' — BETA FREE':'!'));}}));}
+   toast(r.name+' equipped'+(BETA_MODE?' — BETA FREE':'!'));tutorialEvent('rod');}}));
+ document.querySelectorAll('[data-tut]').forEach(b=>b.addEventListener('click',()=>tutorialEvent(b.dataset.tut)));}
 /* boat shop */
 function renderBoatShop(){
  $('boatCoins').innerHTML=(BETA_MODE?'<b style="color:#f59e0b">BETA — all boats FREE</b> · ':'')+
@@ -5758,7 +6092,7 @@ function renderBoatShop(){
    '" data-preview="'+b.tier+'"><div><b>'+b.emoji+' '+b.name+
    ' <span style="color:'+(BOAT_RARITY_COLOR[b.rarity]||'#fff')+'">'+b.rarity+'</span>'+
    (boatPreviewTier===b.tier?' 👁️':'')+'</b><small>'+b.desc+'</small></div>'+
-   (save.boat===b.tier?'<span class="buy" style="background:#22c55e;color:#fff">Sailing</span>'
+   (save.boat===b.tier?'<button class="buy" data-tut="boat" style="background:#22c55e;color:#fff">Sailing</button>'
     :'<button class="buy" data-boat="'+b.tier+'">'+(BETA_MODE?'FREE · Sail':'🪙 '+fmtCoins(b.price))+'</button>')+'</div>';}).join('');
  document.querySelectorAll('[data-preview]').forEach(row=>
   row.addEventListener('click',e=>{
@@ -5773,7 +6107,8 @@ function renderBoatShop(){
    if(!save.ownedBoats.includes(b.tier))save.ownedBoats.push(b.tier);save.boat=b.tier;
    boatPreviewTier=b.tier;persist();boatDrive.spawned=true;buildBoat();
    buildDisplayBoat(b.tier);if(boat)boat.visible=true;refreshHUD();renderBoatShop();sfx.coin();
-   toast(b.emoji+' '+b.name+' launched'+(BETA_MODE?' — BETA FREE':' at the beach!'));}}));}
+   toast(b.emoji+' '+b.name+' launched'+(BETA_MODE?' — BETA FREE':' at the beach!'));tutorialEvent('boat');}}));
+ document.querySelectorAll('[data-tut]').forEach(b=>b.addEventListener('click',()=>tutorialEvent(b.dataset.tut)));}
 /* ===== Fishdex (Wyven style): per-island collection, silhouettes + ? for
    undiscovered, coloured 3D thumb + name/best/count for discovered ===== */
 const FISHDEX_ISLANDS=[
@@ -5862,13 +6197,13 @@ function renderMarket(){
   const r=sellFishAt(save.caught,+b.dataset.sell);
   if(!r){renderMarket();return;}
   save.coins+=r.price;save.best+=r.price;persist();refreshHUD();renderMarket();sfx.coin();
-  toast('🏪 Sold '+r.fish.name+' · +🪙 '+fmtCoins(r.price));}));
+  toast('🏪 Sold '+r.fish.name+' · +🪙 '+fmtCoins(r.price));tutorialEvent('sell');}));
  const allEl=$('sellAllBtn');
  if(allEl)allEl.addEventListener('click',()=>{
   const r=sellAllFish(save.caught);
   if(!r.count)return;
   save.coins+=r.total;save.best+=r.total;persist();refreshHUD();renderMarket();sfx.coin();
-  toast('🏪 Sold '+r.count+' fish · +🪙 '+fmtCoins(r.total));});}
+  toast('🏪 Sold '+r.count+' fish · +🪙 '+fmtCoins(r.total));tutorialEvent('sell');});}
 /* Coral Market ONLY: coin <-> USD <-> ETH exchange SIMULATION.
    Mock ETH rate for simulation only -- not a live price, no real
    payout. Fixed game conversion stays 100,000 coins = $1. */
@@ -5882,6 +6217,13 @@ function marketQuote(){
  const usd=raw*ETH_USD_MOCK,coins=Math.floor(usd*COINS_PER_USD);
  return{amt:raw,usd,coins,ok:raw>0&&raw<=(save.mockETH||0)&&coins>=1};}
 function renderExchange(){
+ if(!marketUnlocked(save)){
+  $('exchangeList').innerHTML='<div class="exPanel" style="text-align:center;padding:22px 14px">'+
+   '<div style="font-size:40px">🔒</div><h3>Coral Market terkunci</h3>'+
+   '<p>Tukar coin ke ETH terbuka di <b>Lv.20</b> (kamu Lv.'+save.level+').<br>'+
+   'Coral Island sudah terbuka Lv.5 — lanjut mancing + quest sampai Lv.20.</p>'+
+   '<p class="foot"><b>SIMULATION ONLY</b> — mock ETH, bukan ETH asli.</p></div>';
+  return;}
  const q=marketQuote(),mockETH=save.mockETH||0;
  const quoteTxt=marketDir==='coins2eth'
   ?fmtCoins(q.amt)+' coins = <b>'+formatUSD(q.usd)+'</b> = <b>'+q.eth.toFixed(6)+' ETH</b>'
@@ -5918,14 +6260,14 @@ function renderExchange(){
   if(go)go.disabled=!qq.ok;});
  const goEl=$('exGo');
  if(goEl)goEl.addEventListener('click',()=>{
-  const qq=marketQuote();if(!qq.ok){toast('🏪 Enter a valid amount within your balance');return;}
+  if(!marketUnlocked(save)){renderExchange();toast('🔒 Coral Market terbuka di Lv.20');return;}const qq=marketQuote();if(!qq.ok){toast('🏪 Enter a valid amount within your balance');return;}
   if(marketDir==='coins2eth'){save.coins-=Math.floor(qq.amt);
    save.mockETH=(save.mockETH||0)+qq.eth;
    toast('🏪 Simulation: '+fmtCoins(qq.amt)+' coins → '+qq.eth.toFixed(6)+' mock ETH');}
   else{save.mockETH=(save.mockETH||0)-qq.amt;
    save.coins+=Math.floor(qq.coins);
    toast('🏪 Simulation: '+qq.amt.toFixed(6)+' mock ETH → '+fmtCoins(qq.coins)+' coins');}
-  marketAmt='';persist();refreshHUD();renderExchange();sfx.coin();});}
+  marketAmt='';persist();refreshHUD();renderExchange();sfx.coin();if(marketDir==='coins2eth')tutorialEvent('exchange');});}
 /* leaderboard */
 function renderBoard(){
  const rows=RIVALS.map(r=>({name:r[0],score:r[1]}));
@@ -5979,14 +6321,18 @@ $('volumeSlider').addEventListener('input',e=>{save.volume=e.target.value/100;
  persist();if(save.sound)startAmbience();syncSound();});
 syncSound();
 
-[['shopBtn','shopModal',renderShop],['startShop','shopModal',renderShop],
- ['boatBtn','boatModal',openBoatShop],['startBoat','boatModal',openBoatShop],
- ['galleryBtn','galleryModal',renderGallery],['startGallery','galleryModal',renderGallery],
- ['marketBtn','marketModal',renderMarket],['startMarket','marketModal',renderMarket],
+[['galleryBtn','galleryModal',renderGallery],['startGallery','galleryModal',renderGallery],
  ['boardBtn','boardModal',renderBoard],['startBoard','boardModal',renderBoard],
  ['settingsBtn','settingsModal',null],['startSettings','settingsModal',null]
 ].forEach(([btn,modal,fn])=>{const el=$(btn);if(el)el.addEventListener('click',()=>{
  if(fn)fn();openModal(modal);});});
+[['shopBtn',()=>showNpcDialog(shopView==='rod'?'rodTent':'baitTent',()=>openShop(shopView))],
+ ['startShop',()=>showNpcDialog(shopView==='rod'?'rodTent':'baitTent',()=>openShop(shopView))],
+ ['boatBtn',()=>showNpcDialog('boatTent',openBoatShop)],
+ ['startBoat',()=>showNpcDialog('boatTent',openBoatShop)],
+ ['marketBtn',()=>showNpcDialog('market',()=>{renderMarket();openModal('marketModal');})],
+ ['startMarket',()=>showNpcDialog('market',()=>{renderMarket();openModal('marketModal');})]
+].forEach(([btn,fn])=>{const el=$(btn);if(el)el.addEventListener('click',fn);});
 
 
 /* ===== v4 systems: spots, missions, environment, movement, cameras ===== */
@@ -6189,11 +6535,12 @@ function renderQuests(){
    mm.claimed[def.id]=true;save.coins+=def.reward;save.questsClaimed=(save.questsClaimed||0)+1;persist();gainXP(50,'quest complete');
    refreshHUD();renderQuests();sfx.coin();
    toast('📜 Mission reward claimed: 🪙 '+fmtCoins(def.reward));}}));}
-[['spotBtn','spotModal',renderSpots],['startSpot','spotModal',renderSpots],
- ['questBtn','questModal',renderQuests],['startQuest','questModal',renderQuests],
- ['startNpc','questModal',renderQuests]
+[['spotBtn','spotModal',renderSpots],['startSpot','spotModal',renderSpots]
 ].forEach(([btn,modal,fn])=>{const el=$(btn);if(el)el.addEventListener('click',()=>{
  fn();openModal(modal);});});
+['questBtn','startQuest','startNpc'].forEach(btn=>{const el=$(btn);
+ if(el)el.addEventListener('click',()=>showNpcDialog('questBoard',
+  ()=>{renderQuests();openModal('questModal');}));});
 
 /* joystick movement */
 (function(){
@@ -7071,7 +7418,7 @@ function landCatch(){duckAmbience(.4);
  save.total++;
  save.caught.push({key:sp.key,name:sp.name,emoji:sp.emoji,rarity:sp.rarity,kg,coins,sellValue,token});dexRecord(sp,kg);
  if(save.caught.length>=55)setTimeout(()=>toast('🎒 Fish bag '+save.caught.length+'/60 — sell at the Fish Market before it fills up'),900);
- persist();missionProgress(sp,kg);gainXP(catchXP(sp,kg),sp.rarity+' catch');refreshHUD();refreshAquarium();showCatchFish(sp);doSplash(bobber.position,true);
+ persist();missionProgress(sp,kg);gainXP(catchXP(sp,kg),sp.rarity+' catch');tutorialEvent('catch');refreshHUD();refreshAquarium();showCatchFish(sp);doSplash(bobber.position,true);
  sfx.catch();
  state='idle';hooked=null;resetReelSources();meter(false);setAction('🎣 HOLD CAST');
  prompt(cb?'🔥 Combo x'+cbest+' bonus +🪙 '+cb+' sell value! Sell at Fish Market · Hold CAST to fish again'
@@ -7131,9 +7478,13 @@ addEventListener('keydown',e=>{
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  const gateOn=$('seasonGate').classList.contains('on');
  const modalOn=!!document.querySelector('.modal.on');
- if(!gateOn&&!modalOn&&!showcase.on){keysDown.add(e.code);updateKeyVec();}
+ if(!gateOn&&!modalOn&&!showcase.on&&!npcDialogState){keysDown.add(e.code);updateKeyVec();}
  else{keysDown.clear();updateKeyVec();}
  if(e.repeat)return;
+ if(npcDialogState){
+  if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space')npcDialogNext();
+  else if(e.code==='Escape')cancelNpcDialog();
+  return;}
  if(e.code==='Escape'){
   if(showcase.on)endShowcase();
   else if(gateOn)$('seasonGate').classList.remove('on');
@@ -7428,6 +7779,11 @@ function updateAmbient(dt,t){
   g.rotation.y=a+Math.PI;g.rotation.z=Math.sin(t*1.3+u.ph)*.18;
   const flap=Math.sin(t*8+u.ph)*.7;
   u.w1.rotation.z=flap;u.w2.rotation.z=-flap;});
+ for(const n of SHOP_NPC_MODELS){
+  const dx=charGroup.position.x-n.position.x,dz=charGroup.position.z-n.position.z;
+  n.visible=(dx*dx+dz*dz)<110*110;
+  if(n.visible){n.position.y=n.userData.baseY+.02+Math.sin(t*1.8+n.userData.ph)*.02;
+   n.rotation.y=n.userData.ry+Math.sin(t*.55+n.userData.ph)*.16;}}
  if(npcGroup){npcGroup.position.y=npcGroundY(8.6,2.2);
   npcGroup.rotation.y=-2.0+Math.sin(t*.6)*.22; /* idle sway/look */
   npcGroup.rotation.z=Math.sin(t*1.4)*.02;}
@@ -7474,7 +7830,7 @@ function animate(now){requestAnimationFrame(animate);
  animateWalk(dt,t);
  animate._env=(animate._env||0)+dt;
  if(animate._env>=.1){updateEnvironment(animate._env,t);animate._env=0;}
- updateInteract(dt);updateFeatures(dt,t);updateDestMarker();
+ updateInteract(dt);updateFeatures(dt,t);updateDestMarker();updateTutorialHud();
  shoreRibbonU.uTime.value=t;
  if(showcase.on&&showcase.hold){
   if(showcase.mixer)showcase.mixer.update(dt);
@@ -7711,7 +8067,7 @@ window.__game={glbLoaded:()=>glbLoaded,state:()=>state,save:()=>save,tokenCA:()=
   if(heading!=null){charHeading=heading;povYaw=heading;charGroup.rotation.y=heading;}
   return charGroup.position.toArray();},
  insideHouse:()=>insideHouse(charGroup.position.x,charGroup.position.z),
- interact:()=>interactAction,interactRefresh:()=>{updateInteract(0,true);return interactAction;},doInteract,goHome,sleep:sleepInBed,
+ shopNpcs:()=>SHOP_NPC_MODELS.map(n=>({key:n.userData.key,pos:n.position.toArray().map(v=>+v.toFixed(2)),visible:n.visible})),npcDialog:()=>npcDialogState?{key:npcDialogState.npc.key,name:npcDialogState.npc.name,idx:npcDialogState.idx,lines:npcDialogState.lines}:null,interact:()=>interactAction,interactRefresh:()=>{updateInteract(0,true);return interactAction;},doInteract,goHome,sleep:sleepInBed,
  animWater:()=>ANIM_WATER.map(w=>({x:+w.tex.offset.x.toFixed(3),y:+w.tex.offset.y.toFixed(3)})),
  wanderNpcs:()=>WANDER_NPCS.map(n=>({pos:n.g.position.toArray().map(v=>+v.toFixed(2)),mode:n.mode,visible:n.g.visible,gesture:n.gesture})),
  aquarium:()=>({stored:(save.caught||[]).length,swimming:aquariumFish.length,view:aqView,
@@ -7775,7 +8131,7 @@ window.__game={glbLoaded:()=>glbLoaded,state:()=>state,save:()=>save,tokenCA:()=
  character:()=>JSON.parse(JSON.stringify(charChoice())),openCreator,applyCharacter,needsCharacter:needsCharacterCreation,playing:()=>playing,
  setDeck:(x,z)=>{boatDrive.deckX=x;boatDrive.deckZ=z;syncBoatChar();},validateNickname,presets:()=>CHARACTERS.map(p=>p.name),characters:()=>CHARACTERS.map(p=>({id:p.id,name:p.name,style:p.style})),setCharacter:(i)=>{charChoice().characterId=clamp(i|0,0,CHARACTERS.length-1);persist();applyCharacter();buildCreatorOpts();return charDef().name;},
  portraits:()=>Object.keys(_portraitCache).map(Number),charDetail:()=>lewis?{charId:lewis.userData.charId,propsRemoved:lewis.userData.propsRemoved,actions:Object.keys(lewisActions)}:null,
- renderQuests,renderWarung,renderSpots,refreshHUD,engine:()=>({on:!!engineNodes,speed:+boatDrive.speed.toFixed(2),mode:boatDrive.mode}),castInfo:()=>({heading:+charHeading.toFixed(2),bob:[+bobTarget.x.toFixed(1),+bobTarget.z.toFixed(1)],state}),hotbar:()=>normalizeHotbar().slice(),setHotbarSlot,invGrid:()=>normalizeInvGrid().slice(),ownedInv:()=>[...ownedInvItems().keys()],pickSpecies:()=>pickSpecies().name,debugCatch:()=>{if(state==='reel')landCatch();},showCatch:(key,kg,coins)=>{const sp=key==='boss'?BOSS_FISH:key==='squidboss'?SQUID_BOSS:key==='chest'?CHEST:(SPECIES.find(x=>x.key===key)||SPECIES[0]);showCatchCard(sp,kg==null?4.67:kg,coins==null?30:coins);return sp.name;},level:()=>levelInfo(),gainXP:(n)=>{gainXP(n||10);return levelInfo();},beta:()=>({on:BETA_MODE,rod:save.rod,level:save.level,xp:Math.floor(save.xp),boat:save.boat,bait:save.baitEquipped,baitCounts:{...save.bait},coins:save.coins,energy:Math.round(save.energy==null?100:save.energy)}),renderShop,renderBoatShop,renderMarket,renderExchange,fishSellPrice,
+ renderQuests,renderWarung,renderSpots,refreshHUD,engine:()=>({on:!!engineNodes,speed:+boatDrive.speed.toFixed(2),mode:boatDrive.mode}),castInfo:()=>({heading:+charHeading.toFixed(2),bob:[+bobTarget.x.toFixed(1),+bobTarget.z.toFixed(1)],state}),hotbar:()=>normalizeHotbar().slice(),setHotbarSlot,invGrid:()=>normalizeInvGrid().slice(),ownedInv:()=>[...ownedInvItems().keys()],pickSpecies:()=>pickSpecies().name,debugCatch:()=>{if(state==='reel')landCatch();},showCatch:(key,kg,coins)=>{const sp=key==='boss'?BOSS_FISH:key==='squidboss'?SQUID_BOSS:key==='chest'?CHEST:(SPECIES.find(x=>x.key===key)||SPECIES[0]);showCatchCard(sp,kg==null?4.67:kg,coins==null?30:coins);return sp.name;},level:()=>levelInfo(),gainXP:(n)=>{gainXP(n||10);return levelInfo();},beta:()=>({on:BETA_MODE,rod:save.rod,level:save.level,xp:Math.floor(save.xp),boat:save.boat,bait:save.baitEquipped,baitCounts:{...save.bait},coins:save.coins,energy:Math.round(save.energy==null?100:save.energy)}),renderShop,renderBoatShop,renderMarket,renderExchange,fishSellPrice,tutorial:()=>tutorialState(),tutorialEvent,daily:()=>dailyState(save),renderDaily,claimDailyUi,marketUnlocked:()=>marketUnlocked(save),
  lewis:()=>({active:!!lewis,action:lewisName,actions:Object.keys(lewisActions)}),
  boatState:()=>({on:boatDrive.on,mode:boatDrive.mode,deckX:+boatDrive.deckX.toFixed(2),
   deckZ:+boatDrive.deckZ.toFixed(2),helmGate:!!boatDrive.helmGate,state,
@@ -8056,6 +8412,79 @@ function updateDestMarker(){
   (st.locked?' · 🔒 Lv.'+st.level:'');}
 $('destCancel').addEventListener('click',e=>{e.stopPropagation();
  clearDestMarker(true);toast('📍 Destination marker cancelled');});
+
+/* Tutorial HUD objective + arah, dan panel Daily Reward */
+function tutorialState(){
+ const t=tutorialInit(save,false);
+ const step=(!t.done&&!t.skipped&&t.step<TUTORIAL_STEPS.length)
+  ?TUTORIAL_STEPS[t.step]:null;
+ if(!step)return{step:t.step,done:t.done,skipped:t.skipped,current:null};
+ const dx=step.x-charGroup.position.x,dz=step.z-charGroup.position.z;
+ const bearing=Math.atan2(dx,dz);
+ const heading=boatDrive.on?boatDrive.heading:charHeading;
+ let rel=bearing-heading;
+ while(rel>Math.PI)rel-=Math.PI*2;while(rel<-Math.PI)rel+=Math.PI*2;
+ return{step:t.step,done:false,skipped:false,
+  current:{key:step.key,title:step.title,desc:step.desc,place:step.place,
+   reward:step.reward,dist:Math.round(Math.hypot(dx,dz)),
+   dir:compassDir(dx,dz),arrowDeg:Math.round(-rel*180/Math.PI)}};}
+let _tutHudTxt='';
+function updateTutorialHud(){
+ const el=$('tutorialHud');if(!el)return;
+ /* level steps also complete when level already met via save/server,
+    not only on the level-up moment */
+ const _t=save.tutorial;
+ if(_t&&!_t.done&&!_t.skipped&&TUTORIAL_STEPS[_t.step]&&
+    TUTORIAL_STEPS[_t.step].needLevel&&save.level>=TUTORIAL_STEPS[_t.step].needLevel){
+  tutorialEvent('level');return;}
+ const st=tutorialState();
+ if(!st.current||!playing){el.classList.remove('on');_tutHudTxt='';return;}
+ el.classList.add('on');
+ const c=st.current;
+ $('tutArrow').style.transform='rotate('+c.arrowDeg+'deg)';
+ const txt='Tutorial '+(st.step+1)+'/'+TUTORIAL_STEPS.length+' · '+c.title+
+  '<small>'+c.desc+' · '+c.place+' '+c.dist+'m '+c.dir+' · reward '+c.reward+' coins</small>';
+ if(txt!==_tutHudTxt){_tutHudTxt=txt;$('tutText').innerHTML=txt;}}
+$('tutSkip').addEventListener('click',e=>{e.stopPropagation();
+ save.tutorial.skipped=true;persist();updateTutorialHud();
+ toast('Tutorial di-skip — main bebas, progress kesimpan');});
+function renderDaily(){
+ const st=dailyState(save);
+ const claimedDay=st.canClaim?st.nextStreak-1:st.streak;
+ $('dailyList').innerHTML=
+  '<p style="text-align:center">Streak: <b>'+st.streak+' hari</b> · total klaim '+st.total+
+  (st.canClaim?' · hari ini <b>Hari '+((st.nextStreak-1)%7+1)+'</b> siap diklaim'
+   :' · sudah klaim hari ini, balik besok')+'</p>'+
+  '<div class="dailyGrid">'+DAILY_REWARDS.map((r,i)=>{
+   const dayNum=i+1,cycleDay=(Math.max(1,st.nextStreak)-1)%7+1;
+   const cls=st.canClaim&&dayNum===cycleDay?' today'
+    :(!st.canClaim&&dayNum===((Math.max(1,st.streak)-1)%7+1)?' claimed':'');
+   return '<div class="dailyDay'+cls+'"><b>'+dayNum+'</b>Hari '+dayNum+
+    '<small class="dc">'+r.coins+' coins</small><small>+'+r.xp+' XP</small>'+
+    '<small>'+r.bait.name+' x'+r.bait.n+'</small>'+
+    (cls===' claimed'?'<small>✓ diklaim</small>':cls===' today'?'<small>HARI INI</small>':'')+
+    '</div>';}).join('')+'</div>'+
+  '<button class="btn primary" id="dailyClaimBtn" style="width:100%"'+
+  (st.canClaim?'':' disabled')+'>'+
+  (st.canClaim?'KLAIM HARI '+((st.nextStreak-1)%7+1)+' · +'+st.reward.coins+
+   ' coins · +'+st.reward.xp+' XP · '+st.reward.bait.name+' x'+st.reward.bait.n
+   :'Sudah diklaim hari ini — reset 00.00 WIB')+'</button>'+
+  '<p class="foot" style="text-align:center">Lewat sehari = streak reset ke Hari 1.</p>';
+ const btn=$('dailyClaimBtn');
+ if(btn)btn.addEventListener('click',claimDailyUi);
+ const db=$('dailyBtn');if(db)db.classList.toggle('hasReward',st.canClaim);
+ return st;}
+function claimDailyUi(){
+ const r=claimDaily(save);
+ if(!r.ok){toast('Daily reward sudah diklaim hari ini — balik besok (reset 00.00 WIB)');
+  renderDaily();return r;}
+ save.bait[r.reward.bait.key]=(save.bait[r.reward.bait.key]||0)+r.reward.bait.n;
+ persist();gainXP(r.reward.xp,'daily reward');refreshHUD();renderDaily();
+ try{sfx.coin();}catch(e){}
+ toast('Daily Reward Hari '+((r.streak-1)%7+1)+' · +'+r.reward.coins+
+  ' coins · +'+r.reward.xp+' XP · '+r.reward.bait.name+' x'+r.reward.bait.n);
+ return r;}
+$('dailyBtn').addEventListener('click',()=>{renderDaily();openModal('dailyModal');});
 function openMap(){openModal('mapModal');drawMap();}
 
 function updateBossBanner(force){
@@ -8331,6 +8760,7 @@ async function mergeStaticWorld(){
  if(boat)groupMerged+=mergeWithin(boat);
  if(displayBoat)groupMerged+=mergeWithin(displayBoat);
  if(npcGroup)groupMerged+=mergeWithin(npcGroup);
+ SHOP_NPC_MODELS.forEach(n=>groupMerged+=mergeWithin(n));
  islandNpcs.forEach(n=>groupMerged+=mergeWithin(n));
  if(shark)groupMerged+=mergeWithin(shark);
  gulls.forEach(gl=>groupMerged+=mergeWithin(gl,
@@ -8341,7 +8771,7 @@ async function mergeStaticWorld(){
   new Set([v5WindmillBlades].filter(Boolean)),true));
  finalizeOccluders();
  const dyn=new Set([charGroup,boat,displayBoat,bobber,line,splash,shark,sharkFin,buoy,
-  npcGroup,rainPts,stars,moonMesh,
+  npcGroup,rainPts,stars,moonMesh,...SHOP_NPC_MODELS,
   ...occluders.map(o=>o.g),
   aquariumFishGroup,aquariumBubbles,contact,boatWake,...islandNpcs,
   ...swimmers,...birds,...gulls,...crabs,...clouds,
@@ -8697,7 +9127,7 @@ async function mpLogin(register){
  try{const j=await mpApi(register?'/api/register':'/api/login',{username:user,password:pw});
   MP.token=j.token;MP.user=j.username;localStorage.setItem('shToken',MP.token);
   const s=await mpApi('/api/save');
-  if(s.save&&s.save.level){Object.assign(save,s.save);persist();refreshHUD();
+  if(s.save&&s.save.level){const _lt=save.tutorial,_ld=save.daily;Object.assign(save,s.save);mergeTutorialDaily(save,_lt,_ld);tutorialInit(save,save.total>0||save.level>1||save.xp>0);dailyInit(save);persist();refreshHUD();renderDaily();updateTutorialHud();
    toast('☁️ Save server dimuat, Lv.'+save.level);}
   else await mpApi('/api/save',{save});
   toast('🌐 Login multiplayer: '+MP.user);mpConnect();}
@@ -8720,14 +9150,14 @@ async function mpAutoStart(){
   MP.token=j.token;MP.user=j.username;localStorage.setItem('shToken',MP.token);
   const sv=await mpApi('/api/save');
   if(sv.save&&sv.save.level&&(sv.save.level>save.level||sv.save.total>save.total)){
-   Object.assign(save,sv.save);persist();refreshHUD();}
+   const _lt=save.tutorial,_ld=save.daily;Object.assign(save,sv.save);mergeTutorialDaily(save,_lt,_ld);tutorialInit(save,save.total>0||save.level>1||save.xp>0);dailyInit(save);persist();refreshHUD();renderDaily();updateTutorialHud();}
   else await mpApi('/api/save',{save});
   mpConnect();
  }catch(e){/* server down: single-player fallback, retry next START */}
  finally{MP._starting=false;}}
 window.__mpAutoStart=mpAutoStart;
 (function(){const b=$('startBtn');
- if(b)b.addEventListener('click',()=>setTimeout(mpAutoStart,600));
+ if(b)b.addEventListener('click',()=>{setTimeout(mpAutoStart,600);setTimeout(()=>{const st=renderDaily();updateTutorialHud();if(st.canClaim)toast('Daily Reward siap diklaim — tap ikon hadiah di kanan atas');},900);});
  const cd=$('creatorDone');
  if(cd)cd.addEventListener('click',()=>setTimeout(mpAutoStart,900));})();
 /* real chat when online; simulated only offline */
