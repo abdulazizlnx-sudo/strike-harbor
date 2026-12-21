@@ -1,9 +1,10 @@
 /**
- * Gerbang login wajib MetaMask + panel status entry.
+ * Gerbang login wajib wallet + panel status entry.
  *
  * Mode wajib (server AUTH_REQUIRE_WALLET=true, default): modal kartu
  * di tengah layar sebelum main — "Connect your wallet to play",
- * langkah 1 connect MetaMask, 2 sign, 3 bayar entry $2 ETH di
+ * langkah 1 pilih wallet (MetaMask/OKX/Phantom/dll, EIP-6963),
+ * 2 sign, 3 bayar entry $2 ETH di
  * Robinhood Chain untuk non-owner (owner bypass). START PLAYING
  * terkunci (teks + klik ditahan) sampai gerbang lolos; klik START
  * saat terkunci membuka modal, bukan masuk game. Setelah lolos
@@ -47,11 +48,14 @@ const CSS = `
 #shWalletStatus{margin:0 0 10px;opacity:.95;line-height:1.45;overflow-wrap:anywhere}
 #shQuoteStatus{margin:0 0 10px;opacity:.9;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 #shGateBtns{display:grid;gap:9px}
-#shWalletBtn,#shEntryPayBtn{width:100%;padding:13px 16px;border:0;border-radius:12px;
- font:800 15px system-ui,sans-serif;cursor:pointer}
-#shWalletBtn{background:#f6851b;color:#fff}
+#shWalletList{display:grid;gap:9px}
+.shWalletBtn,#shEntryPayBtn{width:100%;padding:13px 16px;border:0;border-radius:12px;
+ font:800 15px system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;
+ justify-content:center;gap:10px}
+.shWalletBtn{background:#f6851b;color:#fff}
+.shWalletBtn img{width:22px;height:22px;border-radius:6px}
 #shEntryPayBtn{background:#2fbf71;color:#fff}
-#shWalletBtn:disabled,#shEntryPayBtn:disabled{opacity:.55;cursor:wait}
+.shWalletBtn:disabled,#shEntryPayBtn:disabled{opacity:.55;cursor:wait}
 #shGateNote{margin:12px 0 0;font-size:12px;opacity:.7;line-height:1.45}
 #shWalletPill{position:fixed;left:10px;bottom:10px;z-index:70;max-width:min(230px,52vw);
  background:rgba(4,32,52,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);
@@ -59,7 +63,7 @@ const CSS = `
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #shWalletPill[hidden]{display:none}
 @media (max-height:480px){#shGateCard{padding:14px 16px 12px}#shGateCard h2{font-size:18px}
- #shGateSteps li{padding:6px 9px}#shWalletBtn,#shEntryPayBtn{padding:10px 14px}}
+ #shGateSteps li{padding:6px 9px}.shWalletBtn,#shEntryPayBtn{padding:10px 14px}}
 `;
 
 export function initWalletUi() {
@@ -78,10 +82,11 @@ export function initWalletUi() {
   overlay.innerHTML = `
     <div id="shGateCard">
       <h2>Connect your wallet to play</h2>
-      <p class="shSub">MetaMask login is required to play Strike Harbor.
-        Connect your wallet to unlock START PLAYING.</p>
+      <p class="shSub">Wallet login is required to play Strike Harbor.
+        Connect MetaMask, OKX Wallet, Phantom, or another EVM wallet
+        to unlock START PLAYING.</p>
       <ol id="shGateSteps">
-        <li id="shStep1"><span class="n">1</span><span>Connect MetaMask</span></li>
+        <li id="shStep1"><span class="n">1</span><span>Connect your wallet</span></li>
         <li id="shStep2"><span class="n">2</span><span>Sign the login message (free, no gas)</span></li>
         <li id="shStep3"><span class="n">3</span><span>Pay the <b>$2 entry in ETH</b> on
           Robinhood Chain — owners bypass, no payment needed</span></li>
@@ -89,7 +94,7 @@ export function initWalletUi() {
       <p id="shWalletStatus">Checking login gate…</p>
       <p id="shQuoteStatus" hidden></p>
       <div id="shGateBtns">
-        <button id="shWalletBtn" type="button">Connect MetaMask</button>
+        <div id="shWalletList"></div>
         <button id="shEntryPayBtn" type="button" hidden>Pay Entry $2</button>
       </div>
       <p id="shGateNote">Network gas is paid separately by the sender.</p>
@@ -102,7 +107,7 @@ export function initWalletUi() {
   document.body.appendChild(pill);
 
   const statusEl = overlay.querySelector("#shWalletStatus");
-  const btn = overlay.querySelector("#shWalletBtn");
+  const walletListEl = overlay.querySelector("#shWalletList");
   const payBtn = overlay.querySelector("#shEntryPayBtn");
   const quoteEl = overlay.querySelector("#shQuoteStatus");
   const stepEls = [1, 2, 3].map((n) => overlay.querySelector(`#shStep${n}`));
@@ -111,6 +116,8 @@ export function initWalletUi() {
   let required = null;
   let passed = false;
   let startQueued = false;
+  let wallets = [];
+  let connecting = false;
 
   const net = () => window.StrikeHarborNet;
   const gateShown = () => required !== false && !passed;
@@ -137,7 +144,7 @@ export function initWalletUi() {
       if (foot && foot.textContent.includes("Guest mode")) {
         foot.innerHTML = foot.innerHTML.replace(
           "Guest mode · progress saves on this device",
-          "MetaMask login required · progress saved on the server");
+          "Wallet login required · progress saved on the server");
       }
     }
   }
@@ -154,19 +161,18 @@ export function initWalletUi() {
     stepEls[0].classList.toggle("done", connected);
     stepEls[1].classList.toggle("done", connected);
     stepEls[2].classList.toggle("done", !!entry?.canPlay);
+    renderWalletButtons(connected);
     if (!entry) {
       statusEl.textContent = required === null
         ? "Checking login gate…"
-        : window.ethereum
-          ? "All players must log in with MetaMask. Non-owners pay the $2 entry, owners bypass."
-          : "MetaMask not found. Install MetaMask, then reload the page.";
-      btn.textContent = "Connect MetaMask";
+        : wallets.length
+          ? "All players must log in with a wallet. Non-owners pay the $2 entry, owners bypass."
+          : "No EVM wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page.";
       payBtn.hidden = true;
       return;
     }
     statusEl.textContent =
       `${short(entry.walletAddress)} · ${LABELS[entry.status] ?? entry.status}`;
-    btn.textContent = connected ? "Wallet Connected" : "Connect MetaMask";
     const canPay = entry.gateEnabled && entry.status === "unpaid"
       && entry.payment?.configured && entry.walletAddress;
     payBtn.hidden = !canPay;
@@ -174,8 +180,40 @@ export function initWalletUi() {
       statusEl.textContent += " · payments are not configured on the server yet (check apps/api/.env, then restart the API)";
     }
     if (required && entry.status === "pending") {
-      statusEl.textContent += " · wait for verification, then click Connect MetaMask again";
+      statusEl.textContent += " · wait for verification, then click Connect again";
     }
+  }
+
+  function renderWalletButtons(connected) {
+    walletListEl.innerHTML = "";
+    if (connected && entry?.canPlay) return;
+    if (!wallets.length) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "shWalletBtn"; b.disabled = true;
+      b.textContent = "No wallet detected";
+      walletListEl.appendChild(b);
+      return;
+    }
+    for (const wallet of wallets) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "shWalletBtn";
+      b.disabled = connecting;
+      if (wallet.info.icon) {
+        const img = document.createElement("img");
+        img.src = wallet.info.icon; img.alt = "";
+        b.appendChild(img);
+      }
+      b.appendChild(document.createTextNode(
+        connected ? `Reconnect ${wallet.info.name}` : `Connect ${wallet.info.name}`));
+      b.addEventListener("click", () => connectWith(wallet));
+      walletListEl.appendChild(b);
+    }
+  }
+
+  async function refreshWallets() {
+    try { wallets = await net()?.discoverWallets() ?? []; }
+    catch { wallets = []; }
+    render();
   }
 
   async function refresh() {
@@ -201,7 +239,7 @@ export function initWalletUi() {
       e.stopImmediatePropagation();
       startQueued = true;
       render();
-      btn.focus();
+      walletListEl.querySelector("button")?.focus();
     }
   }, true);
   document.getElementById("seasonBtn")?.addEventListener("click", (e) => {
@@ -209,7 +247,7 @@ export function initWalletUi() {
       e.preventDefault();
       e.stopImmediatePropagation();
       render();
-      btn.focus();
+      walletListEl.querySelector("button")?.focus();
     }
   }, true);
 
@@ -226,6 +264,7 @@ export function initWalletUi() {
       render();
       return;
     }
+    await refreshWallets();
     if (!required) { render(); return; }
     try {
       const data = await net().client.entryStatus();
@@ -235,13 +274,15 @@ export function initWalletUi() {
     render();
   }
 
-  btn.addEventListener("click", async () => {
-    btn.disabled = true;
+  async function connectWith(wallet) {
+    if (connecting) return;
+    connecting = true;
+    render();
     try {
       if (!net()) throw new Error("Network layer is not ready yet");
       if (required) {
         try {
-          await net().start();
+          await net().start(wallet);
           await refresh();
           passGate();
         } catch (e) {
@@ -254,19 +295,21 @@ export function initWalletUi() {
             : `${short(entry?.walletAddress)} · Entry not paid yet, payments are not configured on the server yet (check apps/api/.env, then restart the API)`;
         }
       } else {
-        if (!net().client.token) await net().start();
-        const data = await net().client.connectWallet();
+        net().setWallet(wallet);
+        if (!net().client.token) await net().start(wallet);
+        const data = await net().client.connectWallet(wallet.provider);
         entry = data.entry;
         render();
       }
     } catch (e) {
       statusEl.textContent = e?.code === "NO_WALLET"
-        ? "MetaMask not found. Install MetaMask, then reload the page."
+        ? "No EVM wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page."
         : e?.message ?? `Connection failed: ${e}`;
     } finally {
-      btn.disabled = false;
+      connecting = false;
+      render();
     }
-  });
+  }
 
   function showQuote(quote) {
     if (quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
@@ -283,12 +326,29 @@ export function initWalletUi() {
     quoteTimer = setInterval(renderQuote, 1000);
   }
 
-  async function ensureChain(quote) {
+  async function paymentProvider() {
+    const selected = net()?.selectedWallet;
+    if (selected?.provider) return selected.provider;
+    await refreshWallets();
+    for (const wallet of wallets) {
+      try {
+        const accounts = await wallet.provider.request({ method: "eth_accounts" });
+        if (String(accounts?.[0] ?? "").toLowerCase()
+          === String(entry?.walletAddress ?? "").toLowerCase()) {
+          net().setWallet(wallet);
+          return wallet.provider;
+        }
+      } catch { /* wallet terkunci */ }
+    }
+    return wallets[0]?.provider ?? null;
+  }
+
+  async function ensureChain(provider, quote) {
     const chainHex = `0x${quote.chainId.toString(16)}`;
-    const current = await window.ethereum.request({ method: "eth_chainId" });
+    const current = await provider.request({ method: "eth_chainId" });
     if (parseInt(current, 16) === quote.chainId) return;
     try {
-      await window.ethereum.request({
+      await provider.request({
         method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }],
       });
     } catch (e) {
@@ -296,7 +356,7 @@ export function initWalletUi() {
         throw new Error("You rejected the network switch. Entry is paid on Robinhood Chain (4663).");
       }
       if (e?.code !== 4902 || !quote.publicRpcUrl) throw e;
-      await window.ethereum.request({
+      await provider.request({
         method: "wallet_addEthereumChain",
         params: [{
           chainId: chainHex,
@@ -312,7 +372,8 @@ export function initWalletUi() {
   payBtn.addEventListener("click", async () => {
     payBtn.disabled = true;
     try {
-      if (!window.ethereum) throw new Error("MetaMask not found");
+      const provider = await paymentProvider();
+      if (!provider) throw new Error("No EVM wallet found");
       let { quote } = await net().client.entryQuote();
       showQuote(quote);
       if (!quote.paymentRequired) {
@@ -321,14 +382,14 @@ export function initWalletUi() {
         if (entry?.canPlay) passGate();
         return;
       }
-      await ensureChain(quote);
+      await ensureChain(provider, quote);
       if (Date.parse(quote.expiresAt) <= Date.now()) {
         ({ quote } = await net().client.entryQuote());
         showQuote(quote);
       }
       let txHash;
       try {
-        txHash = await window.ethereum.request({
+        txHash = await provider.request({
           method: "eth_sendTransaction",
           params: [{
             from: entry.walletAddress,
@@ -338,7 +399,7 @@ export function initWalletUi() {
         });
       } catch (e) {
         throw new Error(e?.code === 4001
-          ? "You rejected the payment in MetaMask."
+          ? "You rejected the payment in your wallet."
           : `Transaction failed: ${e?.message ?? e}`);
       }
       statusEl.textContent = "Transaction sent, waiting for server verification…";
