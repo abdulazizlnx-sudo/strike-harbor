@@ -2,8 +2,9 @@
  * Adapter wiring client web -> API Fastify, titik integrasi minimal.
  *
  * Yang diintegrasikan di sini (aman, tanpa mengubah gameplay/visual):
- *   - Mode wajib MetaMask (default server): overlay login di
- *     wallet-ui.js memblokir START sampai connect MetaMask + sign +
+ *   - Mode wajib wallet (default server): overlay login di
+ *     wallet-ui.js memblokir START sampai connect wallet (MetaMask/
+ *     OKX/Phantom/dll via EIP-6963) + sign +
  *     entry lolos (owner bypass / paid). Adapter start() login wallet
  *     (nickname + karakter dari save lokal `fishingBattleV1`),
  *     loadSave, lalu WS auth pesan pertama + join (presence).
@@ -31,6 +32,9 @@
  */
 
 import { createNetClient } from "./api-client.js";
+import {
+  discoverWallets, findWalletForAddress, rememberWallet, rememberedWalletId,
+} from "./wallet-provider.js";
 
 const LOCAL_SAVE_KEY = "fishingBattleV1";
 const SAVE_INTERVAL_MS = 30_000;
@@ -92,6 +96,24 @@ export function initStrikeHarborNet() {
 
   let authCfg = null;
   let gateEntry = null;
+  let selectedWallet = null; // { id, info, provider } pilihan pemain
+
+  function setWallet(wallet) {
+    if (wallet?.provider?.request) {
+      selectedWallet = wallet;
+      rememberWallet(wallet);
+    }
+    return selectedWallet;
+  }
+
+  async function resolveWallet() {
+    if (selectedWallet) return selectedWallet;
+    const wallets = await discoverWallets();
+    const remembered = wallets.find((w) => w.id === rememberedWalletId());
+    if (remembered) return setWallet(remembered);
+    if (wallets.length === 1) return setWallet(wallets[0]);
+    return null; // banyak wallet: pemain harus memilih di overlay
+  }
 
   async function refreshAuthConfig() {
     authCfg = await client.authConfig();
@@ -99,18 +121,24 @@ export function initStrikeHarborNet() {
   }
 
   /** Sesi tersimpan masih sah untuk mode wajib? Wallet terhubung +
-   *  entry lolos. Null bila harus login MetaMask (lagi). */
+   *  entry lolos. Null bila harus login wallet (lagi). */
   async function reusableWalletSession() {
     if (!client.token) return null;
     try {
       const { player: me } = await client.me();
       if (!me?.walletAddress) return null;
-      // Akun MetaMask aktif harus sama dengan wallet sesi (cek diam
-      // tanpa popup; wallet terkunci/tidak ada = login ulang).
-      const accounts = await window.ethereum
-        ?.request({ method: "eth_accounts" }).catch(() => []);
-      const active = String(accounts?.[0] ?? "").toLowerCase();
-      if (active && active !== me.walletAddress.toLowerCase()) return null;
+      // Akun aktif wallet terpilih harus sama dengan wallet sesi
+      // (cek diam tanpa popup). Belum tahu wallet-nya: cari yang
+      // akun aktifnya cocok, sekalian dipakai buat bayar entry.
+      const wallet = selectedWallet
+        ?? await findWalletForAddress(me.walletAddress);
+      if (wallet) {
+        setWallet(wallet);
+        const accounts = await wallet.provider
+          .request({ method: "eth_accounts" }).catch(() => []);
+        const active = String(accounts?.[0] ?? "").toLowerCase();
+        if (active && active !== me.walletAddress.toLowerCase()) return null;
+      }
       const { entry } = await client.entryStatus();
       gateEntry = entry;
       // Sesi wallet sah dikembalikan walau entry belum lolos, supaya
@@ -122,7 +150,8 @@ export function initStrikeHarborNet() {
     }
   }
 
-  async function start() {
+  async function start(wallet) {
+    if (wallet) setWallet(wallet);
     if (starting) return client.status;
     starting = true;
     started = true;
@@ -133,7 +162,14 @@ export function initStrikeHarborNet() {
         // Mode wajib: tidak ada fallback offline/guest.
         const reusable = await reusableWalletSession();
         if (!reusable) {
-          const data = await client.loginWithWallet(window.ethereum,
+          const chosen = await resolveWallet();
+          if (!chosen) {
+            const err = new Error(
+              "Choose a wallet to connect (MetaMask, OKX Wallet, Phantom, …).");
+            err.code = "CHOOSE_WALLET";
+            throw err;
+          }
+          const data = await client.loginWithWallet(chosen.provider,
             { nickname, characterId });
           gateEntry = data.entry;
         }
@@ -180,6 +216,9 @@ export function initStrikeHarborNet() {
     sendChat: (text) => client.sendChat(text),
     sendMove: (pos, rotY, state) => client.sendMove(pos, rotY, state),
     refreshAuthConfig,
+    discoverWallets,
+    setWallet,
+    get selectedWallet() { return selectedWallet; },
     get authConfig() { return authCfg; },
     get gateEntry() { return gateEntry; },
     get status() { return client.status; },
