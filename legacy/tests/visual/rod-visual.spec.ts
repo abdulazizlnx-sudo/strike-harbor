@@ -54,6 +54,27 @@ describe('Histatu lore rods in game (Tuan ACC 20 Dec)', () => {
   });
 });
 
+describe('rod visibility default cameras night after cast (21 Dec)', () => {
+  it('wait/bite rod settles diagonally clear of the head silhouette', () => {
+    // root cause: lat -.09 aligns blank with behind-character camera
+    // axis -> foreshortened thin line occluded by head in far+third
+    expect(SRC).toContain('const ROD_WAIT_LAT=-.68;');
+    expect(SRC).toContain('const ROD_WAIT_PITCH=.52;');
+    expect(SRC).toContain(
+      "const waiting=state==='wait'||state==='bite';");
+    expect(SRC).toContain('const latTarget=waiting?ROD_WAIT_LAT:ROD_BASE.z;');
+    expect(SRC).toContain('const pitchTarget=waiting?ROD_WAIT_PITCH:ROD_BASE.x;');
+    // smoothed settle, grip attach unchanged (fore-grip on right hand)
+    expect(SRC).toContain('rodLatCur+=(latTarget-rodLatCur)*ease;');
+    expect(SRC).toContain('_rp.set(0,.44*ROD_SCALE*rodGroup.scale.y,0)');
+  });
+
+  it('cast swing cannot leak into wait on low-FPS phones', () => {
+    expect(SRC).toContain("const swing=state==='cast'&&castAnim<.85");
+    expect(SRC).not.toContain('const swing=castAnim<.85');
+  });
+});
+
 describe('island gate level-only (20 Dec Tuan)', () => {
   it('unlock depends on level only, never boat tier', () => {
     expect(SRC).toContain(

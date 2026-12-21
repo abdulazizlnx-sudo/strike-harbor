@@ -2435,7 +2435,9 @@ hatBand.userData.head=true;hatBand.position.y=2.72;charGroup.add(hatBand);
    attach); blank along +Y, guides + reel on +Z. Same model in hand,
    tent display and shop thumbnails. */
 let reelSpin=null;
-const ROD_SCALE=.55; /* ~7.2-unit model -> realistic ~3.9 units in hand */
+const ROD_SCALE=.66; /* 21 Dec Tuan night cast: .55 read as a thin line on
+   phone gameplay camera; .66 + cross-section below keeps Histatu detail
+   readable idle/cast/reel without a giant rod (grip->tip ~2.9 units) */
 const ROD_TIP_Y=[4.87,4.87,4.87,4.87,4.87]; /* uniform sample scale .5, all tiers same length as poster */
 const ROD_GLOW=[0,0xff7a1a,0x4ade80,0x2dd4bf,0xa855f7];
 /* ===== HISTATU LORE RODS in game (Tuan ACC 20 Dec 2026) =====
@@ -2832,8 +2834,11 @@ function histRodModel(tier){
  const inner=histTemplates[tier].clone(true);
  const tipY=ROD_TIP_Y[tier-1];
  const s=(tipY-.44)/(HIST_L-1.15); /* grip x=1.15 -> y=.44, tip x=10 -> tipY */
- /* uniform scale: sample shape identical every tier, no stretch */
- inner.scale.setScalar(s);
+ /* length scale s; cross-section (sample Y/Z) 1.75x thicker: at uniform
+    scale the blank was .06u radius at the butt / .012u at the tip, so at
+    gameplay distance + night lighting only a brown line survived and
+    the theme props vanished. Length/grip/tip positions unchanged. */
+ inner.scale.set(s,s*1.75,s*1.75);
  const basis=new THREE.Matrix4().makeBasis(
   new THREE.Vector3(0,1,0),   /* sample +X (blank) -> game +Y */
   new THREE.Vector3(0,0,-1),  /* sample +Y (guides) -> game -Z */
@@ -2844,6 +2849,19 @@ function histRodModel(tier){
  g.userData.tipY=tipY;
  g.userData.reelSpin=inner.getObjectByName('histReelSpin')||null;
  g.traverse(o=>{if(o.isMesh){o.receiveShadow=false;
+  /* night readability (21 Dec): theme accents must survive night
+     lighting at gameplay distance, not only poster close-up. Boost
+     existing emissive; give plain/textured parts a soft self-glow
+     from their own colour/texture. Guarded: materials are shared
+     across template clones (hand == shop). */
+  const _m=o.material;
+  if(_m&&_m.isMeshStandardMaterial&&!_m.userData.histNightGlow){
+   _m.userData.histNightGlow=true;
+   if(_m.emissive.getHex()!==0)_m.emissiveIntensity*=1.7;
+   else if(!_m.transparent){
+    if(_m.map){_m.emissiveMap=_m.map;_m.emissive.set(0x8a8a8a);_m.needsUpdate=true;}
+    else _m.emissive.copy(_m.color);
+    _m.emissiveIntensity=_m.metalness>.5?.22:.3;}}
   /* shadow only from readable parts; tiny decor (pearls/dew/rivets)
      casting doubles draw calls on potato phones for no visible gain */
   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
@@ -2857,6 +2875,18 @@ const rodGroup=new THREE.Group();
 rodGroup.position.set(.14,1.34,.68);
 charGroup.add(rodGroup);
 const ROD_BASE={x:.8,z:-.09};
+/* 21 Dec rod visibility root cause: at lat -.09 the blank sits in the
+   YZ plane aligned with the default behind-character cameras (far +
+   third), so it foreshortens into a thin vertical line directly
+   behind the head -- lower half occluded, only the tip segment shows
+   at night (Tuan phone + 640x288 QA). Thickness/emissive cannot fix
+   occlusion. While waiting for a bite the rod settles diagonally to
+   ROD_WAIT_LAT (same lean direction, grip stays on the right hand),
+   putting most of the blank clear of the head/torso silhouette in
+   both default cameras. Histatu model/design unchanged. */
+const ROD_WAIT_LAT=-.68;
+const ROD_WAIT_PITCH=.52; /* wait rod also rises: pitch .8 kept the
+   blank low behind the torso; .52 lifts most of it above the head */
 rodGroup.rotation.set(ROD_BASE.x,0,ROD_BASE.z);
 function paintRod(){
  while(rodGroup.children.length)rodGroup.remove(rodGroup.children[0]);
@@ -5086,14 +5116,27 @@ let tNow=0;
 const _rq=new THREE.Quaternion(),_hq=new THREE.Quaternion(),
  _rm=new THREE.Matrix4(),_rx=new THREE.Vector3(),_ry=new THREE.Vector3(),
  _rz=new THREE.Vector3(),_rp=new THREE.Vector3();
+let rodLatCur=ROD_BASE.z,rodPitchCur=ROD_BASE.x,rodLatT=0;
 function updateRodAttach(t){
  const hand=lewis&&lewis.userData.hand;
  if(!hand||rodGroup.parent!==hand)return;
- const swing=castAnim<.85?Math.sin(castAnim/.85*Math.PI)*1.25:0;
- const yank=hookAnim<.55?Math.sin(hookAnim/.55*Math.PI)*.55:0;
+ /* swing belongs to the cast only: on low-FPS phones castAnim (game
+    time) outlives the real-time bobber landing, and the leftover
+    swing pitched the rod forward-down behind the body in wait. */
+ const swing=state==='cast'&&castAnim<.85
+  ?Math.sin(castAnim/.85*Math.PI)*1.25:0;
+ const yank=state==='reel'&&hookAnim<.55
+  ?Math.sin(hookAnim/.55*Math.PI)*.55:0;
  const bend=state==='reel'?tension/100*.68+yank:0;
- const pitch=ROD_BASE.x+swing-bend+Math.sin(t*1.3)*.015;
- const lat=ROD_BASE.z+(state==='reel'
+ const waiting=state==='wait'||state==='bite';
+ const latTarget=waiting?ROD_WAIT_LAT:ROD_BASE.z;
+ const pitchTarget=waiting?ROD_WAIT_PITCH:ROD_BASE.x;
+ const latDt=clamp(t-rodLatT,0,.1);rodLatT=t;
+ const ease=1-Math.exp(-6*latDt);
+ rodLatCur+=(latTarget-rodLatCur)*ease;
+ rodPitchCur+=(pitchTarget-rodPitchCur)*ease;
+ const pitch=rodPitchCur+swing-bend+Math.sin(t*1.3)*.015;
+ const lat=rodLatCur+(state==='reel'
   ?clamp(reelLateral*.055,-.22,.22)+Math.sin(t*9)*.025*(tension/60):0);
  const h=camMode==='pov'?povYaw:charHeading;
  const fx=Math.sin(h),fz=Math.cos(h);
@@ -5107,7 +5150,7 @@ function updateRodAttach(t){
  hand.getWorldQuaternion(_hq);
  rodGroup.quaternion.copy(_hq.invert().multiply(_rq));
  /* fore-grip point exactly on the right-hand bone origin */
- _rp.set(0,.242*rodGroup.scale.y,0).applyQuaternion(rodGroup.quaternion);
+ _rp.set(0,.44*ROD_SCALE*rodGroup.scale.y,0).applyQuaternion(rodGroup.quaternion);
  rodGroup.position.copy(_rp.negate());}
 /* sea swimmers in FIXED zones (never follow the character) */
 const SWIM_DEFS=[
@@ -5433,7 +5476,9 @@ function itemThumbURL(kind,id){
    model.rotation.z=-1.12;model.rotation.y=.35;
    const _mid=(model.userData.tipY||5)*ROD_SCALE/2;
    model.position.set(-_mid*Math.sin(1.12),.1-_mid*Math.cos(1.12),0);
-   itemCam.position.set(0,.1,1.35+model.userData.tipY*.46);itemCam.lookAt(0,.1,0);}
+   itemCam.position.set(0,.1,1.55+model.userData.tipY*.52);itemCam.lookAt(0,.1,0);}
+   /* 21 Dec: rod scale/cross-section up, thumbnail camera back so
+      butt/tip decor does not clip the shop preview frame */
   else{model=makeBaitModel(id);
    model.rotation.y=(id==='golden'||id==='glow')?.5:-.45;model.rotation.z=id==='worm'?.35:id==='leech'?.08:.1;
    model.scale.setScalar(id==='squid'?1.15:(id==='glow'||id==='golden')?1.25:1.45);model.position.y=id==='squid'?.25:0;
@@ -7125,10 +7170,12 @@ function updateGame(dt,t){
  const rdt=dt; /* substeps already partition real time: using rawDt here ran bite/tension timers up to 6x fast at low FPS = 'got away' instantly */
  /* rod swing */
  castAnim+=dt;hookAnim+=dt;
- const swing=castAnim<.55?Math.sin(castAnim/.55*Math.PI)*.85:0;
+ const swing=state==='cast'&&castAnim<.55?Math.sin(castAnim/.55*Math.PI)*.85:0;
  const bend=state==='reel'?tension/100*.68:0;
- if(!lewis){rodGroup.rotation.x=ROD_BASE.x+swing-bend+Math.sin(t*1.3)*.015;
-  rodGroup.rotation.z=ROD_BASE.z+(state==='reel'
+ if(!lewis){rodGroup.rotation.x=((state==='wait'||state==='bite')
+   ?ROD_WAIT_PITCH:ROD_BASE.x)+swing-bend+Math.sin(t*1.3)*.015;
+  rodGroup.rotation.z=((state==='wait'||state==='bite')
+   ?ROD_WAIT_LAT:ROD_BASE.z)+(state==='reel'
    ?clamp(reelLateral*.055,-.22,.22)+Math.sin(t*9)*.025*(tension/60):0);}
  if(reelSpin)reelSpin.rotation.x+=reelHeld?dt*14:0;
 
@@ -7493,8 +7540,10 @@ function animate(now){requestAnimationFrame(animate);
   const lead=animate._lead||(animate._lead=new THREE.Vector3());
   const tgt=animate._tgt||(animate._tgt=new THREE.Vector3());
   if(!playing)tgt.set(0,1.2,10);
-  else if(fishing)tgt.set(charGroup.position.x*.62+bobber.position.x*.38,1.9,
-     charGroup.position.z*.62+bobber.position.z*.38);
+  else if(fishing)tgt.set(charGroup.position.x*.82+bobber.position.x*.18,1.9,
+     charGroup.position.z*.82+bobber.position.z*.18);
+  /* 21 Dec: 62/38 pushed the character+rod out of frame in third mode
+     once the bobber landed ~18u away, leaving only the line visible */
   else tgt.set(charGroup.position.x+lead.x,
      charGroup.position.y+2.1,charGroup.position.z+lead.z);
   /* FIXED DISTANCE (17 Dec video): target locked to character, rigid
