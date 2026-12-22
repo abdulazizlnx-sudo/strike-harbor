@@ -714,33 +714,39 @@ const ISLAND_POIS=(()=>{
  const out=[];
  for(const isl of ISLANDS)for(const[lx,lz,act,label]of local[isl.key]||[]){
   const[wx,wz]=v5World(isl,lx,lz);
-  out.push({x:wx,z:wz,r:3.1,act,label,isl:isl.key});}
+  out.push({x:wx,z:wz,r:5.0,act,label,isl:isl.key});}
  return out;})();
+/* Radius generous (22 Dec): prompt must already show while walking up /
+   standing between two shops; nearest POI wins, hysteresis below stops
+   flicker when two shops are almost equidistant. */
 const HOME_POIS=[
- {x:-12.8,z:-7.5,r:3.0,act:'rodTent',label:'Rod Shop'},
- {x:-7.2,z:-10.1,r:3.5,act:'baitTent',label:'Bait & Lures'},
- {x:6.3,z:-10.1,r:3.1,act:'market',label:'Sell Fish · Fish Market'},
- {x:8.5,z:-10.1,r:3.1,act:'warung',label:'Eat at Fish Market'},
- {x:12.8,z:-7.5,r:3.0,act:'boatTent',label:'Boat Yard'},
- {x:10.2,z:1.4,r:2.7,act:'questBoard',label:'Daily Missions'},
- {x:8.6,z:2.2,r:2.2,act:'questBoard',label:'Talk to Pak Tua'}];
-let _interactT=0,_interactLabel=null;
+ {x:-12.8,z:-7.5,r:5.2,act:'rodTent',label:'Rod Shop'},
+ {x:-7.2,z:-10.1,r:5.2,act:'baitTent',label:'Bait & Lures'},
+ {x:6.3,z:-10.1,r:4.6,act:'market',label:'Sell Fish · Fish Market'},
+ {x:8.5,z:-10.1,r:4.6,act:'warung',label:'Eat at Fish Market'},
+ {x:12.8,z:-7.5,r:5.2,act:'boatTent',label:'Boat Yard'},
+ {x:10.2,z:1.4,r:4.8,act:'questBoard',label:'Daily Missions'},
+ {x:8.6,z:2.2,r:4.2,act:'questBoard',label:'Talk to Pak Tua'}];
+let _interactT=0,_interactLabel=null,_interactPoi=null;
 function updateInteract(dt,force){
  if(!force){_interactT-=(dt||0);if(_interactT>0)return;}
  _interactT=.1; /* 10Hz: prompt latency imperceptible, zero per-frame DOM churn */
  const btn=$('interactBtn');
  if(!playing||sleeping||npcDialogState||document.querySelector('.modal.on')){
   if(_interactLabel!==''){btn.className='';_interactLabel='';}
-  interactAction=null;return;}
+  interactAction=null;_interactPoi=null;return;}
  const x=charGroup.position.x,z=charGroup.position.z;
  let action=null,label='';
- if(boatDrive.on&&boatDrive.mode==='drive'){action=null;label='';} /* no Anchor button: CAST anchors, E anchors on PC */
+ if(boatDrive.on&&boatDrive.mode==='drive'){action=null;label='';_interactPoi=null;} /* no Anchor button: CAST anchors, E anchors on PC */
  else if(state==='idle'){
-  let best=null,bd=1e9;
-  for(const q of HOME_POIS){const d=Math.hypot(x-q.x,z-q.z);
+  let best=null,bd=1e9,prevD=1e9;
+  for(const q of HOME_POIS.concat(ISLAND_POIS)){const d=Math.hypot(x-q.x,z-q.z);
+   if(q===_interactPoi)prevD=d;
    if(d<q.r&&d<bd){bd=d;best=q;}}
-  for(const q of ISLAND_POIS){const d=Math.hypot(x-q.x,z-q.z);
-   if(d<q.r&&d<bd){bd=d;best=q;}}
+  /* hysteresis: keep current shop until another is clearly closer,
+     so standing between two shops never flickers/overlaps prompts */
+  if(best&&_interactPoi&&_interactPoi!==best&&prevD<_interactPoi.r&&prevD<=bd+0.7)best=_interactPoi;
+  _interactPoi=best;
   if(best&&best.isl&&!islandUnlocked(islandByKey(best.isl))){
    const li=islandByKey(best.isl);
    action=null;label='🔒 '+li.name+' locked · needs '+islandGateText(li)+
