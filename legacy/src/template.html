@@ -195,6 +195,11 @@ h1{font-size:42px;white-space:nowrap}
 /* interact + sleep */
 #interactBtn{position:fixed;right:16px;bottom:calc(190px + env(safe-area-inset-bottom));z-index:8;display:none;border:0;border-radius:999px;padding:13px 18px;font-weight:950;font-size:15px;color:#422006;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 12px 30px rgba(0,0,0,.4);cursor:pointer}
 #interactBtn.on{display:block}
+.keycapE{display:none}
+body.pc #interactBtn.on{display:flex;align-items:center;gap:10px}
+body.pc .keycapE{display:inline-flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(180deg,#fff,#cbd5e1);color:#0f172a;font-size:19px;font-weight:950;border:1.5px solid #64748b;box-shadow:0 4px 0 #475569,0 6px 14px rgba(0,0,0,.35)}
+/* PC: bukan tombol akses -- prompt keyboard E saja, tidak bisa diklik */
+body.pc #interactBtn{pointer-events:none!important;cursor:default!important;background:rgba(3,24,40,.72)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35)!important;left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom))!important}
 #sleepFade{position:fixed;inset:0;z-index:35;background:#020617;opacity:0;pointer-events:none;transition:opacity .7s;display:flex;align-items:center;justify-content:center;text-align:center}
 #sleepFade.on{opacity:1;pointer-events:auto}
 #sleepFade .moon{font-size:64px}#sleepFade h2{margin:8px 0 4px}#sleepFade p{color:#bfe6f7;margin:0}
@@ -584,6 +589,7 @@ body.showcaseOn #actionWrap,body.showcaseOn #hotbar,body.showcaseOn #joy{display
     <div id="energyRow"><svg class="energyBolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg><span id="energyBar"><i id="energyFill"></i></span><b id="energyVal">100%</b></div>
    </div>
   </div>
+  <div id="tutorialHud" role="status" aria-label="Tutorial objective"><span id="tutArrow"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L21 20 L3 20 Z" fill="#4ade80"/></svg></span><span id="tutText"></span><button id="tutSkip" title="Skip tutorial">SKIP</button></div>
   <button id="questCard" title="Daily quest"><svg class="qFlag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5h11l-2.6 3.5L17 12H6"/></svg><span><b>Daily Quest</b><small id="questCardText">Catch fish today</small></span></button>
  </div>
  <div id="hudBtns">
@@ -593,6 +599,7 @@ body.showcaseOn #actionWrap,body.showcaseOn #hotbar,body.showcaseOn #joy{display
   <button class="iconBtn" id="mapBtn" title="Map"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button class="iconBtn" id="questHudBtn" title="Quest" aria-label="Quest"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 5h11l-2.6 3.5L17 12H6"/></svg></button>
   <button class="iconBtn" id="fishdexHudBtn" title="Fishdex" aria-label="Fishdex"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.8-3.9 6.8-6 10.8-6 2.6 0 4.8 2 7.2 6-2.4 4-4.6 6-7.2 6C9.8 18 5.8 15.9 3 12z"/><circle cx="16.6" cy="10.4" r=".9" fill="currentColor" stroke="none"/><path d="M8.5 6.8c1.2 1.6 1.2 8.8 0 10.4"/></svg></button>
+  <button class="iconBtn" id="dailyBtn" title="Daily Reward" aria-label="Daily Reward"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></svg><i id="dailyDot"></i></button>
   <button class="iconBtn" id="settingsBtn" title="Settings"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
  </div>
 </div>
@@ -613,6 +620,21 @@ body.showcaseOn #actionWrap,body.showcaseOn #hotbar,body.showcaseOn #joy{display
 #destArrow{display:inline-flex;line-height:0}
 #destCancel{pointer-events:auto;border:0;border-radius:50%;width:24px;height:24px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;cursor:pointer}
 @media(max-height:520px){#destMarker{top:calc(82px + env(safe-area-inset-top));font-size:11.5px;padding:5px 6px 5px 10px}}
+#tutorialHud{display:none;align-items:center;gap:7px;margin-top:6px;padding:7px 8px 7px 10px;border-radius:14px;background:rgba(3,24,40,.82);border:1.5px solid rgba(74,222,128,.85);color:#fff;font-weight:800;font-size:12px;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#tutorialHud.on{display:flex}#tutArrow{display:inline-flex;line-height:0;flex:none}
+#tutText{line-height:1.25}#tutText small{display:block;color:#bae6fd;font-weight:700}
+#tutSkip{flex:none;border:0;border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:11px;cursor:pointer}
+#dailyBtn{position:relative}#dailyDot{display:none;position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ef4444;border:2px solid #fff}
+#dailyBtn.hasReward #dailyDot{display:block}
+.dailyGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:12px 0}
+.dailyDay{border:1.5px solid rgba(255,255,255,.25);border-radius:14px;padding:9px 3px;text-align:center;background:rgba(8,47,73,.75);color:#e2e8f0}
+.dailyDay b{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 5px;border-radius:50%;background:#38bdf8;color:#042036;font-size:17px}
+.dailyDay small{display:block;line-height:1.3;font-size:10.5px}
+.dailyDay .dc{color:#fde047;font-weight:900;font-size:12px}
+.dailyDay.today{border-color:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.35)}
+.dailyDay.today b{background:#22c55e}.dailyDay.claimed{opacity:.55}
+.dailyDay.claimed b{background:#64748b;color:#fff}
+@media(max-width:640px){.dailyGrid{gap:4px}.dailyDay small{font-size:9px}.dailyDay b{width:27px;height:27px;font-size:14px}#tutorialHud{max-width:230px;font-size:11px}}
 </style>
 <div id="fishCue"></div>
 <div id="joy"><div id="joyKnob"></div></div>
@@ -629,6 +651,28 @@ body.pc #jumpBtn{display:none}
 #camModeTag.on{display:block}
 </style>
 <button id="interactBtn"></button>
+<div id="npcDialog" role="dialog" aria-label="NPC dialog">
+ <div id="npcPortrait">🎣</div>
+ <div id="npcBody"><div id="npcName"></div><div id="npcRole"></div>
+ <div id="npcText"></div><div id="npcDots"></div></div>
+ <div id="npcBtns"><button id="npcSkip">Lewati</button><button id="npcNext">Lanjut ▶</button></div>
+</div>
+<style>
+#npcDialog{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom));z-index:26;display:none;gap:12px;align-items:stretch;width:min(560px,94vw);padding:12px;border-radius:20px;background:rgba(4,26,42,.92);border:1.5px solid rgba(251,191,36,.8);color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#npcDialog.on{display:flex}
+#npcDialog::before{content:'';position:fixed;inset:0;background:rgba(2,12,22,.28);z-index:-1}
+#npcPortrait{flex:none;width:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;border:1.5px solid rgba(255,255,255,.35)}
+#npcBody{flex:1;min-width:0}
+#npcName{font-weight:950;font-size:16px;color:#fde68a}
+#npcRole{font-size:11px;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.06em}
+#npcText{margin-top:5px;font-size:14px;line-height:1.4;font-weight:650}
+#npcDots{margin-top:6px;font-size:10px;color:#fbbf24;letter-spacing:3px}
+#npcBtns{flex:none;display:flex;flex-direction:column;gap:7px;justify-content:flex-end}
+#npcBtns button{border:0;border-radius:999px;padding:9px 14px;font-weight:950;font-size:13px;cursor:pointer}
+#npcNext{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#422006}
+#npcSkip{background:rgba(255,255,255,.16);color:#fff}
+@media(max-height:520px){#npcDialog{bottom:calc(86px + env(safe-area-inset-bottom));padding:9px}#npcPortrait{width:48px;font-size:26px}#npcText{font-size:12.5px}#npcName{font-size:14px}}
+</style>
 <div id="sleepFade"><div><div class="moon">🌙</div><h2>Resting…</h2><p id="sleepText">Resting at the windmill</p></div></div>
 <div id="actionWrap">
  <div id="meterWrap">
@@ -834,6 +878,12 @@ body.pc #jumpBtn{display:none}
  <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Coral Market · Coin Exchange</h2>
  <p style="text-align:center"><b>SIMULATION ONLY</b> — exchange coins, USD value and mock ETH. No real transactions yet.</p>
  <div id="exchangeList"></div>
+</div></div>
+
+<div class="modal" id="dailyModal"><div class="sheet glass">
+ <button class="iconBtn closeX" data-close aria-label="Close"><svg class="uicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Daily Reward · Login Harian</h2>
+ <p style="text-align:center">Klaim sekali per hari (reset 00.00 WIB). Streak 7 hari, reward naik tiap hari.</p>
+ <div id="dailyList"></div>
 </div></div>
 
 <div class="modal" id="boardModal"><div class="sheet glass">
