@@ -623,16 +623,6 @@ body.pc #jumpBtn,body:not(.playing) #jumpBtn,body.aqView #jumpBtn{display:none!i
 #fishCue{bottom:calc(68px + env(safe-area-inset-bottom))!important;font-size:11.5px;padding:4px 11px}
 #meterWrap{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom))!important;width:min(320px,44vw);z-index:9}
 body.aqView #fishCue,body.aqView #raceHud,body.aqView #toast{display:none!important}
-/* rotate prompt: JS-controlled (boot-guard.js); wallet in-app browsers keep a portrait-locked webview so CSS orientation gate never lifted and covered wallet entry. Only during gameplay, dismissible, below wallet overlay. */
-#rotatePrompt{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,rgba(2,20,36,.94),rgba(4,47,72,.96));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center}
-.rotateCard{max-width:320px}
-.rotatePhone{width:46px;height:78px;margin:0 auto 22px;border:3px solid #eaf7ff;border-radius:11px;position:relative;animation:rotatePhone 1.7s ease-in-out infinite}
-.rotatePhone::after{content:'';position:absolute;left:50%;bottom:6px;width:16px;height:3px;border-radius:99px;background:#fbbf24;transform:translateX(-50%)}
-@keyframes rotatePhone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-#rotatePrompt h2{margin:0 0 8px;font-size:26px}
-#rotatePrompt p{margin:0;font-size:15px;line-height:1.5;color:#cfeeff}
-body.shPortrait.playing:not(.shRotateDismissed) #rotatePrompt{display:flex}
-#rotateContinue{margin-top:18px;padding:12px 22px;border:0;border-radius:12px;background:#f5a623;color:#1c1005;font:800 15px system-ui,sans-serif;cursor:pointer}
 /* landscape phones: compact, no overlaps */
 @media (orientation:landscape) and (max-height:520px){
  #hudStats{font-size:10.5px!important;max-width:40vw}
@@ -1662,36 +1652,80 @@ body[data-gfx-tier="emergency"] #creditsModal{
  background:rgba(4,20,34,.86);
 }
 
-/* ===== portrait play fallback (wallet in-app browsers) =====
-   Rabby/Bitget/MetaMask webviews reject requestFullscreen and stay
-   portrait-locked, so landscape is impossible there. When the
-   Fullscreen pill fails, boot-guard adds body.shPortraitPlay:
-   compact the HUD so portrait gameplay is fully usable instead of
-   clipped/overlapping. Also applies whenever playing in portrait. */
-#fsNotice{position:fixed;left:50%;transform:translateX(-50%);
- top:calc(64px + env(safe-area-inset-top));z-index:260;max-width:min(92vw,420px);
- padding:11px 16px;border-radius:14px;background:rgba(4,32,52,.94);
- border:1px solid rgba(140,220,255,.45);color:#eaf7ff;font-size:13.5px;
- font-weight:700;line-height:1.45;text-align:center;opacity:0;
- pointer-events:none;transition:opacity .25s}
-#fsNotice.on{opacity:1}
-@media(pointer:coarse){
- body.shPortrait.playing #hud{top:calc(6px + env(safe-area-inset-top));left:6px;right:6px}
- body.shPortrait.playing #profileCard{transform:scale(.82);transform-origin:top left}
- body.shPortrait.playing #questCard{transform:scale(.85);transform-origin:top left;margin-top:-14px}
- body.shPortrait.playing #hudBtns{max-width:44vw}
- body.shPortrait.playing #hudBtns .iconBtn{width:34px;height:34px}
- body.shPortrait.playing #hotbar{bottom:calc(6px + env(safe-area-inset-bottom));
-  max-width:98vw;gap:2px;padding:3px}
- body.shPortrait.playing .slot{width:44px;height:48px}
- body.shPortrait.playing #joy{width:96px!important;height:96px!important;
-  left:calc(18px + env(safe-area-inset-left))!important;
-  bottom:calc(118px + env(safe-area-inset-bottom))!important}
- body.shPortrait.playing #actionBtn{width:80px;height:80px;font-size:13px}
- body.shPortrait.playing #jumpBtn{right:calc(100px + env(safe-area-inset-right))!important;
-  bottom:calc(70px + env(safe-area-inset-bottom))!important;width:54px;height:54px}
- body.shPortrait.playing #fsBtn{bottom:calc(228px + env(safe-area-inset-bottom))}
- body.shPortrait.playing #chatBubble{bottom:calc(228px + env(safe-area-inset-bottom))!important}
- body.shPortrait.playing #prompt{bottom:calc(206px + env(safe-area-inset-bottom));max-width:86vw}
- body.shPortrait.playing #toast{max-width:92vw}
-}
+/* ===== force-rotate landscape (mobile portrait) =====
+   Dul: no rotate prompt — rotate the web itself. boot-guard.js adds
+   body.shForceRotate + --shVW/--shVH (real portrait px) when a coarse
+   pointer viewport is portrait (wallet in-app browsers are portrait-
+   locked and reject fullscreen/orientation.lock). The whole body —
+   canvas, HUD, modals, wallet entry overlay appended to body — becomes
+   a landscape stage: local width = real height, local height = real
+   width, rotated 90deg to fill the portrait screen. Fixed descendants
+   anchor to the transformed body. boot-guard swaps innerWidth/
+   innerHeight so the bundle renderer/camera use landscape dims, and
+   remaps pointer clientX/Y + getBoundingClientRect into local coords
+   so joystick/camera-drag/map taps stay correct. Desktop and real
+   landscape never get the class. */
+body.shForceRotate{position:fixed;left:0;top:0;margin:0;
+ width:var(--shVH);height:var(--shVW);overflow:hidden;
+ transform-origin:0 0;transform:translateX(var(--shVW)) rotate(90deg)}
+/* vw/dvh units still track the real portrait viewport: cap heights to
+   the stage height (real width) so sheets/cards never overflow. */
+body.shForceRotate .card,body.shForceRotate .sheet,
+body.shForceRotate #catchCard,body.shForceRotate .creatorCard,
+body.shForceRotate #seasonGate .gateCard,body.shForceRotate #shGateCard{
+ max-height:calc(var(--shVW)*.94)}
+body.shForceRotate #startScreen .card{height:var(--shVW);max-height:var(--shVW);
+ padding-top:calc(var(--shVW)*.04)}
+body.shForceRotate .bootLogo{max-height:calc(var(--shVW)*.52)}
+body.shForceRotate #aquariumModal .aqSheet{max-height:calc(var(--shVW)*.6)}
+body.shForceRotate #aquariumModal #aquariumList{max-height:calc(var(--shVW)*.3)}
+/* landscape-phone compact HUD (the orientation:landscape media rules
+   cannot fire in a portrait-locked webview, so mirror the key ones) */
+body.shForceRotate #hudStats{font-size:10.5px!important;max-width:calc(var(--shVH)*.4)}
+body.shForceRotate #hudBtns{max-width:calc(var(--shVH)*.56)}
+body.shForceRotate #hudBtns .iconBtn{width:30px!important;height:30px!important}
+body.shForceRotate #avatarCanvas{width:44px;height:44px}
+body.shForceRotate #profileCard{padding:5px 12px 5px 5px;gap:8px}
+body.shForceRotate #profileName{font-size:13.5px}
+body.shForceRotate #questCard{padding:5px 12px 5px 9px}
+body.shForceRotate #questCard b{font-size:11.5px}
+body.shForceRotate #questCard small{font-size:10.5px}
+body.shForceRotate .slot{width:42px;height:46px}body.shForceRotate .slot i{font-size:18px}
+body.shForceRotate #joy{width:92px!important;height:92px!important;
+ left:32px!important;bottom:32px!important}
+body.shForceRotate #joyKnob{width:42px;height:42px}
+body.shForceRotate #actionBtn{width:78px;height:78px;font-size:13.5px}
+body.shForceRotate #jumpBtn{width:54px;height:54px;right:98px!important}
+body.shForceRotate.noRod:not(.driving) #jumpBtn{width:78px!important;height:78px!important}
+body.shForceRotate #gasBtn{width:78px;height:78px}
+body.shForceRotate #steerLBtn,body.shForceRotate #steerRBtn{width:54px;height:54px}
+body.shForceRotate #cancelBtn{right:98px!important;bottom:84px!important;width:54px;height:54px}
+body.shForceRotate #prompt{max-width:calc(var(--shVH)*.58)}
+body.shForceRotate #toast{max-width:calc(var(--shVH)*.8)}
+body.shForceRotate #interactBtn{max-width:calc(var(--shVH)*.78)}
+body.shForceRotate #meterWrap{width:min(320px,calc(var(--shVH)*.44))}
+body.shForceRotate #chatWrap{bottom:118px}
+body.shForceRotate #chatBubble{width:44px;height:44px}
+body.shForceRotate #fsNotice{max-width:min(calc(var(--shVH)*.92),420px)}
+/* rotated start menu + wallet gate: fit the short landscape stage */
+body.shForceRotate #startScreen .card{overflow-y:auto;width:min(560px,calc(var(--shVH)*.94))}
+body.shForceRotate #startScreen .shMenuHero{padding:10px 14px 6px}
+body.shForceRotate #startScreen .menuLogo{width:min(280px,calc(var(--shVH)*.34))!important;max-height:calc(var(--shVW)*.3)}
+body.shForceRotate #startScreen .sub{margin:4px 0;font-size:10px}
+body.shForceRotate #startScreen .stats{margin:6px auto 0}
+body.shForceRotate #startScreen .shMenuBody{padding:8px 14px}
+body.shForceRotate #startScreen .btn.primary{margin-top:8px;padding:12px 20px}
+body.shForceRotate #startScreen .shMenuFoot{padding:6px 14px 8px}
+body.shForceRotate #shGateCard{width:min(520px,calc(var(--shVH)*.72));padding:14px 16px 12px}
+body.shForceRotate #shGateCard h2{font-size:18px}
+body.shForceRotate #shGateCard .shSub{margin-bottom:8px}
+body.shForceRotate #shGateSteps{gap:6px;margin-bottom:8px}
+body.shForceRotate #shGateSteps li{padding:6px 9px}
+body.shForceRotate .shWalletBtn,body.shForceRotate #shEntryPayBtn{padding:10px 14px}
+body.shForceRotate #shWalletPill{max-width:min(230px,calc(var(--shVH)*.52))}
+body.shForceRotate #startScreen .menuLogo{max-height:calc(var(--shVW)*.2)}
+body.shForceRotate #startScreen .shSeasonRow{display:none}
+body.shForceRotate #startScreen .stats{padding:2px 0}
+body.shForceRotate #betaCountdown{font-size:11px;margin-top:2px}
+body.shForceRotate #betaEarly{display:none}
+body.shForceRotate #startScreen .shMenuFoot{display:none}
