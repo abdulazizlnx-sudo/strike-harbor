@@ -196,10 +196,17 @@ h1{font-size:42px;white-space:nowrap}
 #interactBtn{position:fixed;right:16px;bottom:calc(190px + env(safe-area-inset-bottom));z-index:8;display:none;border:0;border-radius:999px;padding:13px 18px;font-weight:950;font-size:15px;color:#422006;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 12px 30px rgba(0,0,0,.4);cursor:pointer}
 #interactBtn.on{display:block}
 .keycapE{display:none}
-body.pc #interactBtn.on{display:flex;align-items:center;gap:10px}
-body.pc .keycapE{display:inline-flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(180deg,#fff,#cbd5e1);color:#0f172a;font-size:19px;font-weight:950;border:1.5px solid #64748b;box-shadow:0 4px 0 #475569,0 6px 14px rgba(0,0,0,.35)}
-/* PC: bukan tombol akses -- prompt keyboard E saja, tidak bisa diklik */
-body.pc #interactBtn{pointer-events:none!important;cursor:default!important;background:rgba(3,24,40,.72)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35)!important;left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom))!important}
+body.pc #interactBtn.on{display:flex;align-items:center;gap:14px}
+/* PC prompt card (24 Dec, referensi Roblox dari Tuan): kartu gelap
+   membulat semi-transparan tengah layar sedikit di bawah center,
+   keycap E berborder putih di kiri, nama tempat kecil abu-abu di atas
+   aksi putih tebal. BUKAN tombol -- pointer-events none, tekan E. */
+body.pc .keycapE{display:inline-flex;flex:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:17px;font-weight:700;border:2px solid rgba(255,255,255,.88);box-shadow:none}
+body.pc #interactBtn{pointer-events:none!important;cursor:default!important;background:rgba(13,16,20,.78)!important;color:#fff!important;border:1px solid rgba(255,255,255,.09);border-radius:14px!important;padding:12px 20px 12px 14px!important;box-shadow:0 10px 32px rgba(0,0,0,.45)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);left:50%!important;right:auto!important;top:57%!important;bottom:auto!important;transform:translate(-50%,-50%);text-align:left;font-family:inherit}
+.pcPromptText{display:none}
+body.pc .pcPromptText{display:flex;flex-direction:column;gap:1px;line-height:1.25}
+body.pc .pcPromptTitle{font-size:12.5px;font-weight:600;color:#c3c9d1;letter-spacing:.01em;white-space:nowrap}
+body.pc .pcPromptAction{font-size:17px;font-weight:800;color:#fff;white-space:nowrap}
 #sleepFade{position:fixed;inset:0;z-index:35;background:#020617;opacity:0;pointer-events:none;transition:opacity .7s;display:flex;align-items:center;justify-content:center;text-align:center}
 #sleepFade.on{opacity:1;pointer-events:auto}
 #sleepFade .moon{font-size:64px}#sleepFade h2{margin:8px 0 4px}#sleepFade p{color:#bfe6f7;margin:0}

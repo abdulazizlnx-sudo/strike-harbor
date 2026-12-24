@@ -728,6 +728,25 @@ const HOME_POIS=[
  {x:10.2,z:1.4,r:4.8,act:'questBoard',label:'Daily Missions'},
  {x:8.6,z:2.2,r:4.2,act:'questBoard',label:'Talk to Pak Tua'}];
 let _interactT=0,_interactLabel=null,_interactPoi=null;
+/* PC_PROMPT_CARD_START */
+/* Prompt kartu PC gaya Roblox (Tuan 24 Dec): baris atas kecil nama
+   NPC/tempat, baris bawah tebal aksi. HP tetap label tap lama. */
+function pcPromptCard(act,label,npc){
+ const place=String(label||'').split(' · ').pop().trim();
+ const actions={rodTent:'Bicara / Buka Toko',baitTent:'Bicara / Buka Toko',
+  boatTent:'Bicara / Buka Toko',market:'Bicara / Jual Ikan',
+  exchange:'Bicara / Tukar Koin',questBoard:'Bicara / Lihat Misi',
+  warung:'Makan / Pulihkan Energi',pearlGallery:'Lihat Koleksi Ikan',
+  enter:'Istirahat / Isi Energi 100%'};
+ if(act==='enter')return{title:'Windmill Rest',
+  action:/ready in/.test(label)?label.split('·').pop().trim():actions.enter};
+ if(act==='warung')return{title:place.replace(/^Eat at /,''),action:actions.warung};
+ if(act==='pearlGallery')return{title:label,action:actions.pearlGallery};
+ if(act==='questBoard')return{title:(npc?npc.short+' · ':'')+'Daily Missions',
+  action:actions.questBoard};
+ return{title:npc?npc.short+' · '+place:place,
+  action:actions[act]||'Interaksi'};}
+/* PC_PROMPT_CARD_END */
 function updateInteract(dt,force){
  if(!force){_interactT-=(dt||0);if(_interactT>0)return;}
  _interactT=.1; /* 10Hz: prompt latency imperceptible, zero per-frame DOM churn */
@@ -736,7 +755,7 @@ function updateInteract(dt,force){
   if(_interactLabel!==''){btn.className='';_interactLabel='';}
   interactAction=null;_interactPoi=null;return;}
  const x=charGroup.position.x,z=charGroup.position.z;
- let action=null,label='';
+ let action=null,label='',promptNpc=null,promptLabel='';
  if(boatDrive.on&&boatDrive.mode==='drive'){action=null;label='';_interactPoi=null;} /* no Anchor button: CAST anchors, E anchors on PC */
  else if(state==='idle'){
   let best=null,bd=1e9,prevD=1e9;
@@ -751,15 +770,19 @@ function updateInteract(dt,force){
    const li=islandByKey(best.isl);
    action=null;label='🔒 '+li.name+' locked · needs '+islandGateText(li)+
     ' (you Lv.'+save.level+')';}
-  else if(best){action=best.act;const _npc=npcForAction(best.act);
-   label=_npc?'Bicara · '+_npc.short+' · '+best.label:best.label;}
+  else if(best){action=best.act;promptNpc=npcForAction(best.act);promptLabel=best.label;
+   label=promptNpc?'Bicara · '+promptNpc.short+' · '+best.label:best.label;}
   else if(Math.abs(x)<3.6&&z>-20.2&&z<-15.6){action='enter';const cd=sleepCooldownLeft();
-   label=cd>0?'Windmill Rest · ready in '+fmtCountdown(cd):'Rest at Windmill · refill energy to 100%';}}
+   label=cd>0?'Windmill Rest · ready in '+fmtCountdown(cd):'Rest at Windmill · refill energy to 100%';
+   promptLabel=label;}}
  interactAction=action;
  const pc=document.body.classList.contains('pc');
  const cacheKey=label+'|'+(pc&&action?'pc':'');
  if(cacheKey!==_interactLabel){_interactLabel=cacheKey;
-  if(pc&&action)btn.innerHTML='<span class="keycapE" aria-hidden="true">E</span><span>'+label+'</span>';
+  if(pc&&action){const card=pcPromptCard(action,promptLabel||label,promptNpc);
+   btn.innerHTML='<span class="keycapE" aria-hidden="true">E</span>'+
+    '<span class="pcPromptText"><span class="pcPromptTitle">'+card.title+
+    '</span><span class="pcPromptAction">'+card.action+'</span></span>';}
   else btn.textContent=label;
   btn.className=(action||label.startsWith('🔒'))?'on':'';}}
 /* ===== character creator (16 Dec): skin / hair / outfit / hat =====
