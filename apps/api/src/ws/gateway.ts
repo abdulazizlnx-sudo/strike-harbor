@@ -5,6 +5,7 @@ import { toPlayer, type PlayerRow } from "../db/database.js";
 import type { Ctx, Hub } from "../lib/context.js";
 import { rollCatch } from "../services/catchService.js";
 import { entryStatus } from "../services/entryService.js";
+import type { LegacyHub } from "./legacy.js";
 
 interface Client {
   socket: { send(data: string): void; close(): void; readyState: number };
@@ -35,7 +36,9 @@ export function createHub(clients: Set<Client>): Hub {
   };
 }
 
-export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Client>): Promise<void> {
+export async function wsGateway(
+  app: FastifyInstance, ctx: Ctx, clients: Set<Client>, legacy?: LegacyHub,
+): Promise<void> {
   const heartbeat = setInterval(() => {
     const now = Date.now();
     for (const c of clients) {
@@ -45,6 +48,9 @@ export async function wsGateway(app: FastifyInstance, ctx: Ctx, clients: Set<Cli
   app.addHook("onClose", async () => clearInterval(heartbeat));
 
   app.get(WS_PATH, { websocket: true }, (socket, request) => {
+    // Bundle lama konek /ws?token=<legacy>; client baru auth via pesan.
+    const legacyToken = (request.query as { token?: string } | undefined)?.token;
+    if (legacy && legacyToken && legacy.attach(socket as never, legacyToken)) return;
     const client: Client = {
       socket, player: null, pub: null, lastMoveAt: 0, lastChatAt: 0,
       lastSeenAt: Date.now(), fishing: null,
