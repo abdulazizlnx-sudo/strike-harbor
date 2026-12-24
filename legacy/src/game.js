@@ -685,9 +685,7 @@ function doInteract(){
  else if(a==='boatMode')toggleBoatMode();
  else if(a==='disembark')doJump();
 }
-$('interactBtn').addEventListener('click',()=>{
- if(document.body.classList.contains('pc'))return; /* PC: prompt E saja, bukan tombol klik */
- doInteract();});
+$('interactBtn').addEventListener('click',()=>doInteract()); /* ProximityPrompt: E atau klik (dul 24 Dec) */
 $('npcNext').addEventListener('click',npcDialogNext);
 $('npcSkip').addEventListener('click',finishNpcDialog);
 $('homeBtn').addEventListener('click',goHome);
@@ -747,6 +745,18 @@ function pcPromptCard(act,label,npc){
  return{title:npc?npc.short+' · '+place:place,
   action:actions[act]||'Interaksi'};}
 /* PC_PROMPT_CARD_END */
+/* ProximityPrompt nempel di mesh toko (dul 24 Dec, referensi Roblox):
+   kartu diproyeksikan dari titik POI toko tiap frame, bukan pill pojok
+   / tengah layar. Hilang otomatis di luar radius (updateInteract). */
+const _promptV=new THREE.Vector3();
+function placeInteractPrompt(){
+ const btn=$('interactBtn');
+ if(!btn.classList.contains('on')||!_interactPoi)return;
+ _promptV.set(_interactPoi.x,charGroup.position.y+2.3,_interactPoi.z).project(camera);
+ if(_promptV.z>1||_promptV.z<-1){btn.style.left='50%';btn.style.top='57%';return;}
+ const sx=(_promptV.x*.5+.5)*innerWidth, sy=(-_promptV.y*.5+.5)*innerHeight;
+ btn.style.left=Math.min(Math.max(sx,110),innerWidth-110)+'px';
+ btn.style.top=Math.min(Math.max(sy,70),innerHeight-90)+'px';}
 function updateInteract(dt,force){
  if(!force){_interactT-=(dt||0);if(_interactT>0)return;}
  _interactT=.1; /* 10Hz: prompt latency imperceptible, zero per-frame DOM churn */
@@ -776,10 +786,9 @@ function updateInteract(dt,force){
    label=cd>0?'Windmill Rest · ready in '+fmtCountdown(cd):'Rest at Windmill · refill energy to 100%';
    promptLabel=label;}}
  interactAction=action;
- const pc=document.body.classList.contains('pc');
- const cacheKey=label+'|'+(pc&&action?'pc':'');
+ const cacheKey=label+'|'+(action?'card':'');
  if(cacheKey!==_interactLabel){_interactLabel=cacheKey;
-  if(pc&&action){const card=pcPromptCard(action,promptLabel||label,promptNpc);
+  if(action){const card=pcPromptCard(action,promptLabel||label,promptNpc);
    btn.innerHTML='<span class="keycapE" aria-hidden="true">E</span>'+
     '<span class="pcPromptText"><span class="pcPromptTitle">'+card.title+
     '</span><span class="pcPromptAction">'+card.action+'</span></span>';}
@@ -8012,6 +8021,7 @@ function animate(now){requestAnimationFrame(animate);
    sun.target.updateMatrixWorld();}}
  if(renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=
   (boatDrive.on&&boatDrive.mode==='drive')||animate._frame%3===0;
+ placeInteractPrompt();
  renderer.render(scene,camera);updateCatchCard3D(dt,t);}
 
 window.__startGame=function(){

@@ -43,11 +43,13 @@ describe('pc prompt card mapping (real source)', () => {
     expect(api.pcPromptCard('enter', 'Windmill Rest · ready in 1:23', null).action)
       .toBe('ready in 1:23');
   });
-  it('card wired in updateInteract; PC prompt not clickable; HP label kept', () => {
+  it('card wired in updateInteract; E/click prompt anchored at shop mesh', () => {
     expect(SRC).toContain('pcPromptCard(action,promptLabel||label,promptNpc)');
-    expect(SRC).toContain("btn.textContent=label"); // HP tap label path
-    expect(TEMPLATE).toContain('body.pc #interactBtn{pointer-events:none!important');
-    expect(TEMPLATE).toContain('top:57%!important');
+    expect(SRC).toContain("btn.textContent=label"); // locked-island label path
+    expect(SRC).toContain('placeInteractPrompt();');
+    expect(SRC).toContain("_promptV.set(_interactPoi.x");
+    expect(TEMPLATE).not.toContain('pointer-events:none!important;cursor:default');
+    expect(TEMPLATE).toContain('top:57%;');
     expect(TEMPLATE).toContain('.pcPromptTitle');
     expect(TEMPLATE).toContain('.pcPromptAction');
   });
