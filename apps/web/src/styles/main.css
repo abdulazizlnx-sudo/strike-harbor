@@ -623,18 +623,16 @@ body.pc #jumpBtn,body:not(.playing) #jumpBtn,body.aqView #jumpBtn{display:none!i
 #fishCue{bottom:calc(68px + env(safe-area-inset-bottom))!important;font-size:11.5px;padding:4px 11px}
 #meterWrap{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom))!important;width:min(320px,44vw);z-index:9}
 body.aqView #fishCue,body.aqView #raceHud,body.aqView #toast{display:none!important}
-/* rotate prompt: mobile portrait only (coarse/no-hover); PC unaffected */
-#rotatePrompt{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,rgba(2,20,36,.94),rgba(4,47,72,.96));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center}
+/* rotate prompt: JS-controlled (boot-guard.js); wallet in-app browsers keep a portrait-locked webview so CSS orientation gate never lifted and covered wallet entry. Only during gameplay, dismissible, below wallet overlay. */
+#rotatePrompt{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,rgba(2,20,36,.94),rgba(4,47,72,.96));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center}
 .rotateCard{max-width:320px}
 .rotatePhone{width:46px;height:78px;margin:0 auto 22px;border:3px solid #eaf7ff;border-radius:11px;position:relative;animation:rotatePhone 1.7s ease-in-out infinite}
 .rotatePhone::after{content:'';position:absolute;left:50%;bottom:6px;width:16px;height:3px;border-radius:99px;background:#fbbf24;transform:translateX(-50%)}
 @keyframes rotatePhone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 #rotatePrompt h2{margin:0 0 8px;font-size:26px}
 #rotatePrompt p{margin:0;font-size:15px;line-height:1.5;color:#cfeeff}
-@media (orientation:portrait) and (pointer:coarse),
-       (orientation:portrait) and (hover:none) and (max-width:900px){
- #rotatePrompt{display:flex}
-}
+body.shPortrait.playing:not(.shRotateDismissed) #rotatePrompt{display:flex}
+#rotateContinue{margin-top:18px;padding:12px 22px;border:0;border-radius:12px;background:#f5a623;color:#1c1005;font:800 15px system-ui,sans-serif;cursor:pointer}
 /* landscape phones: compact, no overlaps */
 @media (orientation:landscape) and (max-height:520px){
  #hudStats{font-size:10.5px!important;max-width:40vw}
