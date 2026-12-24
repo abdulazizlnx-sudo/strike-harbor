@@ -1661,3 +1661,37 @@ body[data-gfx-tier="low"] #creditsModal,
 body[data-gfx-tier="emergency"] #creditsModal{
  background:rgba(4,20,34,.86);
 }
+
+/* ===== portrait play fallback (wallet in-app browsers) =====
+   Rabby/Bitget/MetaMask webviews reject requestFullscreen and stay
+   portrait-locked, so landscape is impossible there. When the
+   Fullscreen pill fails, boot-guard adds body.shPortraitPlay:
+   compact the HUD so portrait gameplay is fully usable instead of
+   clipped/overlapping. Also applies whenever playing in portrait. */
+#fsNotice{position:fixed;left:50%;transform:translateX(-50%);
+ top:calc(64px + env(safe-area-inset-top));z-index:260;max-width:min(92vw,420px);
+ padding:11px 16px;border-radius:14px;background:rgba(4,32,52,.94);
+ border:1px solid rgba(140,220,255,.45);color:#eaf7ff;font-size:13.5px;
+ font-weight:700;line-height:1.45;text-align:center;opacity:0;
+ pointer-events:none;transition:opacity .25s}
+#fsNotice.on{opacity:1}
+@media(pointer:coarse){
+ body.shPortrait.playing #hud{top:calc(6px + env(safe-area-inset-top));left:6px;right:6px}
+ body.shPortrait.playing #profileCard{transform:scale(.82);transform-origin:top left}
+ body.shPortrait.playing #questCard{transform:scale(.85);transform-origin:top left;margin-top:-14px}
+ body.shPortrait.playing #hudBtns{max-width:44vw}
+ body.shPortrait.playing #hudBtns .iconBtn{width:34px;height:34px}
+ body.shPortrait.playing #hotbar{bottom:calc(6px + env(safe-area-inset-bottom));
+  max-width:98vw;gap:2px;padding:3px}
+ body.shPortrait.playing .slot{width:44px;height:48px}
+ body.shPortrait.playing #joy{width:96px!important;height:96px!important;
+  left:calc(18px + env(safe-area-inset-left))!important;
+  bottom:calc(118px + env(safe-area-inset-bottom))!important}
+ body.shPortrait.playing #actionBtn{width:80px;height:80px;font-size:13px}
+ body.shPortrait.playing #jumpBtn{right:calc(100px + env(safe-area-inset-right))!important;
+  bottom:calc(70px + env(safe-area-inset-bottom))!important;width:54px;height:54px}
+ body.shPortrait.playing #fsBtn{bottom:calc(228px + env(safe-area-inset-bottom))}
+ body.shPortrait.playing #chatBubble{bottom:calc(228px + env(safe-area-inset-bottom))!important}
+ body.shPortrait.playing #prompt{bottom:calc(206px + env(safe-area-inset-bottom));max-width:86vw}
+ body.shPortrait.playing #toast{max-width:92vw}
+}
