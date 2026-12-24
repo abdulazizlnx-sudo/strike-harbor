@@ -82,6 +82,52 @@
   if(!isTextField(e.target))e.preventDefault();});
  document.addEventListener('dragstart',function(e){
   if(!isTextField(e.target))e.preventDefault();});
+ /* Rotate gate controller. Pure CSS (orientation:portrait) got stuck in
+    wallet in-app browsers (MetaMask/Bitget/Rabby): their webview stays
+    portrait-locked / reports stale dimensions even with the phone held
+    landscape, and desktop mode does not help. So decide in JS from every
+    signal available — any source saying width>height means landscape —
+    recheck on resize/orientation/visualViewport AND poll (locked webviews
+    may fire no event at all). CSS shows the prompt only while actually
+    playing (body.playing), so wallet connect / entry pass in portrait is
+    never blocked; a Continue button escapes a truly locked webview. */
+ function shOrientation(){
+  var dims=[[window.innerWidth,window.innerHeight],
+            [document.documentElement.clientWidth,document.documentElement.clientHeight]];
+  if(window.visualViewport)dims.push([visualViewport.width,visualViewport.height]);
+  var landscape=dims.some(function(d){return d[0]>d[1];});
+  try{
+   if(screen.orientation&&/landscape/.test(screen.orientation.type||''))landscape=true;
+   if(window.matchMedia&&matchMedia('(orientation: landscape)').matches&&
+      dims.some(function(d){return d[0]>=d[1];}))landscape=true;
+  }catch(e){}
+  var coarse=false;
+  try{coarse=!!(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||
+    matchMedia('(hover: none)').matches))||navigator.maxTouchPoints>0;}catch(e){}
+  var portrait=coarse&&!landscape;
+  document.body.classList.toggle('shPortrait',portrait);
+  return {portrait:portrait,landscape:landscape,coarse:coarse,dims:dims};
+ }
+ window.__shOrientation=shOrientation;
+ shOrientation();
+ window.addEventListener('resize',shOrientation);
+ window.addEventListener('orientationchange',function(){
+  shOrientation();setTimeout(shOrientation,150);setTimeout(shOrientation,500);});
+ document.addEventListener('visibilitychange',shOrientation);
+ if(window.visualViewport)visualViewport.addEventListener('resize',shOrientation);
+ try{
+  if(screen.orientation&&screen.orientation.addEventListener)
+   screen.orientation.addEventListener('change',shOrientation);
+  if(window.matchMedia){
+   var mq=matchMedia('(orientation: portrait)');
+   if(mq.addEventListener)mq.addEventListener('change',shOrientation);
+   else if(mq.addListener)mq.addListener(shOrientation);
+  }
+ }catch(e){}
+ setInterval(shOrientation,700);
+ var rc=document.getElementById('rotateContinue');
+ if(rc)rc.addEventListener('click',function(){
+  document.body.classList.add('shRotateDismissed');});
  window.addEventListener('error',function(e){if(!ready)window.__boot.fail(e.message);});
  setTimeout(function(){if(!ready)show('Still loading…',
   'The 3D engine is taking long. If this stays, open the file in <b>Chrome</b> (⋮ menu → Open in Chrome).',true);},20000);
