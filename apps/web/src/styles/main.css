@@ -1143,3 +1143,16 @@ body.noRod:not(.driving) #jumpBtn small{font-size:11px;color:#422006}
 @media (orientation:landscape) and (max-height:520px){
  .charCard{padding:5px 3px}.charCard i{width:32px;height:32px}.charCard span{font-size:9px}
  .charGrid{gap:6px}.charStyleHead{margin:7px 0 4px}}
+
+/* ProximityPrompt Roblox (24 Dec, ported to live apps/web client):
+   kartu gelap membulat nempel di mesh toko (left/top diproyeksikan
+   placeInteractPrompt tiap frame), keycap E berborder putih, nama
+   tempat kecil di atas aksi tebal. E / klik membuka panel yang sama.
+   Bukan pill pojok kanan bawah lagi. */
+#interactBtn.on{display:flex;align-items:center;gap:14px}
+.keycapE{display:inline-flex;flex:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.06);color:#fff;font-size:17px;font-weight:700;border:2px solid rgba(255,255,255,.88);box-shadow:none}
+#interactBtn{cursor:pointer!important;background:rgba(13,16,20,.78)!important;color:#fff!important;border:1px solid rgba(255,255,255,.09);border-radius:14px!important;padding:12px 20px 12px 14px!important;box-shadow:0 10px 32px rgba(0,0,0,.45)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);left:50%;right:auto!important;top:57%;bottom:auto!important;transform:translate(-50%,-50%);text-align:left;font-family:inherit;max-width:78vw;z-index:8}
+#interactBtn:active{transform:translate(-50%,-50%) scale(.96)}
+.pcPromptText{display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.pcPromptTitle{font-size:12.5px;font-weight:600;color:#c3c9d1;letter-spacing:.01em;white-space:nowrap}
+.pcPromptAction{font-size:17px;font-weight:800;color:#fff;white-space:nowrap}
