@@ -13,6 +13,7 @@ import { playerRoutes } from "./routes/players.js";
 import { economyRoutes } from "./routes/economy.js";
 import { walletRoutes } from "./routes/wallet.js";
 import { createHub, wsGateway } from "./ws/gateway.js";
+import { LegacyHub, legacyRoutes } from "./ws/legacy.js";
 import { registerStaticWeb } from "./plugins/static-web.js";
 
 /** Bangun instance Fastify tanpa listen — gampang dites (app.inject). */
@@ -33,7 +34,10 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
   await app.register(async (instance) => playerRoutes(instance, ctx));
   await app.register(async (instance) => economyRoutes(instance, ctx));
   await app.register(async (instance) => walletRoutes(instance, ctx));
-  await app.register(async (instance) => wsGateway(instance, ctx, clients as never));
+  // Presence bundle lama + menu server list (room per server).
+  const legacy = new LegacyHub(Math.max(1, Math.floor(env.maxPlayers / 2)));
+  await app.register(async (instance) => legacyRoutes(instance, legacy));
+  await app.register(async (instance) => wsGateway(instance, ctx, clients as never, legacy));
   // Web build same-origin (deploy satu service, mis. Render free).
   // Tidak ada dist = API-only seperti sebelumnya, bukan error.
   registerStaticWeb(app, env.webDistPath);
