@@ -15,9 +15,6 @@ input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:d
 img,svg{-webkit-user-drag:none;user-drag:none}
 button{touch-action:manipulation}
 #actionBtn,#jumpBtn,#joy{touch-action:none}
-#fsBtn{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(168px + env(safe-area-inset-bottom));z-index:9;width:42px;height:42px;border-radius:50%;display:none;align-items:center;justify-content:center;color:#fff;background:rgba(10,40,60,.45);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer}
-#fsBtn svg{width:19px;height:19px}
-@media(pointer:coarse){body.playing:not(.isFullscreen) #fsBtn{display:flex}}
 html,body{margin:0;height:100%;overflow:hidden;background:#06283d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#eaf7ff}
 #game{position:fixed;inset:0}canvas{display:block;touch-action:none}
 .glass{background:rgba(4,32,52,.72);border:1px solid rgba(140,220,255,.35);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
@@ -968,16 +965,13 @@ body.aqView #chatWrap{display:none}
    to re-blur every HUD element every frame. Same glass look via a
    slightly deeper gradient, zero blur during play/menu/creator. */
 #profileCard,#questCard,#hudBtns .iconBtn,#hotbar,#prompt,#toast,#joy,
-#jumpBtn,#chatBubble,#chatPanel,#fsBtn,.pill,.iconBtn,#startScreen .card,
+#jumpBtn,#chatBubble,#chatPanel,.pill,.iconBtn,#startScreen .card,
 #creatorScreen,.creatorCard,.glass{
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #profileCard,#questCard,#hudBtns .iconBtn,#chatBubble{
  background:linear-gradient(165deg,rgba(38,84,112,.88),rgba(6,36,56,.9))!important}
 #hotbar{background:rgba(3,24,40,.82)!important}
 #prompt,#toast{background:rgba(4,32,52,.88)!important}
-#fsBtn{width:auto;height:42px;border-radius:999px;padding:0 16px;gap:7px;
- font:inherit;font-weight:850;font-size:13px;background:rgba(6,36,56,.85)}
-#fsBtn span{display:inline}
 /* character creation: its own clean full screen, not stacked on START */
 #creatorScreen{background:radial-gradient(120% 90% at 78% 8%,rgba(255,214,140,.5),rgba(255,214,140,0) 46%),
  linear-gradient(180deg,#7ec8f7 0%,#bfe9f7 42%,#2e9db8 72%,#0b5f7a 100%)!important;
@@ -1013,7 +1007,6 @@ body.aqView #chatWrap{display:none}
 #startScreen .card::-webkit-scrollbar{display:none}
 #startScreen .btn.primary,#seasonBtn{flex:none}
 #startScreen .btn.primary{line-height:1.25}
-@media(pointer:coarse){body:not(.isFullscreen) #fsBtn{display:flex}}
 @media(orientation:landscape) and (max-height:520px){
  #startScreen .card{padding:10px 22px calc(8px + env(safe-area-inset-bottom));justify-content:flex-start}
  #startScreen h1{font-size:30px}
@@ -1729,3 +1722,262 @@ body.shForceRotate #startScreen .stats{padding:2px 0}
 body.shForceRotate #betaCountdown{font-size:11px;margin-top:2px}
 body.shForceRotate #betaEarly{display:none}
 body.shForceRotate #startScreen .shMenuFoot{display:none}
+/* ===== Antislop in-game pass (24 Dec) =====
+   Direction: deep-sea solid panels + amber as the one focal accent
+   (primary action / selected state), because HUD sits over a bright
+   3D scene and needs contrast first, decoration second. Glass blur
+   and stacked gradients removed from in-game surfaces (perf block
+   already killed most blur; this finishes the job and flattens the
+   gradients). Radius scale: 12 controls, 16 HUD panels, 20 modal
+   sheet, 999 only true pills and thumb circles. Scoped to in-game
+   UI: start menu, wallet/season gate, boot and inventoryModal are
+   deliberately untouched (other owners). */
+#profileCard,#questCard,#hudBtns .iconBtn,#chatBubble{
+ background:rgba(6,32,50,.92)!important;border:1px solid rgba(140,220,255,.28)!important;
+ box-shadow:0 8px 24px rgba(2,12,22,.34);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#profileCard{min-height:56px}
+#questCard{min-height:44px;border-radius:16px}
+#hudBtns{gap:6px!important}
+#hudBtns .iconBtn{width:44px!important;height:44px!important}
+#hotbar{background:rgba(5,28,44,.94)!important;border:1px solid rgba(140,220,255,.28)!important;
+ border-radius:16px!important;box-shadow:0 10px 28px rgba(2,12,22,.38);
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.slot{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important}
+.slot.sel{background:rgba(245,184,76,.18)!important;border-color:#f5b84c!important;box-shadow:inset 0 0 0 1px #f5b84c!important}
+#prompt,#toast{background:rgba(5,28,44,.94)!important;border:1px solid rgba(140,220,255,.3);
+ box-shadow:0 8px 24px rgba(2,12,22,.36);font-weight:700;color:#f4fbff;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#fishCue{background:rgba(5,28,44,.92);border:1px solid rgba(140,220,255,.3);box-shadow:0 8px 24px rgba(2,12,22,.36);text-shadow:none}
+#raceHud{background:rgba(5,28,44,.94);box-shadow:0 8px 24px rgba(2,12,22,.36)}
+#pcHint{background:rgba(5,28,44,.92);border:1px solid rgba(140,220,255,.26);border-radius:14px;
+ box-shadow:0 8px 24px rgba(2,12,22,.34);backdrop-filter:none;-webkit-backdrop-filter:none}
+#meterWrap{background:rgba(5,28,44,.94)!important;border:1px solid rgba(140,220,255,.28)!important;
+ border-radius:16px!important;box-shadow:0 10px 28px rgba(2,12,22,.38);
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#jumpBtn{background:rgba(6,32,50,.92)!important;border:1px solid rgba(140,220,255,.32)!important;
+ box-shadow:0 8px 24px rgba(2,12,22,.36);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#cancelBtn{background:#b91c1c;border-color:rgba(255,255,255,.45);box-shadow:0 8px 24px rgba(2,12,22,.36)}
+#cancelBtn .uicon{width:20px;height:20px}
+#actionBtn{box-shadow:0 10px 26px rgba(238,154,46,.38)!important}
+#actionBtn.hook{box-shadow:0 10px 26px rgba(217,45,32,.42)!important}
+#interactBtn{background:rgba(6,30,46,.96)!important;border:1px solid rgba(140,220,255,.3);
+ box-shadow:0 10px 28px rgba(2,12,22,.42)!important;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:56px}
+.keycapE{width:44px;height:44px;border-radius:12px}
+#joy{background:rgba(6,32,50,.55)!important;border:1.5px solid rgba(140,220,255,.4);
+ box-shadow:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#joyKnob{background:#e8f4fb!important;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(2,12,22,.42)}
+#driveUI button{box-shadow:0 8px 24px rgba(2,12,22,.38)}
+#steerLBtn,#steerRBtn{background:#0a344e}
+#brakeBtn{background:#b91c1c}
+#gasBtn{background:#f2b04a}
+#chatPanel{background:rgba(5,28,44,.97);border:1px solid rgba(140,220,255,.28);border-radius:16px;
+ box-shadow:0 14px 36px rgba(2,12,22,.44);backdrop-filter:none;-webkit-backdrop-filter:none}
+#chatHead{align-items:center}
+#chatClose{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;padding:0}
+#chatClose .uicon{width:18px;height:18px}
+#chatInput{min-height:44px;border-radius:12px;background:rgba(3,24,40,.7);border:1px solid rgba(140,220,255,.3);
+ font-size:16px;padding:10px 12px}
+#chatSend{min-height:44px;border-radius:12px;background:#f2b04a;box-shadow:none}
+.modal:not(#inventoryModal):not(#catchModal):not(#mapModal):not(#aquariumModal){
+ background:rgba(2,18,30,.74);backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal:not(#inventoryModal):not(#mapModal) .sheet{
+ background:rgba(6,34,52,.98);border:1px solid rgba(140,220,255,.28);border-radius:20px;
+ box-shadow:0 18px 44px rgba(0,0,0,.44);backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal:not(#inventoryModal) .sheet h2{text-align:left;font-size:22px;line-height:1.2;margin:4px 0 12px;padding-right:54px;color:#f4fbff}
+.modal:not(#inventoryModal) .setH{text-align:left;font-size:15px;margin:20px 0 8px;color:#f4fbff}
+.modal:not(#inventoryModal) .closeX{width:44px;height:44px;background:rgba(255,255,255,.08);
+ border:1px solid rgba(140,220,255,.26);border-radius:50%}
+.modal:not(#inventoryModal) .foot{color:#b9dcee}
+.modal:not(#inventoryModal) .row,.modal:not(#inventoryModal) .lbRow{
+ background:rgba(255,255,255,.05);border:1px solid rgba(140,220,255,.16);border-radius:14px;box-shadow:none}
+.modal:not(#inventoryModal) .row small,.modal:not(#inventoryModal) .waterOpt small{color:#c4e3f2}
+.modal:not(#inventoryModal) .btn{border-radius:14px;background:rgba(255,255,255,.08);
+ border:1px solid rgba(140,220,255,.3);color:#f4fbff;box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none;min-height:48px}
+.modal:not(#inventoryModal) .btn.primary{background:#f2b04a;border-color:rgba(255,255,255,.45);
+ color:#2b1a02;box-shadow:0 8px 22px rgba(238,154,46,.3)}
+.modal:not(#inventoryModal) .buy{min-height:44px;border-radius:12px;background:#f2b04a;box-shadow:none}
+.modal:not(#inventoryModal) .buy:disabled{cursor:not-allowed}
+.modal:not(#inventoryModal) .gfxOpt{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.06);
+ border:1px solid rgba(140,220,255,.24)}
+.modal:not(#inventoryModal) .gfxOpt .uicon{width:18px;height:18px;flex:none}
+.modal:not(#inventoryModal) .gfxOpt.on,.modal:not(#inventoryModal) .waterOpt.on{
+ background:rgba(245,184,76,.18);border-color:#f5b84c;color:#f4fbff;
+ box-shadow:inset 0 0 0 1px #f5b84c;font-weight:850}
+.modal:not(#inventoryModal) .waterOpt{border-width:1px;border-radius:14px;background:rgba(255,255,255,.05);min-height:44px}
+.modal:not(#inventoryModal) .waterOpt .sw{border-radius:10px}
+#volumeSlider{height:44px;cursor:pointer}
+#npcLine{color:#cfe9f7}
+#npcLine b{color:#f5b84c}
+.dexHead,.exPanel{background:rgba(255,255,255,.05);border:1px solid rgba(140,220,255,.18);border-radius:14px}
+.dexCard{border-radius:14px}
+.dexCard.found{background:rgba(255,255,255,.08)}
+#catchValue{background:rgba(20,83,45,.88);box-shadow:none}
+#catchShow{width:min(330px,88vw);margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:9px}
+#catchShow .uicon,#showcaseShot .uicon{width:19px;height:19px;flex:none}
+#sleepFade .moon{font-size:0;line-height:0;color:#f5b84c}
+#sleepFade .moon .uicon{width:64px;height:64px;margin:0 auto}
+#showcaseBar{position:fixed;left:50%;transform:translateX(-50%);
+ bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;text-align:center;
+ background:rgba(5,28,44,.96);border:1px solid rgba(140,220,255,.3);border-radius:16px;
+ padding:12px 14px;color:#f4fbff;box-shadow:0 14px 36px rgba(2,12,22,.44);max-width:94vw}
+#showcaseLabel{font-weight:850;margin-bottom:10px}
+#showcaseBar .btn{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;margin:0;padding:10px 18px;border-radius:14px;font-size:16px;box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+#showcaseBar .btn.primary{background:#f2b04a;color:#2b1a02}
+#showcaseDone{margin-left:8px;background:rgba(255,255,255,.08);border:1px solid rgba(140,220,255,.3);color:#f4fbff}
+.neonClose{min-width:44px;min-height:44px}
+.neonTag{min-height:44px;display:inline-flex;align-items:center}
+.neonChip{min-height:44px}
+#hud button,.modal:not(#inventoryModal) button,#chatWrap button,#driveUI button,
+#actionWrap button,#hotbar button,#jumpBtn,#cancelBtn,#interactBtn,#showcaseBar button,
+#questCard{cursor:pointer}
+#hud button:focus-visible,.modal:not(#inventoryModal) button:focus-visible,
+#chatWrap button:focus-visible,#driveUI button:focus-visible,#actionWrap button:focus-visible,
+#hotbar button:focus-visible,#jumpBtn:focus-visible,#cancelBtn:focus-visible,
+#interactBtn:focus-visible,#showcaseBar button:focus-visible,#questCard:focus-visible,
+#profileCard:focus-visible,#chatInput:focus-visible,.exRow input:focus-visible,
+#volumeSlider:focus-visible{outline:2px solid #f5b84c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+ #actionBtn.hook,#catchCard.tier-Epic #catchFishWrap::before,
+ #catchCard.tier-Legendary #catchFishWrap::before,
+ #catchCard.tier-Boss #catchFishWrap::before{animation:none}
+ #prompt,#toast,#chatPanel,#sleepFade{transition:none}}
+
+/* ===== Antislop in-game pass 2 (25 Dec, dul: semua card + notifikasi) =====
+   Same direction as pass 1, now covering the surfaces pass 1 excluded:
+   inventory, character creator, catch card, aquarium sheet, level-up,
+   event/race banners, leaderboard rows, exchange panel. One solid
+   deep-sea panel, amber only for primary/selected, radius 12/16/20,
+   every tap target >=44px. Start menu, connect wallet, season gate
+   and boot/loading untouched. */
+/* player card + quest card: names truncate instead of pushing HUD */
+#profileName,#questCard small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+#profileCard:focus-visible{outline:2px solid #f5b84c;outline-offset:2px}
+#questCard b{color:#f5b84c}
+/* notifications share one slot under the server pill, never stack */
+#toast,#prompt{max-width:min(560px,92vw);text-align:center;line-height:1.35;
+ padding:10px 16px;border-radius:14px}
+#eventBanner{background:rgba(5,28,44,.94);border:1px solid rgba(140,220,255,.3);
+ border-radius:14px;padding:9px 16px;box-shadow:0 8px 24px rgba(2,12,22,.36)}
+#eventBanner.bossOn{background:#7c2d12;border-color:#f5b84c;color:#fff7e0;box-shadow:0 8px 24px rgba(2,12,22,.4)}
+#raceHud{border:1px solid rgba(245,184,76,.7);border-radius:14px;color:#fde68a}
+#fishCue{border-radius:12px;padding:7px 13px}
+#fishCue.warn{background:#7f1d1d;border-color:#fca5a5;color:#fee2e2}
+/* inventory: same sheet language as every other modal */
+#inventoryModal{background:rgba(2,18,30,.74);backdrop-filter:none;-webkit-backdrop-filter:none}
+#inventoryModal .sheet{background:rgba(6,34,52,.98);border:1px solid rgba(140,220,255,.28);
+ border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.44);backdrop-filter:none;-webkit-backdrop-filter:none}
+#inventoryModal .sheet h2{text-align:left;font-size:22px;margin:4px 0 12px;padding-right:54px;color:#f4fbff}
+#inventoryModal .setH{text-align:left;font-size:15px;margin:20px 0 8px;color:#f4fbff}
+#inventoryModal .closeX{width:44px;height:44px;background:rgba(255,255,255,.08);
+ border:1px solid rgba(140,220,255,.26);border-radius:50%;cursor:pointer}
+#inventoryModal .foot{color:#b9dcee}
+#inventoryModal .gfxOpt{min-height:44px;border-radius:12px;background:rgba(255,255,255,.06);
+ border:1px solid rgba(140,220,255,.24);color:#f4fbff;cursor:pointer}
+#inventoryModal .gfxOpt.on{background:rgba(245,184,76,.18);border-color:#f5b84c;
+ box-shadow:inset 0 0 0 1px #f5b84c;font-weight:850}
+#inventoryModal #invMoreBtn{min-height:44px;padding:10px 18px}
+.hbSlot,.invBox{background:rgba(255,255,255,.05);border:1px solid rgba(140,220,255,.18);border-radius:14px}
+.hbSlot.pick,.invBox.dropTarget,.hbSlot.dropTarget{border-color:#f5b84c;box-shadow:inset 0 0 0 1px #f5b84c}
+.dragItem span{color:#c4e3f2}
+.dragItem.sel{background:rgba(245,184,76,.16);box-shadow:inset 0 0 0 1px #f5b84c}
+#invSummary{color:#c4e3f2;font-weight:700}
+/* character creator */
+.creatorCard{background:rgba(6,34,52,.98)!important;border:1px solid rgba(140,220,255,.28);
+ border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.44);backdrop-filter:none;-webkit-backdrop-filter:none}
+.creatorHead h2{color:#f4fbff}.creatorHead p{color:#c4e3f2}
+#creatorName{min-height:48px;border-radius:12px;background:rgba(3,24,40,.7);
+ border:1px solid rgba(140,220,255,.3);color:#f4fbff}
+#creatorName:focus{outline:2px solid #f5b84c;outline-offset:1px}
+.charCard{border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(140,220,255,.2);min-height:64px}
+.charCard.on{border-color:#f5b84c;background:rgba(245,184,76,.16);box-shadow:inset 0 0 0 1px #f5b84c}
+.swatch{width:44px;height:44px}
+.swatch.on{border-color:#f5b84c;box-shadow:0 0 0 2px rgba(245,184,76,.55)}
+.hatOpt,.presetOpt{min-height:44px;border-radius:12px;background:rgba(255,255,255,.06);
+ border:1px solid rgba(140,220,255,.22)}
+.hatOpt.on{border-color:#f5b84c;background:rgba(245,184,76,.16)}
+.creatorBtns .btn{min-height:48px;border-radius:14px;background:rgba(255,255,255,.08);
+ border:1px solid rgba(140,220,255,.3);color:#f4fbff;box-shadow:none;cursor:pointer}
+.creatorBtns .btn.primary{background:#f2b04a;color:#2b1a02;border-color:rgba(255,255,255,.45)}
+#nameStatus .sug{min-height:44px;border-radius:12px;border-color:rgba(245,184,76,.7);
+ background:rgba(245,184,76,.14);color:#f4fbff;cursor:pointer}
+/* catch card: stats on one solid strip, buttons full tap height */
+#catchStats{background:rgba(5,28,44,.92);border:1px solid rgba(140,220,255,.26);
+ border-radius:16px;padding:12px 16px;box-shadow:0 10px 28px rgba(2,12,22,.38)}
+#catchValue{border-radius:14px;border-color:rgba(74,222,128,.5)}
+#catchShow,#catchOk{min-height:52px;border-radius:14px;cursor:pointer}
+#catchShow{background:#f2b04a;color:#2b1a02;border:1px solid rgba(255,255,255,.45);
+ box-shadow:0 8px 22px rgba(238,154,46,.3)}
+#catchOk{background:rgba(5,28,44,.94);border:1px solid rgba(140,220,255,.35);color:#f4fbff;box-shadow:none}
+.rarity{border-radius:8px;letter-spacing:.08em}
+/* aquarium sheet */
+#aquariumModal .aqSheet{background:rgba(6,34,52,.98);border:1px solid rgba(140,220,255,.28);
+ border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.44);backdrop-filter:none;-webkit-backdrop-filter:none}
+#aquariumModal .sheet h2{text-align:left;font-size:22px;padding-right:54px;color:#f4fbff}
+#aquariumModal .closeX{width:44px;height:44px;background:rgba(255,255,255,.08);
+ border:1px solid rgba(140,220,255,.26);border-radius:50%;cursor:pointer}
+.aqHint{color:#c4e3f2}
+/* level-up card: flat amber edge, no glow stack */
+.luCard{background:rgba(6,34,52,.98);border:1px solid #f5b84c;border-radius:20px;
+ box-shadow:0 18px 44px rgba(0,0,0,.46)}
+.luCard h2{color:#f5b84c;letter-spacing:.02em}
+.luCard p{color:#c4e3f2}
+/* leaderboard + exchange + dex rows */
+.lbRow.me{border-color:#f5b84c;background:rgba(245,184,76,.14)}
+.exPanel{background:rgba(255,255,255,.05);border:1px solid rgba(140,220,255,.18);border-radius:14px}
+.exRow input{min-height:44px;border-radius:12px;background:rgba(3,24,40,.7);
+ border:1px solid rgba(140,220,255,.3);color:#f4fbff;padding:10px 12px;font:inherit}
+.dexCard{background:rgba(255,255,255,.05);border:1px solid rgba(140,220,255,.16)}
+.dexBar{background:rgba(255,255,255,.14)}
+.dexBar i{background:#39d3c0}
+/* shop/quest/warung/spot rows: price + buy stay readable, buy >=44 */
+.modal .row .buy{min-height:44px}
+.modal .row small{color:#c4e3f2}
+/* chat: sender amber only for others, own teal, system muted */
+.chatMsg b{color:#f5b84c}.chatMsg.me b{color:#39d3c0}.chatMsg.sys{color:#a9cbdd}
+#chatBubble{width:52px;height:52px;cursor:pointer}
+#chatBubble:focus-visible,#dailyBtn:focus-visible{outline:2px solid #f5b84c;outline-offset:2px}
+/* sleep + showcase */
+#sleepFade{background:rgba(2,18,30,.92)}
+#showcaseBar .btn{min-height:48px}
+/* hotbar slots keep 44px tap even in compact landscape */
+.slot{min-width:44px;min-height:44px}
+#hudBtns .iconBtn{min-width:44px;min-height:44px}
+@media (orientation:landscape) and (max-height:520px){
+ #profileCard{min-height:48px;padding:4px 12px 4px 4px}
+ #avatarCanvas{width:40px;height:40px}
+ #questCard{padding:5px 12px 5px 9px}
+ #toast,#prompt{top:calc(58px + env(safe-area-inset-top))!important;font-size:12.5px;padding:8px 14px}
+ .creatorCard{padding:12px 16px}
+ #catchStats{padding:8px 12px}
+ .sheet{max-height:94dvh}
+}
+@media (prefers-reduced-motion:reduce){
+ .luCard,#catchConfetti i{animation:none}
+ #toast,#prompt,#eventBanner,#raceHud{transition:none}}
+/* modal open: notifications + server pill step aside, no title collision */
+body:has(.modal.on) #toast,body:has(.modal.on) #prompt,
+body:has(.modal.on) #shServerBtn,body:has(#dailyModal.on) #shServerBtn,
+body:has(#npcDialog.on) #toast{opacity:0!important;pointer-events:none!important}
+body:has(.modal.on) #tutorialHud,body:has(.modal.on) #dailyBtn,
+body:has(#dailyModal.on) #tutorialHud{display:none!important}
+/* forced rotate replaces the rotate prompt entirely (dul: paksa rotasi) */
+body.shForceRotate #rotatePrompt{display:none!important}
+.rotateCard{background:rgba(6,34,52,.98);border:1px solid rgba(140,220,255,.28);
+ border-radius:20px;padding:28px 24px;box-shadow:0 18px 44px rgba(0,0,0,.44)}
+#rotateContinue{min-height:52px;border-radius:14px;background:#f2b04a;color:#2b1a02;
+ border:1px solid rgba(255,255,255,.45);font-weight:900;padding:13px 26px;cursor:pointer;margin-top:16px}
+@media (orientation:landscape) and (max-height:520px){
+ #catchModal{padding:6px}
+ #catchFishWrap{height:76px!important}
+ #catchName{font-size:24px!important}
+ #catchValue{margin-top:6px;padding:6px 12px}
+ #catchValue b{font-size:20px}
+ #catchStats{margin:8px auto;padding:8px 12px}
+ #catchStats b{font-size:17px}
+ #catchShow,#catchOk{min-height:44px;padding:9px 22px!important;font-size:15px!important}
+ #catchShow{margin-top:8px}
+}
