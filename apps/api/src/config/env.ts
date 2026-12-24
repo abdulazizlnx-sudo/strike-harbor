@@ -113,7 +113,14 @@ export function loadEnv(overrides: Partial<Env> = {}): Env {
       // tidak ada file .env di kandidat ini — lanjut kandidat berikut
     }
   }
-  const rawDb = process.env.DATABASE_URL ?? "data/strike-harbor.db";
+  // Railway: filesystem container ephemeral, DB hanya awet di volume.
+  // Bila volume terpasang (RAILWAY_VOLUME_MOUNT_PATH disuntik Railway)
+  // dan DATABASE_URL tidak diset eksplisit, simpan DB di volume supaya
+  // entry pass + progres selamat dari redeploy/restart. DATABASE_URL
+  // eksplisit tetap dihormati apa adanya.
+  const volumeMount = (process.env.RAILWAY_VOLUME_MOUNT_PATH ?? "").trim().replace(/\/+$/, "");
+  const rawDb = process.env.DATABASE_URL
+    ?? (volumeMount ? `${volumeMount}/strike-harbor.db` : "data/strike-harbor.db");
   return {
     port: parsePort(process.env.PORT),
     host: process.env.HOST ?? "0.0.0.0",

@@ -222,8 +222,22 @@ export async function walletRoutes(app: FastifyInstance, ctx: Ctx): Promise<void
       return fail(reply, 400, "INVALID_TX_HASH", "Invalid tx hash");
     }
     const existing = ctx.db.getEntryPaymentByTx(txHash);
+    if (existing
+      && String(existing.wallet_address).toLowerCase() !== player.wallet_address.toLowerCase()) {
+      return fail(reply, 409, "TX_TAKEN", "Tx hash was already used by another wallet");
+    }
+    if (existing && existing.status === "verified") {
+      // Pass sudah verified untuk wallet ini: refresh/redeploy/browser
+      // lain tidak boleh memicu verifikasi ulang yang bisa menimpa paid.
+      if (existing.player_id !== player.id) ctx.db.claimEntryPayment(txHash, player.id);
+      const updated = ctx.db.getPlayer(player.id)!;
+      return ok(reply, {
+        verdict: "verified", reason: null,
+        entry: entryStatus(ctx.env, ctx.db, updated),
+      });
+    }
     if (existing && existing.player_id !== player.id) {
-      return fail(reply, 409, "TX_TAKEN", "Tx hash was already used by another account");
+      ctx.db.claimEntryPayment(txHash, player.id);
     }
     if (!existing) {
       ctx.db.createEntryPayment(player.id, player.wallet_address, txHash, ctx.env.entrySeason);

@@ -15,6 +15,12 @@ async function main(): Promise<void> {
     + (env.ownerWallets.length ? ` (${env.ownerWallets.map(mask).join(", ")})` : "")
     + ` recipient=${env.entryRecipient ? mask(env.entryRecipient) : "(empty)"} `
     + `chain=${env.entryChainId ?? "(empty)"}`);
+  app.log.info(`database=${env.databasePath}`
+    + (process.env.RAILWAY_VOLUME_MOUNT_PATH
+      ? ` (Railway volume ${process.env.RAILWAY_VOLUME_MOUNT_PATH})`
+      : process.env.RAILWAY_PUBLIC_DOMAIN
+        ? " (WARNING: Railway without volume = ephemeral, entry/progress lost on redeploy)"
+        : ""));
   if (env.entryGateEnabled && env.ownerWallets.length === 0) {
     app.log.warn(
       "ENTRY GATE IS ACTIVE but OWNER_WALLETS is empty: the owner will be treated as "

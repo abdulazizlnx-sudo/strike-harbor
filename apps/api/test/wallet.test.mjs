@@ -402,3 +402,64 @@ test("sumber harga mati: 503 PRICE_UNAVAILABLE jujur; dengan ENTRY_MIN_WEI jadi 
     assert.equal(q.json.data.quote.ethUsdPrice, null);
   } finally { await withFallback.app.close(); dead.srv.close(); }
 });
+
+test("entry pass melekat wallet: sesi/akun baru wallet sama tetap paid, wallet lain unpaid", async () => {
+  const recipient = addressOf(9);
+  const goodTx = "0x" + "99".repeat(32);
+  const rpc = await mockRpcServer(new Map([
+    [goodTx, { from: PLAYER, to: recipient, valueWei: 2_000_000_000_000_000n }],
+  ]), 0x1234);
+  const { app, call, guest, link } = await startApp({
+    entryGateEnabled: true, ownerWallets: [OWNER1, OWNER2],
+    entryRpcUrl: rpc.url, entryChainId: 0x1234, entryRecipient: recipient,
+    entryMinWei: "1000000000000000",
+  });
+  try {
+    const first = await guest("PassPertama");
+    await link(first.token, 3);
+    const paid = await call("POST", "/entry/payment", { txHash: goodTx }, first.token);
+    assert.equal(paid.json.data.entry.status, "paid", JSON.stringify(paid.json));
+
+    // Simulasi browser wallet kehilangan sesi + akun dibuat ulang:
+    // unlink, akun guest baru, link wallet yang sama -> tetap paid
+    // tanpa bayar lagi (pass dicari per wallet_address).
+    await call("POST", "/auth/wallet/unlink", {}, first.token);
+    const second = await guest("PassKedua");
+    const relinked = await link(second.token, 3);
+    assert.equal(relinked.json.data.entry.status, "paid", JSON.stringify(relinked.json));
+    assert.equal(relinked.json.data.entry.canPlay, true);
+    const status = await call("GET", "/entry/status", null, second.token);
+    assert.equal(status.json.data.entry.status, "paid");
+
+    // Resubmit tx verified yang sama dari wallet sama = verified, bukan error.
+    const again = await call("POST", "/entry/payment", { txHash: goodTx }, second.token);
+    assert.equal(again.json.data.verdict, "verified");
+    assert.equal(again.json.data.entry.status, "paid");
+
+    // Wallet berbeda tetap unpaid dan tidak bisa klaim tx orang.
+    const other = await guest("PassLain");
+    const otherLink = await link(other.token, 4);
+    assert.equal(otherLink.json.data.entry.status, "unpaid");
+    assert.equal(otherLink.json.data.entry.canPlay, false);
+    const stolen = await call("POST", "/entry/payment", { txHash: goodTx }, other.token);
+    assert.equal(stolen.status, 409);
+    assert.equal(stolen.json.error.code, "TX_TAKEN");
+  } finally { await app.close(); rpc.srv.close(); }
+});
+
+test("DATABASE_URL kosong + RAILWAY_VOLUME_MOUNT_PATH = DB di volume", () => {
+  const prevDb = process.env.DATABASE_URL;
+  const prevVol = process.env.RAILWAY_VOLUME_MOUNT_PATH;
+  try {
+    delete process.env.DATABASE_URL;
+    process.env.RAILWAY_VOLUME_MOUNT_PATH = "/data";
+    assert.equal(loadEnv().databasePath, "/data/strike-harbor.db");
+    process.env.DATABASE_URL = "file:/custom/x.db";
+    assert.equal(loadEnv().databasePath, "/custom/x.db");
+  } finally {
+    if (prevDb === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = prevDb;
+    if (prevVol === undefined) delete process.env.RAILWAY_VOLUME_MOUNT_PATH;
+    else process.env.RAILWAY_VOLUME_MOUNT_PATH = prevVol;
+  }
+});

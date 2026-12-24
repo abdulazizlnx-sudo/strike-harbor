@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS entry_payments (
   created_at TEXT NOT NULL, verified_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_entry_player ON entry_payments(player_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_entry_wallet ON entry_payments(wallet_address, season, status);
 CREATE TABLE IF NOT EXISTS entry_quotes (
   id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id),
   season TEXT NOT NULL, price_usd TEXT NOT NULL, eth_usd_price TEXT,
@@ -246,6 +247,26 @@ export class GameDb {
     return (this.db.prepare(`SELECT * FROM entry_payments WHERE player_id=? AND season=?
       ORDER BY created_at DESC LIMIT 1`).get(playerId, season) as Record<string, unknown> | undefined) ?? null;
   }
+  /** Entry pass melekat ke WALLET, bukan sesi/player row: browser
+   *  wallet yang kehilangan localStorage, akun yang dibuat ulang, atau
+   *  login dari browser lain tetap paid selama wallet sama. */
+  latestEntryPaymentForWallet(address: string, season: string): Record<string, unknown> | null {
+    return (this.db.prepare(`SELECT * FROM entry_payments
+      WHERE lower(wallet_address)=lower(?) AND season=?
+      ORDER BY created_at DESC LIMIT 1`).get(address, season) as Record<string, unknown> | undefined) ?? null;
+  }
+  hasVerifiedEntryPaymentForWallet(address: string, season: string): boolean {
+    const r = this.db.prepare(`SELECT COUNT(*) c FROM entry_payments
+      WHERE lower(wallet_address)=lower(?) AND season=? AND status='verified'`)
+      .get(address, season) as { c: number };
+    return r.c > 0;
+  }
+  /** Tx yang sama dari wallet yang sama boleh diklaim ulang ke player
+   *  row aktif (mis. akun lama hilang); wallet lain tetap ditolak route. */
+  claimEntryPayment(txHash: string, playerId: string): void {
+    this.db.prepare("UPDATE entry_payments SET player_id=? WHERE tx_hash=?")
+      .run(playerId, txHash);
+  }
   createEntryQuote(q: Omit<EntryQuoteRow, "id">): EntryQuoteRow {
     const id = randomUUID();
     this.db.prepare(`INSERT INTO entry_quotes(id,player_id,season,price_usd,eth_usd_price,
@@ -264,6 +285,22 @@ export class GameDb {
     const row = this.db.prepare(
       "SELECT * FROM entry_quotes WHERE player_id=? AND season=? AND created_at<=? AND expires_at>=? ORDER BY created_at DESC LIMIT 1",
     ).get(playerId, season, atIso, atIso) as EntryQuoteRow | undefined;
+    return row ?? null;
+  }
+  entryQuoteCoveringForWallet(address: string, season: string, atIso: string): EntryQuoteRow | null {
+    const row = this.db.prepare(
+      `SELECT q.* FROM entry_quotes q JOIN players p ON p.id=q.player_id
+       WHERE lower(p.wallet_address)=lower(?) AND q.season=? AND q.created_at<=? AND q.expires_at>=?
+       ORDER BY q.created_at DESC LIMIT 1`,
+    ).get(address, season, atIso, atIso) as EntryQuoteRow | undefined;
+    return row ?? null;
+  }
+  latestEntryQuoteForWallet(address: string, season: string): EntryQuoteRow | null {
+    const row = this.db.prepare(
+      `SELECT q.* FROM entry_quotes q JOIN players p ON p.id=q.player_id
+       WHERE lower(p.wallet_address)=lower(?) AND q.season=?
+       ORDER BY q.created_at DESC LIMIT 1`,
+    ).get(address, season) as EntryQuoteRow | undefined;
     return row ?? null;
   }
   latestEntryQuote(playerId: string, season: string): EntryQuoteRow | null {

@@ -51,11 +51,15 @@ export function paymentConfigured(env: Env): boolean {
 export function entryStatus(env: Env, db: GameDb, player: PlayerRow): EntryStatus {
   const walletAddress = player.wallet_address;
   const isOwner = isOwnerWallet(env, walletAddress);
-  const latest = db.latestEntryPayment(player.id, env.entrySeason);
+  const latest = walletAddress
+    ? db.latestEntryPaymentForWallet(walletAddress, env.entrySeason)
+    : db.latestEntryPayment(player.id, env.entrySeason);
   let status: EntryStatus["status"];
   if (!env.entryGateEnabled) status = "free_beta";
   else if (isOwner) status = "owner";
-  else if (db.hasVerifiedEntryPayment(player.id, env.entrySeason)) status = "paid";
+  else if (walletAddress
+    ? db.hasVerifiedEntryPaymentForWallet(walletAddress, env.entrySeason)
+    : db.hasVerifiedEntryPayment(player.id, env.entrySeason)) status = "paid";
   else if (latest?.status === "pending") status = "pending";
   else status = "unpaid";
   return {
@@ -266,7 +270,7 @@ export type PaymentVerdict =
  * Tanpa ketiganya: tidak ada ambang -> ditolak, minta quote baru.
  */
 function applicableThreshold(
-  env: Env, db: GameDb, playerId: string, blockTimeIso: string | null,
+  env: Env, db: GameDb, playerId: string, blockTimeIso: string | null, walletAddress?: string,
 ): { wei: bigint; detail: Record<string, unknown> } | null {
   const quoteDetail = (q: EntryQuoteRow, via: string) => ({
     via, quoteId: q.id, priceUsd: q.price_usd, ethUsdPrice: q.eth_usd_price,
@@ -279,12 +283,14 @@ function applicableThreshold(
   const blockPlus1s = blockTimeIso
     ? new Date(Date.parse(blockTimeIso) + 1000).toISOString() : null;
   if (blockPlus1s) {
-    const covering = db.entryQuoteCovering(playerId, env.entrySeason, blockPlus1s);
+    const covering = db.entryQuoteCovering(playerId, env.entrySeason, blockPlus1s)
+      ?? (walletAddress ? db.entryQuoteCoveringForWallet(walletAddress, env.entrySeason, blockPlus1s) : null);
     if (covering) {
       return { wei: BigInt(covering.amount_wei), detail: quoteDetail(covering, "quote_block_time") };
     }
   }
-  const latest = db.latestEntryQuote(playerId, env.entrySeason);
+  const latest = db.latestEntryQuote(playerId, env.entrySeason)
+    ?? (walletAddress ? db.latestEntryQuoteForWallet(walletAddress, env.entrySeason) : null);
   if (latest && latest.expires_at >= new Date().toISOString()
     && (!blockPlus1s || blockPlus1s >= latest.created_at)) {
     return { wei: BigInt(latest.amount_wei), detail: quoteDetail(latest, "quote_latest") };
@@ -341,7 +347,7 @@ export async function verifyEntryPayment(
         }
       } catch { /* abaikan, verifikasi tetap jalan tanpa waktu blok */ }
     }
-    const threshold = applicableThreshold(env, db, playerId, blockTimeIso);
+    const threshold = applicableThreshold(env, db, playerId, blockTimeIso, expectedFrom);
     if (!threshold) {
       return {
         outcome: "rejected",
