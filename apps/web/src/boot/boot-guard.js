@@ -57,41 +57,21 @@
    var pr=screen.orientation.lock('landscape');
    if(pr&&pr.catch)pr.catch(function(){});}}catch(e){}
  }
- function fsNotice(msg){
-  var n=document.getElementById('fsNotice');
-  if(!n){n=document.createElement('div');n.id='fsNotice';
-   n.setAttribute('role','status');document.body.appendChild(n);}
-  n.textContent=msg;n.className='on';
-  clearTimeout(n._t);n._t=setTimeout(function(){n.className='';},6000);
- }
- /* Wallet in-app browsers (Rabby/Bitget/MetaMask) often have no
-    fullscreen at all: requestFullscreen rejects or is missing, and
-    the webview stays portrait-locked, so the Fullscreen pill used to
-    do nothing. Fallback: portrait play mode — compact portrait HUD
-    (main.css body.shPortraitPlay), rotate prompt dismissed, and a
-    visible notice instead of a dead button. */
- function portraitPlay(on){
-  document.body.classList.toggle('shPortraitPlay',!!on);
-  if(on)document.body.classList.add('shRotateDismissed');
-  window.dispatchEvent(new Event('resize'));
- }
- window.__enterFullscreen=function(explicit){
+ /* Wallet in-app browsers (Rabby/Bitget/MetaMask) often reject
+    fullscreen and stay portrait-locked. No prompt, no portrait mode:
+    the force-rotate stage below turns the web itself landscape. */
+ window.__enterFullscreen=function(){
   fsWanted=true;
   return enterFullscreen().then(function(ok){
-   if(ok||fsOn()){lockLandscape();portraitPlay(false);return true;}
-   fsFailed=true;
-   if(explicit){
-    portraitPlay(true);
-    fsNotice('This wallet browser blocks fullscreen, so portrait mode is on. '+
-     'For landscape, open Strike Harbor in Chrome.');
-   }
+   if(ok||fsOn()){lockLandscape();return true;}
+   fsFailed=true; /* force-rotate stage already shows landscape */
    return false;
   });
  };
  function onFsChange(){
   var on=!!(document.fullscreenElement||document.webkitFullscreenElement);
   document.body.classList.toggle('isFullscreen',on);
-  if(on){fsWasOn=true;portraitPlay(false);lockLandscape();}
+  if(on){fsWasOn=true;lockLandscape();}
   else if(fsWasOn){fsWasOn=false;/* exited (keyboard/back/browser): keep
    fsWanted so the next tap during play re-enters fullscreen */}
   window.dispatchEvent(new Event('resize'));
@@ -112,7 +92,7 @@
   window.__enterFullscreen();window.__boot.queueStart();});
  var fsBtn=document.getElementById('fsBtn');
  if(fsBtn)fsBtn.addEventListener('click',function(){
-  fsFailed=false;window.__enterFullscreen(true);});
+  fsFailed=false;window.__enterFullscreen();});
  /* long-press: no text selection, copy/paste callout or context menu on
     game UI (hold CAST etc.) — text inputs keep normal behaviour */
  function isTextField(t){return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA');}
@@ -122,33 +102,83 @@
   if(!isTextField(e.target))e.preventDefault();});
  document.addEventListener('dragstart',function(e){
   if(!isTextField(e.target))e.preventDefault();});
- /* Rotate gate controller. Pure CSS (orientation:portrait) got stuck in
-    wallet in-app browsers (MetaMask/Bitget/Rabby): their webview stays
-    portrait-locked / reports stale dimensions even with the phone held
-    landscape, and desktop mode does not help. So decide in JS from every
-    signal available — any source saying width>height means landscape —
-    recheck on resize/orientation/visualViewport AND poll (locked webviews
-    may fire no event at all). CSS shows the prompt only while actually
-    playing (body.playing), so wallet connect / entry pass in portrait is
-    never blocked; a Continue button escapes a truly locked webview. */
- function shOrientation(){
-  var dims=[[window.innerWidth,window.innerHeight],
-            [document.documentElement.clientWidth,document.documentElement.clientHeight]];
-  if(window.visualViewport)dims.push([visualViewport.width,visualViewport.height]);
-  var landscape=dims.some(function(d){return d[0]>d[1];});
+ /* Force-rotate landscape (dul: "gausa minta rotate, langsung paksa
+    rotasi aja, webnya dipaksa rotase gausa suruh"). No prompt: when a
+    coarse-pointer viewport is portrait — incl. portrait-locked wallet
+    webviews (Rabby/Bitget/MetaMask) that reject fullscreen and
+    orientation.lock — rotate the whole body 90deg into a landscape
+    stage (main.css body.shForceRotate). Desktop / real landscape are
+    untouched; turning the phone to real landscape drops the stage.
+    Three remaps keep the game correct while rotated:
+    1. innerWidth/innerHeight swap, so the bundle renderer setSize,
+       camera aspect/FOV and interact-prompt projection use landscape.
+    2. Pointer clientX/Y (capture phase) map screen -> stage-local:
+       localX = screenY, localY = realW - screenX. Camera-drag deltas
+       and tap positions then read in landscape axes.
+    3. getBoundingClientRect returns stage-local rects, consistent
+       with (2) for joystick centre, map tap and drag ghost. */
+ var shRot={on:false,w:0,h:0};
+ function shRealDims(){
+  var w=document.documentElement.clientWidth,
+      h=document.documentElement.clientHeight;
+  if(window.visualViewport&&visualViewport.width&&visualViewport.height){
+   w=Math.round(visualViewport.width);h=Math.round(visualViewport.height);}
+  return [w,h];
+ }
+ try{
+  Object.defineProperty(window,'innerWidth',{configurable:true,
+   get:function(){var d=shRealDims();return shRot.on?d[1]:d[0];}});
+  Object.defineProperty(window,'innerHeight',{configurable:true,
+   get:function(){var d=shRealDims();return shRot.on?d[0]:d[1];}});
+ }catch(e){/* renderer keeps portrait size; CSS stage still rotates */}
+ var shOrigRect=Element.prototype.getBoundingClientRect;
+ Element.prototype.getBoundingClientRect=function(){
+  var r=shOrigRect.call(this);
+  if(!shRot.on)return r;
+  var left=r.top,top=shRot.w-r.right;
+  return {x:left,y:top,left:left,top:top,right:left+r.height,
+   bottom:top+r.width,width:r.height,height:r.width,
+   toJSON:function(){return this;}};
+ };
+ function shRemapPointer(e){
+  if(!shRot.on||e.__shMapped)return;
   try{
-   if(screen.orientation&&/landscape/.test(screen.orientation.type||''))landscape=true;
-   if(window.matchMedia&&matchMedia('(orientation: landscape)').matches&&
-      dims.some(function(d){return d[0]>=d[1];}))landscape=true;
-  }catch(e){}
-  var coarse=false;
+   var sx=e.clientX,sy=e.clientY;
+   Object.defineProperty(e,'clientX',{value:sy});
+   Object.defineProperty(e,'clientY',{value:shRot.w-sx});
+   Object.defineProperty(e,'pageX',{value:sy});
+   Object.defineProperty(e,'pageY',{value:shRot.w-sx});
+   e.__shMapped=true;
+   /* joystick reads getCoalescedEvents() — map those too */
+   if(e.getCoalescedEvents){
+    var coal=e.getCoalescedEvents().map(function(c){
+     shRemapPointer(c);return c;});
+    Object.defineProperty(e,'getCoalescedEvents',
+     {value:function(){return coal;}});
+   }
+  }catch(err){}
+ }
+ ['pointerdown','pointermove','pointerup','pointercancel',
+  'mousedown','mousemove','mouseup','click','dblclick'].forEach(function(t){
+  window.addEventListener(t,shRemapPointer,true);});
+ function shOrientation(){
+  var d=shRealDims(),w=d[0],h=d[1],coarse=false;
   try{coarse=!!(window.matchMedia&&(matchMedia('(pointer: coarse)').matches||
     matchMedia('(hover: none)').matches))||navigator.maxTouchPoints>0;}catch(e){}
-  var portrait=coarse&&!landscape;
+  var portrait=coarse&&h>w;
+  var changed=portrait!==shRot.on||w!==shRot.w||h!==shRot.h;
+  shRot.on=portrait;shRot.w=w;shRot.h=h;
   document.body.classList.toggle('shPortrait',portrait);
-  return {portrait:portrait,landscape:landscape,coarse:coarse,dims:dims};
+  document.body.classList.toggle('shForceRotate',portrait);
+  if(portrait){
+   document.body.style.setProperty('--shVW',w+'px');
+   document.body.style.setProperty('--shVH',h+'px');
+  }
+  if(changed)window.dispatchEvent(new Event('resize'));
+  return {portrait:portrait,landscape:!portrait,coarse:coarse,dims:[d]};
  }
  window.__shOrientation=shOrientation;
+ window.__shForceRotate=shRot;
  shOrientation();
  window.addEventListener('resize',shOrientation);
  window.addEventListener('orientationchange',function(){
@@ -158,16 +188,8 @@
  try{
   if(screen.orientation&&screen.orientation.addEventListener)
    screen.orientation.addEventListener('change',shOrientation);
-  if(window.matchMedia){
-   var mq=matchMedia('(orientation: portrait)');
-   if(mq.addEventListener)mq.addEventListener('change',shOrientation);
-   else if(mq.addListener)mq.addListener(shOrientation);
-  }
  }catch(e){}
  setInterval(shOrientation,700);
- var rc=document.getElementById('rotateContinue');
- if(rc)rc.addEventListener('click',function(){
-  document.body.classList.add('shRotateDismissed');});
  window.addEventListener('error',function(e){if(!ready)window.__boot.fail(e.message);});
  setTimeout(function(){if(!ready)show('Still loading…',
   'The 3D engine is taking long. If this stays, open the file in <b>Chrome</b> (⋮ menu → Open in Chrome).',true);},20000);
