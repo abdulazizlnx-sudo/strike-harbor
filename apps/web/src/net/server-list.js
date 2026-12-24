@@ -24,6 +24,16 @@ style.textContent = `
  font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(2,12,22,.34);
  display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 #shServerBtn svg{flex:none;color:#39d3c0}
+#shServerBtn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#shServerBtn:active{transform:translateX(-50%) scale(.96);background:rgba(245,184,76,.24)}
+/* Landscape phone: 7 icon buttons own the top-right, so the server
+   pill sits in the free centre-left gap instead of under them. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:980px){
+ #shServerBtn{left:calc(50% - 72px);padding:8px 13px;font-size:12.5px}
+ #shServerPanel{left:calc(50% - 72px);top:calc(env(safe-area-inset-top,0px) + 56px)}}
+body.shForceRotate #shServerBtn{left:calc(50% - 72px);top:8px;padding:8px 13px;font-size:12.5px}
+body.shForceRotate #shServerPanel{left:calc(50% - 72px);top:56px;
+ width:min(340px,calc(var(--shVH)*.5))}
 #shServerBtn:focus-visible,.shSrvRow button:focus-visible{outline:2px solid #f5b84c;outline-offset:2px}
 #shServerPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;
  transform:translateX(-50%);z-index:261;width:min(340px,92vw);border-radius:20px;
