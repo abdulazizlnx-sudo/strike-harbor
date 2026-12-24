@@ -30,6 +30,16 @@ const LABELS = {
   unpaid: "Entry not paid yet",
 };
 
+/* Short badge text for the in-game wallet pill (full LABELS stay in
+   the gate card where there is room to read them). */
+const PILL_LABELS = {
+  free_beta: "Free beta",
+  owner: "Entry pass active",
+  paid: "Entry pass active",
+  pending: "Payment pending",
+  unpaid: "Entry not paid",
+};
+
 function short(addr) {
   return addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : "";
 }
@@ -156,11 +166,34 @@ const CSS = `
 #shEntryPayBtn[hidden]{display:none}
 .shWalletBtn img{width:22px;height:22px;border-radius:5px;flex:0 0 auto}
 #shGateNote{margin:12px 0 0;font-size:12.5px;line-height:1.45;color:#5a4d38}
-#shWalletPill{position:fixed;left:10px;bottom:10px;z-index:70;max-width:min(340px,calc(100vw - 20px));
- background:#072c42;border:1.5px solid #ffc84d;border-radius:8px;padding:7px 11px;
- color:#f7efdd;font:600 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+/* Wallet pill: top-right account cluster under the daily button, clear
+   of the joystick (bottom-left) and quest card (top-left). Tap copies
+   the full address, so it is a real 44px button, not a label. */
+#shWalletPill{position:fixed;right:calc(10px + env(safe-area-inset-right));
+ top:calc(122px + env(safe-area-inset-top));z-index:70;
+ display:flex;align-items:center;gap:7px;min-height:44px;
+ max-width:min(228px,58vw);box-sizing:border-box;
+ background:rgba(6,32,50,.94);border:1px solid rgba(140,220,255,.32);
+ border-radius:14px;padding:6px 10px;color:#f4fbff;
+ font:700 12px system-ui,sans-serif;cursor:pointer;
+ box-shadow:0 8px 24px rgba(2,12,22,.36);
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#shWalletPill:active{transform:scale(.96);background:rgba(245,184,76,.22)}
+#shWalletPill:focus-visible{outline:2px solid #f5b84c;outline-offset:2px}
+#shWalletPill .shDot{flex:none;width:8px;height:8px;border-radius:50%;
+ background:#4ade80}
+#shWalletPill.warn .shDot{background:#f5b84c}
+#shWalletPill code{font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;
+ letter-spacing:.01em;white-space:nowrap}
+#shWalletPill .shPass{flex:none;padding:3px 7px;border-radius:999px;
+ background:rgba(74,222,128,.16);color:#bbf7d0;
+ font-size:10.5px;font-weight:850;white-space:nowrap}
+#shWalletPill.warn .shPass{background:rgba(245,184,76,.18);color:#fde68a}
 #shWalletPill[hidden]{display:none}
+@media (orientation:landscape) and (max-height:520px){
+ #shWalletPill{top:calc(118px + env(safe-area-inset-top))}}
+body.shForceRotate #shWalletPill{top:118px;right:10px;
+ max-width:min(228px,calc(var(--shVH)*.3))}
 @media (max-width:480px){
  #shGateOverlay{padding:12px}
  #shGateCard{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
@@ -233,10 +266,22 @@ export function initWalletUi() {
     </div>`;
   document.body.appendChild(overlay);
 
-  const pill = document.createElement("div");
+  const pill = document.createElement("button");
   pill.id = "shWalletPill";
+  pill.type = "button";
   pill.hidden = true;
+  pill.setAttribute("aria-label", "Wallet address, tap to copy");
   document.body.appendChild(pill);
+  let pillCopiedUntil = 0;
+  pill.addEventListener("click", async () => {
+    if (!entry?.walletAddress) return;
+    try {
+      await navigator.clipboard.writeText(entry.walletAddress);
+      pillCopiedUntil = Date.now() + 1400;
+      render();
+      setTimeout(render, 1450);
+    } catch { /* clipboard blocked in some wallet webviews: pill stays */ }
+  });
 
   const statusEl = overlay.querySelector("#shWalletStatus");
   const walletListEl = overlay.querySelector("#shWalletList");
@@ -381,8 +426,19 @@ export function initWalletUi() {
     if (payBtn.textContent !== payLabel) payBtn.textContent = payLabel;
     pill.hidden = gateShown() || !entry?.walletAddress;
     if (!pill.hidden) {
-      pill.textContent = `${short(entry.walletAddress)} · ${LABELS[entry.status] ?? entry.status}`;
-      pill.title = pill.textContent;
+      const badge = Date.now() < pillCopiedUntil
+        ? "Copied"
+        : (PILL_LABELS[entry.status] ?? entry.status);
+      pill.classList.toggle("warn", !entry.canPlay);
+      pill.innerHTML = "";
+      const dot = document.createElement("span");
+      dot.className = "shDot"; dot.setAttribute("aria-hidden", "true");
+      const addr = document.createElement("code");
+      addr.textContent = short(entry.walletAddress);
+      const pass = document.createElement("span");
+      pass.className = "shPass"; pass.textContent = badge;
+      pill.append(dot, addr, pass);
+      pill.title = `${entry.walletAddress} · ${LABELS[entry.status] ?? entry.status} · tap to copy`;
     }
     syncStartLock();
     const connected = !!entry?.walletAddress;
