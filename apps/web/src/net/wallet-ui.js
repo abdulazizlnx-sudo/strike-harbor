@@ -1,23 +1,30 @@
 /**
  * Gerbang login wajib wallet + panel status entry.
  *
- * Mode wajib (server AUTH_REQUIRE_WALLET=true, default): modal kartu
- * di tengah layar sebelum main — "Connect your wallet to play",
- * langkah 1 pilih wallet (MetaMask/OKX/Phantom/dll, EIP-6963),
- * 2 sign, 3 bayar entry $2 ETH di
- * Robinhood Chain untuk non-owner (owner bypass). START PLAYING
- * terkunci (teks + klik ditahan) sampai gerbang lolos; klik START
- * saat terkunci membuka modal, bukan masuk game. Setelah lolos
- * modal hilang, START aktif, status wallet jadi pill kecil satu
- * baris kiri-bawah yang tidak menabrak Token CA/footer.
+ * Mode wajib (server AUTH_REQUIRE_WALLET=true, default): tiket "entry pass"
+ * di tengah layar sebelum main. Langkah nyata: 1 pilih wallet (MetaMask /
+ * OKX / Phantom / EIP-6963), 2 sign pesan login, 3 bayar entry ETH di
+ * Robinhood Chain bila wallet belum punya entry. START PLAYING terkunci
+ * sampai gerbang lolos; klik START saat terkunci membuka tiket. Escape atau
+ * tombol tutup menutup tiket sementara (START tetap terkunci) dan fokus
+ * kembali ke tombol START. Setelah lolos, tiket hilang dan status wallet
+ * jadi label kecil kiri-bawah. Di layar landscape pendek tiket pecah jadi
+ * dua kolom (langkah di kiri, aksi di kanan) supaya tombol utama tidak
+ * tenggelam di bawah lipatan.
  *
- * Beta lama (AUTH_REQUIRE_WALLET=false): pill kecil saja, connect
+ * Browser HP (Chrome/Safari mobile) tidak punya ekstensi wallet, jadi tidak
+ * ada provider yang di-inject. Bila tidak ada wallet terdeteksi di HP, tiket
+ * menampilkan pilihan MetaMask / OKX Wallet / Phantom yang membuka halaman
+ * ini di browser dalam aplikasi wallet lewat deep link; di sana provider
+ * terdeteksi dan tombol Connect muncul seperti di desktop.
+ *
+ * Beta lama (AUTH_REQUIRE_WALLET=false): label kecil saja, connect
  * wallet opsional, game jalan offline.
  */
 
 const LABELS = {
   free_beta: "Free beta",
-  owner: "Owner — bypass, no payment needed",
+  owner: "Entry pass active",
   paid: "Entry paid",
   pending: "Payment pending verification",
   unpaid: "Entry not paid yet",
@@ -27,43 +34,161 @@ function short(addr) {
   return addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : "";
 }
 
+function formatUsd(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  const text = Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4)));
+  return `$${text}`;
+}
+
+function seasonName(season) {
+  const m = /^season[-_ ]?(\d+)$/i.exec(String(season ?? ""));
+  return m ? `Season ${m[1]} entry pass` : "entry pass";
+}
+
+function seasonLabel(season) {
+  const name = seasonName(season);
+  return name[0].toUpperCase() + name.slice(1);
+}
+
+const MOBILE_UA = /Android|iPhone|iPad|iPod|Mobile/i;
+
+function isPhone() {
+  if (typeof navigator === "undefined") return false;
+  return MOBILE_UA.test(navigator.userAgent)
+    || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+}
+
+/** Deep link ke browser dalam aplikasi wallet (hanya untuk browser HP tanpa provider). */
+function walletAppLinks() {
+  if (typeof location === "undefined" || !/^https?:$/.test(location.protocol)) return [];
+  const pageUrl = location.href;
+  const bare = `${location.host}${location.pathname}${location.search}${location.hash}`;
+  return [
+    {
+      id: "io.metamask",
+      name: "MetaMask",
+      href: `https://link.metamask.io/dapp/${bare}`,
+    },
+    {
+      id: "com.okex.wallet",
+      name: "OKX Wallet",
+      href: `okx://wallet/dapp/url?dappUrl=${encodeURIComponent(pageUrl)}`,
+    },
+    {
+      id: "app.phantom",
+      name: "Phantom",
+      href: `https://phantom.com/ul/browse/${encodeURIComponent(pageUrl)}?ref=${encodeURIComponent(location.origin)}`,
+    },
+  ];
+}
+
 const CSS = `
 #shGateOverlay{position:fixed;inset:0;z-index:300;display:flex;align-items:center;
- justify-content:center;padding:16px;background:rgba(3,24,42,.72);
- backdrop-filter:blur(6px);font:600 14px system-ui,sans-serif;color:#fff}
+ justify-content:center;padding:16px;background:rgba(3,21,34,.82);
+ -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+ font:500 14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#12242f}
 #shGateOverlay[hidden]{display:none}
-#shGateCard{width:min(420px,94vw);max-height:92dvh;overflow:auto;box-sizing:border-box;
- background:linear-gradient(180deg,#0d3d5c,#082a42);border:1px solid rgba(255,255,255,.28);
- border-radius:20px;padding:22px 22px 18px;text-align:center;
- box-shadow:0 18px 50px rgba(0,0,0,.45)}
-#shGateCard h2{margin:0 0 6px;font-size:22px;font-weight:900}
-#shGateCard .shSub{margin:0 0 14px;opacity:.88;line-height:1.45}
-#shGateSteps{list-style:none;margin:0 0 14px;padding:0;text-align:left;display:grid;gap:8px}
-#shGateSteps li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.08);
- border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 11px;line-height:1.4}
-#shGateSteps .n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#f5a623;
- color:#1c1005;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
-#shGateSteps li.done .n{background:#2fbf71;color:#fff}
-#shGateSteps li.done{opacity:.75}
-#shWalletStatus{margin:0 0 10px;opacity:.95;line-height:1.45;overflow-wrap:anywhere}
-#shQuoteStatus{margin:0 0 10px;opacity:.9;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
-#shGateBtns{display:grid;gap:9px}
-#shWalletList{display:grid;gap:9px}
-.shWalletBtn,#shEntryPayBtn{width:100%;padding:13px 16px;border:0;border-radius:12px;
- font:800 15px system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;
- justify-content:center;gap:10px}
-.shWalletBtn{background:#f6851b;color:#fff}
-.shWalletBtn img{width:22px;height:22px;border-radius:6px}
-#shEntryPayBtn{background:#2fbf71;color:#fff}
-.shWalletBtn:disabled,#shEntryPayBtn:disabled{opacity:.55;cursor:wait}
-#shGateNote{margin:12px 0 0;font-size:12px;opacity:.7;line-height:1.45}
-#shWalletPill{position:fixed;left:10px;bottom:10px;z-index:70;max-width:min(230px,52vw);
- background:rgba(4,32,52,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);
- border-radius:999px;padding:6px 12px;color:#fff;font:600 12px system-ui,sans-serif;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shGateCard{width:min(430px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+ overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:#f7efdd;
+ border:2px solid #12242f;border-radius:14px;text-align:left;
+ box-shadow:0 6px 0 #03131f,0 22px 48px rgba(0,0,0,.42);
+ scrollbar-width:thin;scrollbar-color:#c9b790 transparent}
+#shGateCard::-webkit-scrollbar{width:8px}
+#shGateCard::-webkit-scrollbar-thumb{background:#c9b790;border-radius:4px}
+.shTicketHead{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;
+ align-items:baseline;gap:2px 12px;padding:12px 56px 12px 20px;background:#072c42;
+ border-bottom:2px dashed #c9b790;color:#f7efdd}
+.shTicketBrand{font:900 16px/1.1 "Arial Black","Arial Bold",Arial,system-ui,sans-serif;
+ letter-spacing:.02em;color:#ffc84d}
+.shTicketKind{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+ color:#f7efdd;text-align:right}
+#shGateClose{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:44px;height:44px;
+ padding:0;border:0;background:transparent;color:#f7efdd;cursor:pointer;
+ display:grid;place-items:center;font:700 22px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#shGateClose span{display:grid;place-items:center;width:30px;height:30px;border:1.5px solid #c9b790;
+ border-radius:8px}
+#shGateClose:hover span{background:#ffc84d;border-color:#ffc84d;color:#072c42}
+#shGateClose:active span{transform:translateY(1px)}
+#shGateClose:focus-visible{outline:none}
+#shGateClose:focus-visible span{outline:3px solid #ffc84d;outline-offset:2px}
+.shTicketBody{padding:18px 20px 16px}
+#shGateCard h2{margin:0 0 6px;font:900 26px/1.08 "Arial Black","Arial Bold",Arial,system-ui,sans-serif;
+ letter-spacing:-.01em;color:#12242f;text-wrap:balance}
+#shGateCard .shSub{margin:0 0 16px;font-size:14px;line-height:1.45;color:#4d4433}
+#shGateSteps{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid #d9c9a8}
+#shGateSteps li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+ border-bottom:1px solid #d9c9a8;line-height:1.35;font-size:14px;color:#12242f}
+#shGateSteps .n{flex:0 0 auto;width:24px;height:24px;border:1.5px solid #12242f;border-radius:6px;
+ background:#f7efdd;color:#12242f;font:900 12px/21px "Arial Black",Arial,sans-serif;text-align:center}
+#shGateSteps .t{flex:1;min-width:0}
+#shGateSteps .t small{display:block;font-size:12.5px;line-height:1.35;color:#5a4d38}
+#shGateSteps .st{display:none;flex:0 0 auto;margin-top:1px;padding:3px 5px;border:1.5px solid #12242f;
+ border-radius:4px;font:800 10px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ letter-spacing:.05em;text-transform:uppercase;color:#12242f}
+#shGateSteps li.done .n{background:#12242f;color:#ffc84d;font-size:0}
+#shGateSteps li.done .n::before{content:"✓";font-size:14px;line-height:21px}
+#shGateSteps li.done .st{display:inline-block}
+#shGateSteps li.done .t{color:#4d4433}
+#shGateSteps li.now:not(.done) .n{background:#ffc84d;box-shadow:2px 2px 0 #12242f}
+.shStatus{margin:0 0 8px;padding:9px 11px;background:#efe2c6;border:1px solid #c9b790;border-radius:8px;
+ font-size:13.5px;font-weight:600;line-height:1.4;color:#12242f;overflow-wrap:anywhere}
+.shStatus.err{background:#f8e1d6;border-color:#8f2415;color:#8f2415}
+#shQuoteStatus{margin:0 0 8px;font-size:13px;font-weight:700;line-height:1.4;color:#12242f;
+ overflow-wrap:anywhere}
+#shQuoteStatus[hidden]{display:none}
+.shTicketActions{padding:14px 20px 18px;border-top:2px dashed #c9b790;background:#f2e6cd}
+#shGateBtns{display:grid;gap:10px}
+#shWalletList{display:grid;gap:10px}
+.shWalletBtn,#shEntryPayBtn{box-sizing:border-box;width:100%;min-height:48px;padding:12px 16px;border:2px solid #12242f;
+ border-radius:10px;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+ background:#ffc84d;color:#12242f;box-shadow:0 3px 0 #12242f;text-decoration:none;
+ transition:transform .08s ease,box-shadow .08s ease,background-color .12s ease}
+.shWalletBtn.secondary{background:#f7efdd}
+.shWalletBtn:hover:not(:disabled),#shEntryPayBtn:hover:not(:disabled){background:#ffd470}
+.shWalletBtn.secondary:hover:not(:disabled){background:#fff8e8}
+.shWalletBtn:active:not(:disabled),#shEntryPayBtn:active:not(:disabled){
+ transform:translateY(2px);box-shadow:0 1px 0 #12242f}
+.shWalletBtn:focus-visible,#shEntryPayBtn:focus-visible{outline:3px solid #06283d;outline-offset:3px}
+.shWalletBtn:disabled,#shEntryPayBtn:disabled{opacity:1;cursor:not-allowed;background:#e4d7bb;
+ color:#5a4d38;border-color:#8a7b60;box-shadow:none}
+#shEntryPayBtn[hidden]{display:none}
+.shWalletBtn img{width:22px;height:22px;border-radius:5px;flex:0 0 auto}
+#shGateNote{margin:12px 0 0;font-size:12.5px;line-height:1.45;color:#5a4d38}
+#shWalletPill{position:fixed;left:10px;bottom:10px;z-index:70;max-width:min(340px,calc(100vw - 20px));
+ background:#072c42;border:1.5px solid #ffc84d;border-radius:8px;padding:7px 11px;
+ color:#f7efdd;font:600 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 #shWalletPill[hidden]{display:none}
-@media (max-height:480px){#shGateCard{padding:14px 16px 12px}#shGateCard h2{font-size:18px}
- #shGateSteps li{padding:6px 9px}.shWalletBtn,#shEntryPayBtn{padding:10px 14px}}
+@media (max-width:480px){
+ #shGateOverlay{padding:12px}
+ #shGateCard{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+ .shTicketBody{padding:14px 16px 12px}.shTicketActions{padding:12px 16px 14px}
+ #shGateCard h2{font-size:24px}#shGateCard .shSub{margin-bottom:12px;font-size:13.5px}
+ #shGateSteps{margin-bottom:12px}#shGateSteps li{padding:7px 0}
+ #shGateBtns,#shWalletList{gap:8px}#shGateNote{margin-top:10px}}
+@media (max-width:380px){#shGateSteps li{padding:5px 0}}
+@media (max-height:600px){#shGateOverlay{padding:10px}
+ #shGateCard{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+ .shTicketHead{padding:9px 52px 9px 16px}
+ .shTicketBody{padding:12px 16px 10px}.shTicketActions{padding:12px 16px 14px}
+ #shGateCard h2{font-size:21px}#shGateCard .shSub{margin-bottom:10px;font-size:13px}
+ #shGateSteps li{padding:6px 0}
+ .shWalletBtn,#shEntryPayBtn{min-height:44px;padding:9px 12px}}
+@media (max-height:520px) and (min-width:640px){
+ #shGateCard{width:min(760px,100%);display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(236px,.8fr);grid-template-rows:auto 1fr;
+  grid-template-areas:"head act" "body act";overflow:hidden}
+ .shTicketHead{grid-area:head;padding:10px 52px 10px 18px}
+ .shTicketBody{grid-area:body;padding:12px 18px;overflow:auto;overscroll-behavior:contain}
+ #shGateCard h2{font-size:21px}
+ #shGateSteps li{padding:5px 0}
+ .shTicketActions{grid-area:act;display:flex;flex-direction:column;justify-content:center;
+  justify-content:safe center;padding:12px 16px;border-top:0;border-left:2px dashed #c9b790;
+  overflow:auto;overscroll-behavior:contain}
+ #shGateNote{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){.shWalletBtn,#shEntryPayBtn{transition:none}}
 `;
 
 export function initWalletUi() {
@@ -78,26 +203,33 @@ export function initWalletUi() {
   overlay.id = "shGateOverlay";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
-  overlay.setAttribute("aria-label", "Connect your wallet to play");
+  overlay.setAttribute("aria-labelledby", "shGateTitle");
+  overlay.setAttribute("aria-describedby", "shGateSub");
   overlay.innerHTML = `
     <div id="shGateCard">
-      <h2>Connect your wallet to play</h2>
-      <p class="shSub">Wallet login is required to play Strike Harbor.
-        Connect MetaMask, OKX Wallet, Phantom, or another EVM wallet
-        to unlock START PLAYING.</p>
-      <ol id="shGateSteps">
-        <li id="shStep1"><span class="n">1</span><span>Connect your wallet</span></li>
-        <li id="shStep2"><span class="n">2</span><span>Sign the login message (free, no gas)</span></li>
-        <li id="shStep3"><span class="n">3</span><span>Pay the <b>$2 entry in ETH</b> on
-          Robinhood Chain — owners bypass, no payment needed</span></li>
-      </ol>
-      <p id="shWalletStatus">Checking login gate…</p>
-      <p id="shQuoteStatus" hidden></p>
-      <div id="shGateBtns">
-        <div id="shWalletList"></div>
-        <button id="shEntryPayBtn" type="button" hidden>Pay Entry $2</button>
+      <header class="shTicketHead">
+        <span class="shTicketBrand">Strike Harbor</span>
+        <span class="shTicketKind">Entry pass</span>
+        <button id="shGateClose" type="button" aria-label="Close wallet pass"><span aria-hidden="true">×</span></button>
+      </header>
+      <div class="shTicketBody">
+        <h2 id="shGateTitle">Connect your wallet to play</h2>
+        <p class="shSub" id="shGateSub">Pick a wallet to sign in. MetaMask, OKX Wallet, Phantom, and other browser wallets work here.</p>
+        <ol id="shGateSteps" aria-label="Entry steps">
+          <li id="shStep1"><span class="n" aria-hidden="true">1</span><span class="t">Connect your wallet</span><span class="st">Done</span></li>
+          <li id="shStep2"><span class="n" aria-hidden="true">2</span><span class="t">Sign the login message<small>Free, no gas.</small></span><span class="st">Done</span></li>
+          <li id="shStep3"><span class="n" aria-hidden="true">3</span><span class="t">Pay the <b class="shEntryPrice">entry fee</b> in ETH on Robinhood Chain.</span><span class="st">Done</span></li>
+        </ol>
+        <p id="shWalletStatus" class="shStatus" role="status">Checking your wallet…</p>
+        <p id="shQuoteStatus" class="shQuote" hidden></p>
       </div>
-      <p id="shGateNote">Network gas is paid separately by the sender.</p>
+      <div class="shTicketActions">
+        <div id="shGateBtns">
+          <button id="shEntryPayBtn" type="button" hidden>Pay the entry in ETH</button>
+          <div id="shWalletList"></div>
+        </div>
+        <p id="shGateNote">Network gas is extra and paid by your wallet.</p>
+      </div>
     </div>`;
   document.body.appendChild(overlay);
 
@@ -110,47 +242,143 @@ export function initWalletUi() {
   const walletListEl = overlay.querySelector("#shWalletList");
   const payBtn = overlay.querySelector("#shEntryPayBtn");
   const quoteEl = overlay.querySelector("#shQuoteStatus");
+  const priceEl = overlay.querySelector(".shEntryPrice");
+  const kindEl = overlay.querySelector(".shTicketKind");
+  const titleEl = overlay.querySelector("#shGateTitle");
+  const subEl = overlay.querySelector("#shGateSub");
+  const closeBtn = overlay.querySelector("#shGateClose");
   const stepEls = [1, 2, 3].map((n) => overlay.querySelector(`#shStep${n}`));
+  let authCfg = null;
   let entry = null;
   let quoteTimer = null;
   let required = null;
   let passed = false;
+  let dismissed = false;
   let startQueued = false;
   let wallets = [];
   let connecting = false;
+  let notice = null;
 
   const net = () => window.StrikeHarborNet;
-  const gateShown = () => required !== false && !passed;
+  const gateLocked = () => required !== false && !passed;
+  const gateShown = () => gateLocked() && !dismissed;
+  const priceUsd = () => authCfg?.entryPriceUsd ?? entry?.payment?.priceUsd;
+  const priceText = () => {
+    const usd = formatUsd(priceUsd());
+    return usd ? `${usd} entry` : "entry fee";
+  };
+
+  function focusables() {
+    return [...overlay.querySelectorAll(
+      'button:not([disabled]):not([hidden]), a[href], input:not([disabled]):not([hidden]), select, textarea, [tabindex]:not([tabindex="-1"])',
+    )].filter((el) => el.offsetParent !== null);
+  }
+
+  function focusFirst() {
+    const primary = overlay.querySelector(
+      '#shEntryPayBtn:not([hidden]):not([disabled]), #shWalletList button:not([disabled]), #shWalletList a[href]',
+    );
+    (primary ?? focusables()[0])?.focus({ preventScroll: true });
+  }
 
   function syncStartLock() {
-    const locked = gateShown();
-    window.__shWalletGate = { locked: () => gateShown() };
+    const locked = gateLocked();
+    window.__shWalletGate = {
+      locked: () => gateLocked(),
+      managed: () => required !== false,
+      required: () => required === true,
+      passed: () => passed,
+    };
     const start = document.getElementById("startBtn");
     if (start) {
       start.setAttribute("aria-disabled", locked ? "true" : "false");
-      start.style.opacity = locked ? ".55" : "";
-      start.style.filter = locked ? "grayscale(.35)" : "";
-      if (locked) start.textContent = "🔒 CONNECT WALLET TO PLAY";
-      else if (start.textContent.includes("CONNECT WALLET")) {
+      start.dataset.locked = locked ? "true" : "false";
+      if (locked) {
+        start.textContent = entry?.status === "pending"
+          ? "CHECK ENTRY PASS"
+          : entry?.walletAddress && !entry?.canPlay
+            ? "PAY ENTRY TO PLAY"
+            : "CONNECT WALLET TO PLAY";
+      } else {
         start.textContent = "START PLAYING";
       }
     }
-    if (required) {
+    if (required !== false) {
       const seasonBtn = document.getElementById("seasonBtn");
-      if (seasonBtn) seasonBtn.textContent = "Entry $2 in ETH (Robinhood Chain)";
+      if (seasonBtn) { seasonBtn.hidden = true; seasonBtn.style.display = "none"; }
       const walletBtn = document.getElementById("walletBtn");
       if (walletBtn) { walletBtn.hidden = true; walletBtn.style.display = "none"; }
+      const early = document.getElementById("betaEarly");
+      if (early) { early.hidden = true; early.className = ""; }
+      const badge = document.getElementById("seasonBadge");
+      const seasonRaw = String(authCfg?.entrySeason ?? entry?.season ?? "");
+      const seasonMatch = /^season[-_ ]?(\d+)$/i.exec(seasonRaw);
+      const sCap = seasonMatch ? `Season ${seasonMatch[1]}` : "Season 1";
+      if (badge) {
+        if (passed) {
+          badge.textContent = `${sCap} · Entry pass active`;
+          badge.dataset.state = "active";
+        } else if (entry?.status === "pending") {
+          badge.textContent = `${sCap} · Payment pending`;
+          badge.dataset.state = "pending";
+        } else if (entry?.walletAddress && !entry?.canPlay) {
+          badge.textContent = `${sCap} · Pass unpaid`;
+          badge.dataset.state = "unpaid";
+        } else {
+          badge.textContent = sCap;
+          badge.dataset.state = "locked";
+        }
+      }
+      const cd = document.getElementById("betaCountdown");
+      if (cd) {
+        if (passed) {
+          cd.hidden = true;
+        } else {
+          cd.hidden = false;
+          cd.textContent = required === null
+            ? "Checking entry pass..."
+            : entry?.status === "pending"
+              ? "Your entry payment is waiting for confirmation."
+              : entry?.walletAddress && !entry?.canPlay
+                ? "Wallet connected. Pay the entry fee in ETH to play."
+                : "Wallet login and entry pass required to enter.";
+        }
+      }
       const foot = document.querySelector(".foot");
       if (foot && foot.textContent.includes("Guest mode")) {
-        foot.innerHTML = foot.innerHTML.replace(
-          "Guest mode · progress saves on this device",
-          "Wallet login required · progress saved on the server");
+        foot.textContent = "Wallet login · Server save · Simulated marketplace";
+      }
+    } else {
+      const foot = document.querySelector(".foot");
+      if (foot && foot.textContent.includes("Wallet login")) {
+        foot.textContent = "Guest mode · Device save · Simulated marketplace";
       }
     }
   }
 
+  function syncOwnerFlag() {
+    const ownerNow = Boolean(entry?.isOwner);
+    const prevOwner = window.__shOwner;
+    window.__shEntry = entry ?? null;
+    window.__shOwner = ownerNow;
+    if (prevOwner !== ownerNow) {
+      window.dispatchEvent(new CustomEvent("strike-harbor:owner-changed", {
+        detail: { isOwner: ownerNow, entry: entry ?? null },
+      }));
+    }
+  }
+
   function render() {
+    syncOwnerFlag();
     overlay.hidden = !gateShown();
+    const shownSeason = authCfg?.entrySeason ?? entry?.season;
+    const shownKind = seasonLabel(shownSeason);
+    if (kindEl.textContent !== shownKind) kindEl.textContent = shownKind;
+    const usd = formatUsd(priceUsd());
+    const priceLabel = usd ? `${usd} entry` : "entry fee";
+    if (priceEl.textContent !== priceLabel) priceEl.textContent = priceLabel;
+    const payLabel = usd ? `Pay the ${usd} entry in ETH` : "Pay the entry in ETH";
+    if (payBtn.textContent !== payLabel) payBtn.textContent = payLabel;
     pill.hidden = gateShown() || !entry?.walletAddress;
     if (!pill.hidden) {
       pill.textContent = `${short(entry.walletAddress)} · ${LABELS[entry.status] ?? entry.status}`;
@@ -158,49 +386,120 @@ export function initWalletUi() {
     }
     syncStartLock();
     const connected = !!entry?.walletAddress;
+    const canPlay = !!entry?.canPlay;
+    const needEntry = connected && !canPlay;
+    const title = needEntry
+      ? (entry.status === "pending" ? "Payment under review" : "Pay the entry to play")
+      : "Connect your wallet to play";
+    if (titleEl.textContent !== title) titleEl.textContent = title;
+    const openInApp = required !== null && isPhone() && !wallets.length;
+    const sub = needEntry
+      ? `The ${seasonName(shownSeason)} is a one-time payment in ETH on Robinhood Chain.`
+      : openInApp
+        ? "Pick a wallet to open this page inside its app."
+        : "Pick a wallet to sign in. MetaMask, OKX Wallet, Phantom, and other browser wallets work here.";
+    if (subEl.textContent !== sub) subEl.textContent = sub;
     stepEls[0].classList.toggle("done", connected);
     stepEls[1].classList.toggle("done", connected);
-    stepEls[2].classList.toggle("done", !!entry?.canPlay);
+    stepEls[2].classList.toggle("done", canPlay);
+    stepEls.forEach((el) => el.classList.remove("now"));
+    if (!connected) stepEls[0].classList.add("now");
+    else if (!canPlay) stepEls[2].classList.add("now");
     renderWalletButtons(connected);
+
+    let status = "";
+    let isError = false;
     if (!entry) {
-      statusEl.textContent = required === null
-        ? "Checking login gate…"
+      status = required === null
+        ? "Checking your wallet…"
         : wallets.length
-          ? "All players must log in with a wallet. Non-owners pay the $2 entry, owners bypass."
-          : "No EVM wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page.";
+          ? "No wallet connected yet. Pick one below."
+          : isPhone()
+            ? "No wallet found in this browser."
+            : "No browser wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page.";
       payBtn.hidden = true;
-      return;
+    } else {
+      status = `${short(entry.walletAddress)} · ${LABELS[entry.status] ?? entry.status}`;
+      const canPay = entry.gateEnabled && entry.status === "unpaid"
+        && entry.payment?.configured && entry.walletAddress;
+      payBtn.hidden = !canPay;
+      if (entry.gateEnabled && entry.status === "unpaid" && !entry.payment?.configured) {
+        status += ". Entry payments are not set up on the server yet. Add the entry settings to apps/api/.env, then restart the API.";
+      }
+      if (required && entry.status === "pending") {
+        status += ". Reconnect to check again.";
+      }
     }
-    statusEl.textContent =
-      `${short(entry.walletAddress)} · ${LABELS[entry.status] ?? entry.status}`;
-    const canPay = entry.gateEnabled && entry.status === "unpaid"
-      && entry.payment?.configured && entry.walletAddress;
-    payBtn.hidden = !canPay;
-    if (entry.gateEnabled && entry.status === "unpaid" && !entry.payment?.configured) {
-      statusEl.textContent += " · payments are not configured on the server yet (check apps/api/.env, then restart the API)";
+    if (connecting) {
+      status = "Waiting for your wallet. Approve the request in the wallet window.";
+      isError = false;
+    } else if (notice) {
+      status = notice.text;
+      isError = notice.error;
     }
-    if (required && entry.status === "pending") {
-      statusEl.textContent += " · wait for verification, then click Connect again";
+    statusEl.textContent = status;
+    statusEl.classList.toggle("err", isError);
+
+    const loadingWallets = required === null && !wallets.length;
+    if (!overlay.hidden && !loadingWallets) {
+      const active = document.activeElement;
+      const lost = !overlay.contains(active) || active.disabled || active.hidden
+        || active.offsetParent === null;
+      if (lost) {
+        setTimeout(() => {
+          if (overlay.hidden) return;
+          const now = document.activeElement;
+          if (!overlay.contains(now) || now.disabled || now.hidden || now.offsetParent === null) {
+            focusFirst();
+          }
+        }, 0);
+      }
     }
   }
 
   function renderWalletButtons(connected) {
     walletListEl.innerHTML = "";
     if (connected && entry?.canPlay) return;
+    if (required === null && !wallets.length) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "shWalletBtn"; b.disabled = true;
+      b.textContent = "Looking for wallets…";
+      walletListEl.appendChild(b);
+      return;
+    }
     if (!wallets.length) {
+      if (isPhone()) {
+        for (const app of walletAppLinks()) {
+          const a = document.createElement("a");
+          a.className = "shWalletBtn";
+          a.href = app.href;
+          a.dataset.wallet = app.id;
+          a.textContent = `Open ${app.name}`;
+          a.addEventListener("click", () => {
+            const text = `Opening ${app.name}. Approve the connection inside the app.`;
+            notice = { text, error: false };
+            statusEl.textContent = text;
+            statusEl.classList.remove("err");
+          });
+          walletListEl.appendChild(a);
+        }
+        return;
+      }
       const b = document.createElement("button");
       b.type = "button"; b.className = "shWalletBtn"; b.disabled = true;
       b.textContent = "No wallet detected";
       walletListEl.appendChild(b);
       return;
     }
+    const secondary = connected;
     for (const wallet of wallets) {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "shWalletBtn";
+      b.type = "button";
+      b.className = secondary ? "shWalletBtn secondary" : "shWalletBtn";
       b.disabled = connecting;
       if (wallet.info.icon) {
         const img = document.createElement("img");
-        img.src = wallet.info.icon; img.alt = "";
+        img.src = wallet.info.icon; img.alt = ""; img.width = 22; img.height = 22;
         b.appendChild(img);
       }
       b.appendChild(document.createTextNode(
@@ -226,6 +525,7 @@ export function initWalletUi() {
 
   function passGate() {
     passed = true;
+    dismissed = false;
     render();
     if (startQueued) {
       startQueued = false;
@@ -233,23 +533,57 @@ export function initWalletUi() {
     }
   }
 
+  function dismissGate() {
+    dismissed = true;
+    notice = null;
+    render();
+    document.getElementById("startBtn")?.focus();
+  }
+
   document.getElementById("startBtn")?.addEventListener("click", (e) => {
-    if (gateShown()) {
+    if (gateLocked()) {
       e.preventDefault();
       e.stopImmediatePropagation();
       startQueued = true;
+      dismissed = false;
+      notice = null;
       render();
-      walletListEl.querySelector("button")?.focus();
     }
   }, true);
   document.getElementById("seasonBtn")?.addEventListener("click", (e) => {
     if (required && !passed) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      dismissed = false;
+      notice = null;
       render();
-      walletListEl.querySelector("button")?.focus();
     }
   }, true);
+  closeBtn.addEventListener("click", dismissGate);
+
+  document.addEventListener("keydown", (e) => {
+    if (overlay.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dismissGate();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const list = focusables();
+    if (!list.length) { e.preventDefault(); return; }
+    const first = list[0];
+    const last = list[list.length - 1];
+    if (!overlay.contains(document.activeElement)) {
+      e.preventDefault();
+      focusFirst();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 
   async function boot() {
     render();
@@ -257,8 +591,8 @@ export function initWalletUi() {
       await new Promise((r) => setTimeout(r, 100));
     }
     try {
-      const cfg = await net().refreshAuthConfig();
-      required = !!cfg.authRequireWallet;
+      authCfg = await net().refreshAuthConfig();
+      required = !!authCfg.authRequireWallet;
     } catch {
       required = false;
       render();
@@ -277,6 +611,7 @@ export function initWalletUi() {
   async function connectWith(wallet) {
     if (connecting) return;
     connecting = true;
+    notice = null;
     render();
     try {
       if (!net()) throw new Error("Network layer is not ready yet");
@@ -288,11 +623,12 @@ export function initWalletUi() {
         } catch (e) {
           if (e?.entry) entry = e.entry;
           else await refresh();
-          render();
           if (e?.code !== "ENTRY_PAYMENT_REQUIRED") throw e;
-          statusEl.textContent = entry?.payment?.configured
-            ? `${short(entry?.walletAddress)} · Entry not paid yet — pay $2 in ETH to enter (owners bypass)`
-            : `${short(entry?.walletAddress)} · Entry not paid yet, payments are not configured on the server yet (check apps/api/.env, then restart the API)`;
+          notice = {
+            text: `Wallet connected. Pay the ${priceText()} in ETH to start playing.`,
+            error: false,
+          };
+          render();
         }
       } else {
         net().setWallet(wallet);
@@ -302,9 +638,12 @@ export function initWalletUi() {
         render();
       }
     } catch (e) {
-      statusEl.textContent = e?.code === "NO_WALLET"
-        ? "No EVM wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page."
-        : e?.message ?? `Connection failed: ${e}`;
+      notice = {
+        text: e?.code === "NO_WALLET"
+          ? "No browser wallet found. Install MetaMask, OKX Wallet, or Phantom, then reload the page."
+          : `Connection failed: ${e?.message ?? e}`,
+        error: true,
+      };
     } finally {
       connecting = false;
       render();
@@ -315,11 +654,12 @@ export function initWalletUi() {
     if (quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
     if (!quote) { quoteEl.hidden = true; quoteEl.textContent = ""; return; }
     quoteEl.hidden = false;
+    const usd = formatUsd(quote.priceUsd);
     const renderQuote = () => {
       const sisa = Math.max(0, Math.round((Date.parse(quote.expiresAt) - Date.now()) / 1000));
       quoteEl.textContent =
-        `Entry $2` +
-        (sisa > 0 ? ` · quote valid for ${sisa}s more` : " · quote expired, click Pay Entry for a new quote");
+        `${usd ? `${usd} entry` : "Entry"} · ${quote.amountEth} ETH` +
+        (sisa > 0 ? ` · quote valid for ${sisa}s` : " · quote expired, use the pay button to refresh");
       if (sisa <= 0 && quoteTimer) { clearInterval(quoteTimer); quoteTimer = null; }
     };
     renderQuote();
@@ -371,17 +711,21 @@ export function initWalletUi() {
 
   payBtn.addEventListener("click", async () => {
     payBtn.disabled = true;
+    notice = null;
+    render();
     try {
       const provider = await paymentProvider();
-      if (!provider) throw new Error("No EVM wallet found");
+      if (!provider) throw new Error("No browser wallet found");
       let { quote } = await net().client.entryQuote();
       showQuote(quote);
       if (!quote.paymentRequired) {
-        statusEl.textContent = "No payment needed (owner / already paid)";
+        notice = { text: "No payment needed. This wallet already has entry.", error: false };
         await refresh();
         if (entry?.canPlay) passGate();
         return;
       }
+      notice = { text: `Confirm the ${priceText()} payment in your wallet.`, error: false };
+      render();
       await ensureChain(provider, quote);
       if (Date.parse(quote.expiresAt) <= Date.now()) {
         ({ quote } = await net().client.entryQuote());
@@ -402,24 +746,34 @@ export function initWalletUi() {
           ? "You rejected the payment in your wallet."
           : `Transaction failed: ${e?.message ?? e}`);
       }
-      statusEl.textContent = "Transaction sent, waiting for server verification…";
+      notice = { text: "Transaction sent. Waiting for the server to verify it.", error: false };
+      render();
       const data = await net().client.submitEntryPayment(txHash);
       entry = data.entry;
       if (data.verdict === "verified") {
         showQuote(null);
+        notice = null;
         render();
         await net().start();
         passGate();
         return;
       }
+      notice = {
+        text: `Payment submitted for review: ${data.reason ?? data.verdict}`,
+        error: false,
+      };
       render();
-      statusEl.textContent += ` · ${data.reason ?? data.verdict}`;
     } catch (e) {
-      statusEl.textContent = e?.code === "PRICE_UNAVAILABLE"
-        ? "Current ETH price is unavailable, please try again shortly"
-        : `Payment failed: ${e?.message ?? e}`;
+      notice = {
+        text: e?.code === "PRICE_UNAVAILABLE"
+          ? "Current ETH price is unavailable. Try again shortly."
+          : `Payment failed: ${e?.message ?? e}`,
+        error: true,
+      };
+      render();
     } finally {
       payBtn.disabled = false;
+      if (!overlay.hidden && notice?.error) payBtn.focus({ preventScroll: true });
     }
   });
 

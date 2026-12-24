@@ -105,6 +105,7 @@ function injectDom(){
 #tutorialHud.on{display:flex}#tutorialHud small{display:block;font-weight:600;opacity:.85}
 #tutSkip{flex:none;border:0;border-radius:9px;padding:5px 8px;font-weight:900;background:#14532d;color:#bbf7d0;cursor:pointer}
 #dailyBtn{position:fixed;right:12px;top:118px;z-index:24;width:44px;height:44px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:rgba(3,24,40,.82);color:#fff;font-size:20px;cursor:pointer}
+body:not(.playing) #dailyBtn{display:none}
 #dailyBtn.hasReward::after{content:'';position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ef4444;border:2px solid #fff}
 #dailyModal{display:none;position:fixed;inset:0;z-index:40;align-items:center;justify-content:center;background:rgba(2,12,22,.55)}
 #dailyModal.on{display:flex}.dailyCard{width:min(560px,94vw);padding:16px;border-radius:20px;background:rgba(4,26,42,.96);border:1.5px solid rgba(251,191,36,.8);color:#fff}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -93,49 +93,78 @@
 <div id="toast" class="glass"></div>
 
 <div class="screen" id="startScreen"><div class="card">
- <svg class="menuLogo" viewBox="0 0 680 380" role="img" aria-label="Strike Harbor">
-  <path d="M574 118C600 182 596 240 560 288" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
-  <path d="M96 288C154 188 252 84 388 46C472 23 548 54 574 118" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
-  <path d="M68 320L112 256" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
-  <circle cx="132" cy="264" r="23" fill="none" stroke="#fff" stroke-width="10"/>
-  <circle cx="132" cy="264" r="6" fill="#fff"/>
-  <circle cx="238" cy="112" r="8" fill="none" stroke="#fff" stroke-width="5"/>
-  <circle cx="356" cy="58" r="8" fill="none" stroke="#fff" stroke-width="5"/>
-  <circle cx="486" cy="56" r="8" fill="none" stroke="#fff" stroke-width="5"/>
-  <text x="342" y="182" text-anchor="middle" transform="rotate(-3 342 160)" font-family="'Arial Black',system-ui,sans-serif" font-size="94" font-weight="900" letter-spacing="2" fill="#fff" stroke="#fff" stroke-width="3" paint-order="stroke">STRIKE</text>
-  <text x="354" y="278" text-anchor="middle" transform="rotate(-2 354 252)" font-family="'Arial Black',system-ui,sans-serif" font-size="102" font-weight="900" letter-spacing="7" fill="#ffd166" stroke="#0b5f7a" stroke-width="4" paint-order="stroke">HARBOR</text>
-  <path d="M104 322c14-11 33-11 47 0-14 11-33 11-47 0z" fill="#fff"/>
-  <path d="M104 322l-13-10v20z" fill="#fff"/>
-  <circle cx="139" cy="318" r="3.2" fill="#4393bd"/>
-  <path d="M178 318q28-15 56 0t56 0 56 0 56 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
-  <g class="bootBobber">
-   <circle cx="560" cy="306" r="21" fill="#fff"/>
-   <path d="M539 306a21 21 0 0 1 42 0z" fill="#ef4444"/>
-   <rect x="556" y="278" width="8" height="12" rx="4" fill="#fff"/>
-  </g>
- </svg>
- <h1 class="srOnly">Strike Harbor</h1>
- <p class="sub">Cast. Catch. Compete.</p>
- <p class="sub" style="margin-top:2px"><span id="seasonBadge" style="background:#f59e0b;color:#1c1005;font-weight:800;padding:3px 12px;border-radius:999px;letter-spacing:.12em">BETA · ALL ITEMS FREE</span></p>
- <div id="betaCountdown">Beta ends in 5d 0h 0m · progress saved</div>
- <div id="betaEarly">⭐ BETA EARLY PLAYER</div>
- <div class="stats">
-  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span><b id="statLevel">Lv. 1</b><small>Level</small></span></div>
-  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><span><b id="statCoins">40</b><small>Coins</small></span></div>
-  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 20C9 12 14 6 20.5 3.5"/><path d="M20.5 3.5v7"/><circle cx="20.5" cy="12" r="1.3"/><path d="M4 20l3.2-1.2"/></svg><span><b id="statRod">Lv. 1</b><small>Rod</small></span></div>
-  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.4 4M17 5h3a3 3 0 0 1-3.4 4M12 14v3M8.5 20h7M12 17l-1.8 3h3.6z"/></svg><span><b id="statBest">—</b><small>Best</small></span></div>
+ <div class="shMenuHero">
+  <svg class="menuLogo" viewBox="0 0 680 380" role="img" aria-label="Strike Harbor">
+   <path d="M574 118C600 182 596 240 560 288" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+   <path d="M96 288C154 188 252 84 388 46C472 23 548 54 574 118" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+   <path d="M68 320L112 256" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+   <circle cx="132" cy="264" r="23" fill="none" stroke="#fff" stroke-width="10"/>
+   <circle cx="132" cy="264" r="6" fill="#fff"/>
+   <circle cx="238" cy="112" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+   <circle cx="356" cy="58" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+   <circle cx="486" cy="56" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+   <text x="342" y="182" text-anchor="middle" transform="rotate(-3 342 160)" font-family="'Arial Black',system-ui,sans-serif" font-size="94" font-weight="900" letter-spacing="2" fill="#fff" stroke="#fff" stroke-width="3" paint-order="stroke">STRIKE</text>
+   <text x="354" y="278" text-anchor="middle" transform="rotate(-2 354 252)" font-family="'Arial Black',system-ui,sans-serif" font-size="102" font-weight="900" letter-spacing="7" fill="#ffd166" stroke="#0b5f7a" stroke-width="4" paint-order="stroke">HARBOR</text>
+   <path d="M104 322c14-11 33-11 47 0-14 11-33 11-47 0z" fill="#fff"/>
+   <path d="M104 322l-13-10v20z" fill="#fff"/>
+   <circle cx="139" cy="318" r="3.2" fill="#072c42"/>
+   <path d="M178 318q28-15 56 0t56 0 56 0 56 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+   <g class="bootBobber">
+    <circle cx="560" cy="306" r="21" fill="#fff"/>
+    <path d="M539 306a21 21 0 0 1 42 0z" fill="#ef4444"/>
+    <rect x="556" y="278" width="8" height="12" rx="4" fill="#fff"/>
+   </g>
+  </svg>
+  <h1 class="srOnly">Strike Harbor</h1>
+  <p class="sub">Cast. Catch. Compete.</p>
+  <div class="shSeasonRow"><span id="seasonBadge">Season 1</span></div>
+  <div class="stats" aria-label="Angler progress">
+   <div class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span><b id="statLevel">Lv. 1</b><small>Level</small></span></div>
+   <div class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><span><b id="statCoins">40</b><small>Coins</small></span></div>
+   <div class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20C9 12 14 6 20.5 3.5"/><path d="M20.5 3.5v7"/><circle cx="20.5" cy="12" r="1.3"/><path d="M4 20l3.2-1.2"/></svg><span><b id="statRod">Lv. 1</b><small>Rod</small></span></div>
+   <div class="chip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.4 4M17 5h3a3 3 0 0 1-3.4 4M12 14v3M8.5 20h7M12 17l-1.8 3h3.6z"/></svg><span><b id="statBest">-</b><small>Best</small></span></div>
+  </div>
  </div>
- <button class="btn primary" id="startBtn">START PLAYING</button>
- <button class="btn" id="seasonBtn">Entry $2 in ETH (Robinhood Chain)</button>
- <div class="startSpacer"></div>
- <button class="btn" id="walletBtn">Connect Wallet (read-only)</button>
- <div class="tokenCa" aria-label="Token contract address">
-  <span class="tokenCaText"><span class="tokenCaLabel">Token CA:</span>
-  <code class="tokenCaAddr" id="tokenCaAddr">Coming Soon</code></span>
-  <button class="tokenCaCopy" id="tokenCaCopy" type="button" disabled aria-label="Copy token contract address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></svg></button>
+ <div class="shMenuBody">
+  <div id="betaCountdown">Checking entry pass...</div>
+  <div id="betaEarly">Beta early player</div>
+  <button class="btn primary" id="startBtn" type="button">START PLAYING</button>
+  <button class="btn" id="seasonBtn" type="button" hidden>Entry pass in ETH (Robinhood Chain)</button>
+  <button class="btn" id="walletBtn" type="button" hidden>Connect Wallet (read-only)</button>
  </div>
- <p class="foot">Wallet login required · progress saved on the server · NFTs &amp; marketplace simulated<br>Assets: Quaternius CC0 · Poly Haven CC0 · Mint CC0 · Polyy CC0 · rods/fish by vinish.dev (CC BY 4.0, modified)</p>
+ <div class="shMenuFoot">
+  <div class="tokenCa" aria-label="Token contract address">
+   <span class="tokenCaText"><span class="tokenCaLabel">Token CA</span>
+   <code class="tokenCaAddr" id="tokenCaAddr">Coming Soon</code></span>
+   <button class="tokenCaCopy" id="tokenCaCopy" type="button" disabled aria-label="Copy token contract address"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></svg></button>
+  </div>
+  <p class="foot">Wallet login · Server save · Simulated marketplace</p>
+  <button type="button" id="creditsBtn" class="shFootLink">Asset credits (CC BY 4.0)</button>
+ </div>
 </div></div>
+
+<div id="creditsModal" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" hidden>
+ <div id="creditsCard">
+  <header class="shCreditsHead">
+   <span class="shCreditsTag">Strike Harbor</span>
+   <h2 id="creditsTitle">Asset credits</h2>
+   <button id="creditsClose" type="button" aria-label="Close asset credits"><span aria-hidden="true">×</span></button>
+  </header>
+  <div class="shCreditsBody">
+   <p class="shCreditsLead">Licensed 3D models bundled in this web client are attributed below.</p>
+   <dl class="shCreditsList">
+    <div class="shCreditRow">
+     <dt>Fish models <span class="shCreditBadge">CC BY 4.0</span></dt>
+     <dd>
+      Created by <b>vinish.dev</b> (<a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener noreferrer">vinish.dev/free-3d-models</a>).
+      Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+      Models were modified and optimized for web playback.
+     </dd>
+    </div>
+   </dl>
+  </div>
+ </div>
+</div>
 
 
 <div id="chatWrap">
@@ -384,7 +413,6 @@
 
 <div id="seasonGate" role="dialog" aria-label="Season 1 entry">
  <div class="gateCard glass">
-  <div style="font-size:40px">🏝️</div>
   <h2>Season 1</h2>
   <p class="gateSub" id="gateSub">Beta has ended. Your Beta progress — level, fish &amp; coins — carries into Season 1, no reset. Pay the island entry to keep playing.</p>
   <div class="gatePrice">$2 <small>worth of ETH</small></div>

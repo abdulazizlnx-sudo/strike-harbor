@@ -1082,19 +1082,9 @@ body.noRod:not(.driving) #jumpBtn small{font-size:11px;color:#422006}
 #prompt{transition:opacity .55s ease}
 #prompt.fade{opacity:0}
 
-/* Menu matches loading (17 Dec): same sea-blue fish pattern + logo */
+/* Menu background matches loading (sea-blue fish pattern) */
 #startScreen{background-color:#4b9cc4!important;background-image:radial-gradient(circle at 8% 88%,rgba(255,255,255,.20) 0 34px,transparent 35px),radial-gradient(circle at 92% 82%,rgba(255,255,255,.16) 0 46px,transparent 47px),radial-gradient(circle at 84% 14%,rgba(255,255,255,.12) 0 22px,transparent 23px),url("/assets/images/sea-pattern.svg"),linear-gradient(180deg,#5da9cf,#4393bd 58%,#3783ae)!important;background-size:auto,auto,auto,150px 84px,auto!important}
-#startScreen .card{background:linear-gradient(165deg,rgba(255,255,255,.22),rgba(11,95,122,.42));border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);text-align:center}
-.menuLogo{width:min(430px,82vw)!important;height:auto!important;max-height:34dvh;filter:drop-shadow(0 10px 22px rgba(3,55,84,.28));animation:bootFloat 2.6s ease-in-out infinite}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(max-height:520px){.menuLogo{width:min(270px,56vw)!important;max-height:27dvh}
- #startScreen .tokenCa,#walletBtn,#seasonBtn{display:none}
- #startScreen .card{padding:8px 18px 10px;overflow-y:auto}
- #startScreen .sub{margin:0;font-size:12px}
- #betaCountdown,#betaEarly{display:none}
- #startScreen .stats{margin:6px 0}
- #startScreen .btn{padding:10px;margin:5px auto}
- #startScreen .foot{display:none}}
 
 /* ===== Map 5: Neon Harbor HUD (sample-identical, 950x590 design space) ===== */
 #mapModal .neonSheet{width:min(1180px,97vw,calc(94dvh*950/590));max-height:none;padding:0;background:transparent;border:0;box-shadow:none;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1156,3 +1146,520 @@ body.noRod:not(.driving) #jumpBtn small{font-size:11px;color:#422006}
 .pcPromptText{display:flex;flex-direction:column;gap:1px;line-height:1.25}
 .pcPromptTitle{font-size:12.5px;font-weight:600;color:#c3c9d1;letter-spacing:.01em;white-space:nowrap}
 .pcPromptAction{font-size:17px;font-weight:800;color:#fff;white-space:nowrap}
+
+/* ===== Start screen Harbor Pass & Asset Credits Modal ===== */
+#startScreen{
+ align-items:center;
+ align-items:safe center;
+ justify-content:center;
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+ overflow-y:auto;
+}
+#startScreen .card{
+ width:min(436px,100%);
+ height:auto;
+ max-height:none;
+ margin:0 auto;
+ padding:0;
+ display:block;
+ background:#f7efdd;
+ color:#12242f;
+ border:2px solid #072c42;
+ border-radius:18px;
+ box-shadow:0 10px 0 rgba(4,28,44,.26),0 24px 48px rgba(2,18,32,.36);
+ overflow:hidden;
+ animation:shCardIn .2s ease-out both;
+}
+@keyframes shCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#startScreen .shMenuHero{
+ background:#072c42;
+ color:#f7efdd;
+ padding:18px 20px 14px;
+ text-align:center;
+}
+#startScreen .menuLogo{
+ display:block;
+ width:min(286px,72vw)!important;
+ height:auto!important;
+ max-height:142px;
+ margin:0 auto;
+ animation:none;
+ filter:drop-shadow(0 4px 10px rgba(2,18,32,.38));
+}
+#startScreen .bootBobber{animation:none}
+#startScreen .sub{
+ display:block;
+ margin:4px auto 10px;
+ max-width:none;
+ font-size:11.5px;
+ font-weight:700;
+ letter-spacing:.24em;
+ text-indent:.24em;
+ text-transform:uppercase;
+ color:#d6ecf7;
+ text-shadow:none;
+}
+#startScreen .shSeasonRow{display:flex;justify-content:center;margin-bottom:12px}
+#startScreen #seasonBadge{
+ display:inline-flex;
+ align-items:center;
+ padding:5px 12px;
+ border-radius:999px;
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.06em;
+ text-transform:uppercase;
+ background:#0d3e59;
+ color:#f7efdd;
+ border:1.5px solid #c9b790;
+}
+#startScreen #seasonBadge[data-state="active"]{background:#14532d;color:#e6f4ea;border-color:#6ee7b7}
+#startScreen #seasonBadge[data-state="pending"]{background:#ffc84d;color:#12242f;border-color:#f7efdd}
+#startScreen #seasonBadge[data-state="unpaid"]{background:#f2e6cd;color:#12242f;border-color:#ffc84d}
+#startScreen .stats{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:0;
+ width:100%;
+ max-width:none;
+ margin:0;
+ padding:10px 0 2px;
+ border-top:1px solid rgba(214,236,247,.18);
+ border-bottom:0;
+}
+#startScreen .chip{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ min-width:0;
+ padding:2px 4px;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ color:#f7efdd;
+}
+#startScreen .chip+.chip{border-left:1px solid rgba(214,236,247,.18)}
+#startScreen .chip svg{width:17px;height:17px;margin:0;color:#ffc84d;filter:none;opacity:1}
+#startScreen .chip span{display:block;width:100%;min-width:0;text-align:center}
+#startScreen .chip b{
+ display:block;
+ font-size:13.5px;
+ font-weight:800;
+ letter-spacing:0;
+ line-height:1.2;
+ color:#fff;
+ text-shadow:none;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+#startScreen .chip small{
+ display:block;
+ margin-top:1px;
+ font-size:10px;
+ font-weight:700;
+ letter-spacing:.1em;
+ text-transform:uppercase;
+ color:#d6ecf7;
+ opacity:1;
+}
+#startScreen .shMenuBody{
+ background:#f7efdd;
+ border-top:2px dashed #c9b790;
+ padding:16px 20px 14px;
+ display:grid;
+ gap:10px;
+ text-align:center;
+}
+#startScreen #betaCountdown{
+ margin:0;
+ font-size:13px;
+ font-weight:700;
+ line-height:1.4;
+ color:#4a3f2d;
+ text-shadow:none;
+ letter-spacing:0;
+}
+#startScreen #betaCountdown[hidden]{display:none}
+#startScreen #betaEarly{
+ display:inline-block;
+ margin:0 auto;
+ padding:4px 10px;
+ border-radius:6px;
+ background:#ffc84d;
+ border:1.5px solid #12242f;
+ color:#12242f;
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.06em;
+ text-transform:uppercase;
+ box-shadow:none;
+}
+#startScreen #betaEarly[hidden]{display:none}
+#startScreen .btn{
+ box-sizing:border-box;
+ width:100%;
+ min-height:48px;
+ margin:0;
+ padding:12px 16px;
+ border-radius:12px;
+ border:2px solid #072c42;
+ font-family:inherit;
+ font-size:15px;
+ font-weight:800;
+ letter-spacing:.04em;
+ line-height:1.2;
+ text-indent:0;
+ cursor:pointer;
+ background:#e8ddc3;
+ color:#072c42;
+ box-shadow:0 3px 0 #072c42;
+ backdrop-filter:none;
+ -webkit-backdrop-filter:none;
+ text-shadow:none;
+ transition:transform .08s ease,box-shadow .08s ease,background-color .12s ease;
+}
+#startScreen .btn:hover{background:#f2e6cd;filter:none}
+#startScreen .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #072c42;filter:none}
+#startScreen .btn:focus-visible{outline:3px solid #072c42;outline-offset:3px}
+#startScreen .btn.primary{
+ width:100%;
+ min-height:52px;
+ margin:0;
+ padding:14px 18px;
+ border-radius:12px;
+ font-size:16px;
+ font-weight:900;
+ letter-spacing:.06em;
+ text-indent:0;
+ background:#ffc84d;
+ color:#12242f;
+ border:2px solid #072c42;
+ box-shadow:0 4px 0 #072c42;
+}
+#startScreen .btn.primary::after{display:none}
+#startScreen .btn.primary:hover{background:#ffd470}
+#startScreen .btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #072c42}
+#startScreen .btn.primary[data-locked="true"]{
+ background:#e8ddc3;
+ color:#072c42;
+ border-color:#072c42;
+ box-shadow:0 4px 0 #072c42;
+}
+#startScreen .btn.primary[data-locked="true"]:hover{background:#f2e6cd}
+#startScreen #seasonBtn[hidden],#startScreen #walletBtn[hidden]{display:none}
+#startScreen #seasonBtn{margin:0;padding:11px 14px;font-size:14px;background:#e8ddc3;color:#072c42;border:2px solid #072c42}
+#startScreen #walletBtn{
+ width:100%;
+ min-height:44px;
+ margin:0;
+ padding:10px 14px;
+ background:#e8ddc3;
+ border:2px solid #072c42;
+ color:#072c42;
+ text-decoration:none;
+ font-size:14px;
+ font-weight:800;
+ letter-spacing:.02em;
+ text-shadow:none;
+}
+#startScreen .shMenuFoot{
+ background:#f2e6cd;
+ border-top:1px solid #d9c9a8;
+ padding:12px 20px 14px;
+ display:grid;
+ gap:8px;
+ text-align:center;
+}
+#startScreen .tokenCa{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ width:100%;
+ max-width:none;
+ margin:0;
+ padding:6px 6px 6px 12px;
+ border-radius:12px;
+ border:1.5px solid #c9b790;
+ background:#e8ddc3;
+ box-shadow:none;
+ backdrop-filter:none;
+ -webkit-backdrop-filter:none;
+}
+#startScreen .tokenCaText{flex:1;min-width:0;text-align:left}
+#startScreen .tokenCaLabel{
+ display:block;
+ font-size:10.5px;
+ font-weight:800;
+ letter-spacing:.08em;
+ text-transform:uppercase;
+ color:#4a3f2d;
+}
+#startScreen .tokenCaAddr{
+ display:block;
+ margin-top:1px;
+ font-size:13px;
+ font-weight:700;
+ color:#072c42;
+}
+#startScreen .tokenCaCopy{
+ flex:none;
+ width:44px;
+ height:44px;
+ padding:10px;
+ border-radius:10px;
+ border:1.5px solid #072c42;
+ background:#ffc84d;
+ color:#12242f;
+ box-shadow:0 2px 0 #072c42;
+ cursor:pointer;
+}
+#startScreen .tokenCaCopy:disabled{
+ opacity:1;
+ cursor:not-allowed;
+ background:#ddd0b3;
+ border-color:#9e8f72;
+ color:#5a4d38;
+ box-shadow:none;
+}
+#startScreen .tokenCaCopy:focus-visible{outline:3px solid #072c42;outline-offset:2px}
+#startScreen .foot{
+ display:block;
+ margin:0;
+ font-size:11.5px;
+ font-weight:600;
+ line-height:1.4;
+ color:#4a3f2d;
+ text-shadow:none;
+ opacity:1;
+}
+#startScreen .shFootLink{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:44px;
+ margin:0 auto;
+ padding:6px 12px;
+ border:0;
+ border-radius:8px;
+ background:transparent;
+ color:#072c42;
+ font-family:inherit;
+ font-size:12.5px;
+ font-weight:800;
+ text-decoration:underline;
+ text-underline-offset:3px;
+ cursor:pointer;
+}
+#startScreen .shFootLink:hover{background:#e8ddc3}
+#startScreen .shFootLink:focus-visible{outline:3px solid #072c42;outline-offset:2px}
+
+@media (max-width:380px){
+ #startScreen{padding:10px}
+ #startScreen .shMenuHero{padding:14px 14px 12px}
+ #startScreen .menuLogo{width:min(248px,74vw)!important;max-height:124px}
+ #startScreen .chip b{font-size:12.5px}
+ #startScreen .chip small{font-size:9px;letter-spacing:.08em}
+ #startScreen .shMenuBody{padding:14px 14px 12px}
+ #startScreen .shMenuFoot{padding:10px 14px 12px}
+}
+
+@media (max-height:520px) and (min-width:600px){
+ #startScreen{align-items:center;align-items:safe center;padding:12px 16px}
+ #startScreen .card{
+  width:min(760px,100%);
+  max-height:calc(100dvh - 24px);
+  display:grid;
+  grid-template-columns:minmax(0,1.06fr) minmax(260px,.94fr);
+  grid-template-rows:1fr auto;
+  grid-template-areas:"hero body" "hero foot";
+  overflow-y:auto;
+ }
+ #startScreen .shMenuHero{
+  grid-area:hero;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:14px 18px;
+ }
+ #startScreen .menuLogo{width:min(230px,34vw)!important;max-height:112px}
+ #startScreen .sub{margin:2px auto 8px;font-size:10.5px}
+ #startScreen .shSeasonRow{margin-bottom:8px}
+ #startScreen .stats{padding:8px 0 0}
+ #startScreen .chip svg{width:15px;height:15px}
+ #startScreen .chip b{font-size:12.5px}
+ #startScreen .chip small{font-size:9px}
+ #startScreen .shMenuBody{
+  grid-area:body;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:14px 18px 10px;
+  border-top:0;
+  border-left:2px dashed #c9b790;
+ }
+ #startScreen .btn{min-height:44px;padding:10px 14px;font-size:14px}
+ #startScreen .btn.primary{min-height:46px;padding:11px 16px;font-size:15px}
+ #startScreen .shMenuFoot{
+  grid-area:foot;
+  padding:10px 18px 10px;
+  border-left:2px dashed #c9b790;
+  gap:6px;
+ }
+ #startScreen .tokenCa{padding:4px 4px 4px 10px}
+ #startScreen .foot{display:block;font-size:11px}
+}
+
+/* Asset credits modal */
+#creditsModal[hidden]{display:none}
+#creditsModal{
+ position:fixed;
+ inset:0;
+ z-index:95;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:16px;
+ background:rgba(4,20,34,.72);
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
+}
+#creditsCard{
+ width:min(460px,100%);
+ max-height:calc(100dvh - 32px);
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ background:#f7efdd;
+ color:#12242f;
+ border:2px solid #072c42;
+ border-radius:18px;
+ box-shadow:0 18px 0 rgba(4,28,44,.28),0 26px 52px rgba(2,18,32,.46);
+}
+.shCreditsHead{
+ position:relative;
+ background:#072c42;
+ color:#f7efdd;
+ padding:14px 56px 14px 20px;
+ border-bottom:2px dashed #c9b790;
+}
+.shCreditsTag{
+ display:block;
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:.08em;
+ text-transform:uppercase;
+ color:#ffc84d;
+}
+#creditsTitle{margin:2px 0 0;font-size:20px;font-weight:900;line-height:1.15;color:#f7efdd}
+#creditsClose{
+ position:absolute;
+ top:50%;
+ right:8px;
+ transform:translateY(-50%);
+ width:44px;
+ height:44px;
+ padding:0;
+ border:0;
+ background:transparent;
+ color:#f7efdd;
+ cursor:pointer;
+ display:grid;
+ place-items:center;
+ font-size:22px;
+ font-weight:700;
+}
+#creditsClose span{display:grid;place-items:center;width:30px;height:30px;border:1.5px solid #c9b790;border-radius:8px}
+#creditsClose:hover span{background:#ffc84d;border-color:#ffc84d;color:#072c42}
+#creditsClose:focus-visible{outline:none}
+#creditsClose:focus-visible span{outline:3px solid #ffc84d;outline-offset:2px}
+.shCreditsBody{padding:16px 20px 20px;overflow-y:auto;overscroll-behavior:contain}
+.shCreditsLead{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:#4a3f2d}
+.shCreditsList{margin:0;display:grid;gap:10px}
+.shCreditRow{padding:12px 14px;border-radius:12px;background:#f2e6cd;border:1.5px solid #c9b790}
+.shCreditRow dt{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ flex-wrap:wrap;
+ font-size:14px;
+ font-weight:800;
+ color:#12242f;
+ margin-bottom:4px;
+}
+.shCreditRow dd{margin:0;font-size:13px;line-height:1.45;color:#4a3f2d}
+.shCreditRow a{color:#072c42;font-weight:800;text-underline-offset:2px}
+.shCreditRow a:focus-visible{outline:3px solid #072c42;outline-offset:2px;border-radius:3px}
+.shCreditBadge{
+ display:inline-block;
+ padding:3px 7px;
+ border-radius:6px;
+ background:#072c42;
+ color:#ffc84d;
+ font-size:10.5px;
+ font-weight:800;
+ letter-spacing:.04em;
+}
+@media (prefers-reduced-motion:reduce){
+ #startScreen .card,#startScreen .btn{animation:none;transition:none}
+}
+
+/* ===== PERF: backdrop-blur OFF at Low/Emergency (24 Dec) =====
+   backdrop-filter over the 60fps WebGL canvas forces the phone
+   compositor to re-blur every HUD panel every frame. At Low and
+   Emergency tiers all blur is removed and the glass panels get a
+   deeper semi-transparent background instead, so text stays readable
+   over bright water. Medium/High/Auto visuals are untouched.
+   Tier signal: the settings buttons [data-gfx].on already reflect the
+   player's manual graphics choice (set by oh() in game.bundle.js).
+   body[data-gfx-tier] is also honored so a future one-line hook in
+   oh() (document.body.dataset.gfxTier = tier) makes Auto's effective
+   tier work here too, with no further CSS change. */
+body:has([data-gfx="low"].on),
+body:has([data-gfx="emergency"].on),
+body[data-gfx-tier="low"],
+body[data-gfx-tier="emergency"]{
+ --glass:rgba(6,32,50,.82);
+ --glass2:rgba(8,38,58,.88);
+}
+body:has([data-gfx="low"].on) *,
+body:has([data-gfx="emergency"].on) *,
+body[data-gfx-tier="low"] *,
+body[data-gfx-tier="emergency"] *{
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+/* panels that leaned on blur with a very light background */
+body:has([data-gfx="low"].on) .badge,
+body:has([data-gfx="emergency"].on) .badge,
+body[data-gfx-tier="low"] .badge,
+body[data-gfx-tier="emergency"] .badge,
+body:has([data-gfx="low"].on) .chip,
+body:has([data-gfx="emergency"].on) .chip,
+body[data-gfx-tier="low"] .chip,
+body[data-gfx-tier="emergency"] .chip,
+body:has([data-gfx="low"].on) .tile,
+body:has([data-gfx="emergency"].on) .tile,
+body[data-gfx-tier="low"] .tile,
+body[data-gfx-tier="emergency"] .tile,
+body:has([data-gfx="low"].on) .tokenCa,
+body:has([data-gfx="emergency"].on) .tokenCa,
+body[data-gfx-tier="low"] .tokenCa,
+body[data-gfx-tier="emergency"] .tokenCa{
+ background:rgba(6,36,56,.74);
+}
+body:has([data-gfx="low"].on) .modal,
+body:has([data-gfx="emergency"].on) .modal,
+body[data-gfx-tier="low"] .modal,
+body[data-gfx-tier="emergency"] .modal{
+ background:rgba(1,14,26,.68);
+}
+body:has([data-gfx="low"].on) #creditsModal,
+body:has([data-gfx="emergency"].on) #creditsModal,
+body[data-gfx-tier="low"] #creditsModal,
+body[data-gfx-tier="emergency"] #creditsModal{
+ background:rgba(4,20,34,.86);
+}

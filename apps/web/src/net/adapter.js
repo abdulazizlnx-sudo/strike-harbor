@@ -117,6 +117,11 @@ export function initStrikeHarborNet() {
 
   async function refreshAuthConfig() {
     authCfg = await client.authConfig();
+    dispatch("strike-harbor:owner-changed", {
+      isOwner: Boolean(window.__shOwner || gateEntry?.isOwner),
+      entry: gateEntry,
+      authConfig: authCfg,
+    });
     return authCfg;
   }
 
@@ -141,6 +146,9 @@ export function initStrikeHarborNet() {
       }
       const { entry } = await client.entryStatus();
       gateEntry = entry;
+      window.__shEntry = entry ?? null;
+      window.__shOwner = Boolean(entry?.isOwner);
+      dispatch("strike-harbor:owner-changed", { isOwner: window.__shOwner, entry });
       // Sesi wallet sah dikembalikan walau entry belum lolos, supaya
       // start() melempar ENTRY_PAYMENT_REQUIRED tanpa minta sign ulang
       // tiap klik Connect (modal stuck + signature berulang).
@@ -172,6 +180,9 @@ export function initStrikeHarborNet() {
           const data = await client.loginWithWallet(chosen.provider,
             { nickname, characterId });
           gateEntry = data.entry;
+          window.__shEntry = gateEntry ?? null;
+          window.__shOwner = Boolean(gateEntry?.isOwner);
+          dispatch("strike-harbor:owner-changed", { isOwner: window.__shOwner, entry: gateEntry });
         }
         if (!gateEntry?.canPlay) {
           const err = new Error(

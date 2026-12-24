@@ -85,4 +85,38 @@
  window.addEventListener('error',function(e){if(!ready)window.__boot.fail(e.message);});
  setTimeout(function(){if(!ready)show('Still loading…',
   'The 3D engine is taking long. If this stays, open the file in <b>Chrome</b> (⋮ menu → Open in Chrome).',true);},20000);
+
+ var creditsBtn=document.getElementById('creditsBtn');
+ var creditsModal=document.getElementById('creditsModal');
+ var creditsClose=document.getElementById('creditsClose');
+ if(creditsBtn&&creditsModal&&creditsClose){
+  var focusCredits=function(){
+   return Array.prototype.slice.call(creditsModal.querySelectorAll('a[href],button:not([disabled])'));
+  };
+  var openCredits=function(){
+   creditsModal.hidden=false;
+   creditsClose.focus({preventScroll:true});
+  };
+  var closeCredits=function(){
+   if(creditsModal.hidden)return;
+   creditsModal.hidden=true;
+   creditsBtn.focus({preventScroll:true});
+  };
+  creditsBtn.addEventListener('click',openCredits);
+  creditsClose.addEventListener('click',closeCredits);
+  creditsModal.addEventListener('click',function(e){
+   if(e.target===creditsModal)closeCredits();
+  });
+  document.addEventListener('keydown',function(e){
+   if(creditsModal.hidden)return;
+   if(e.key==='Escape'){e.preventDefault();closeCredits();return;}
+   if(e.key!=='Tab')return;
+   var list=focusCredits();
+   if(!list.length){e.preventDefault();return;}
+   var first=list[0],last=list[list.length-1];
+   if(!creditsModal.contains(document.activeElement)){e.preventDefault();first.focus();}
+   else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  });
+ }
 })();
