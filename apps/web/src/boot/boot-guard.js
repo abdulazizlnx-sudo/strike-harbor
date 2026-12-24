@@ -31,26 +31,67 @@
     has no user gesture left. If it still does not stick, every later
     tap during play retries (until the user exits fullscreen on
     purpose), and the labelled Fullscreen pill stays as fallback. */
- var fsWanted=false,fsWasOn=false;
+ var fsWanted=false,fsWasOn=false,fsFailed=false;
+ function fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
  function enterFullscreen(){
-  var el=document.documentElement;
-  var req=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(!req||document.fullscreenElement||document.webkitFullscreenElement)return;
-  try{var pr=req.call(el);
-   if(pr&&pr.catch)pr.catch(function(){});
-  }catch(e){}
+  if(fsOn())return Promise.resolve(true);
+  var els=[document.documentElement,document.body];
+  for(var i=0;i<els.length;i++){
+   var el=els[i];if(!el)continue;
+   var req=el.requestFullscreen||el.webkitRequestFullscreen;
+   if(!req)continue;
+   try{
+    var pr=req.call(el);
+    if(pr&&pr.then)return pr.then(function(){return fsOn();},
+     function(){return false;});
+    return Promise.resolve(fsOn());
+   }catch(e){/* try next element */}
+  }
+  return Promise.resolve(false);
  }
  function lockLandscape(){
+  /* orientation.lock only works in fullscreen (and wallet webviews
+     reject it anyway) — call it after fullscreen is confirmed. */
+  if(!fsOn())return;
   try{if(screen.orientation&&screen.orientation.lock){
    var pr=screen.orientation.lock('landscape');
    if(pr&&pr.catch)pr.catch(function(){});}}catch(e){}
  }
- window.__enterFullscreen=function(){fsWanted=true;enterFullscreen();
-  setTimeout(lockLandscape,350);};
+ function fsNotice(msg){
+  var n=document.getElementById('fsNotice');
+  if(!n){n=document.createElement('div');n.id='fsNotice';
+   n.setAttribute('role','status');document.body.appendChild(n);}
+  n.textContent=msg;n.className='on';
+  clearTimeout(n._t);n._t=setTimeout(function(){n.className='';},6000);
+ }
+ /* Wallet in-app browsers (Rabby/Bitget/MetaMask) often have no
+    fullscreen at all: requestFullscreen rejects or is missing, and
+    the webview stays portrait-locked, so the Fullscreen pill used to
+    do nothing. Fallback: portrait play mode — compact portrait HUD
+    (main.css body.shPortraitPlay), rotate prompt dismissed, and a
+    visible notice instead of a dead button. */
+ function portraitPlay(on){
+  document.body.classList.toggle('shPortraitPlay',!!on);
+  if(on)document.body.classList.add('shRotateDismissed');
+  window.dispatchEvent(new Event('resize'));
+ }
+ window.__enterFullscreen=function(explicit){
+  fsWanted=true;
+  return enterFullscreen().then(function(ok){
+   if(ok||fsOn()){lockLandscape();portraitPlay(false);return true;}
+   fsFailed=true;
+   if(explicit){
+    portraitPlay(true);
+    fsNotice('This wallet browser blocks fullscreen, so portrait mode is on. '+
+     'For landscape, open Strike Harbor in Chrome.');
+   }
+   return false;
+  });
+ };
  function onFsChange(){
   var on=!!(document.fullscreenElement||document.webkitFullscreenElement);
   document.body.classList.toggle('isFullscreen',on);
-  if(on){fsWasOn=true;lockLandscape();}
+  if(on){fsWasOn=true;portraitPlay(false);lockLandscape();}
   else if(fsWasOn){fsWasOn=false;/* exited (keyboard/back/browser): keep
    fsWanted so the next tap during play re-enters fullscreen */}
   window.dispatchEvent(new Event('resize'));
@@ -63,8 +104,7 @@
   /* option1: first tap anywhere (incl START) = fullscreen+landscape;
      later taps re-enter if exited. No special tap needed. */
   fsWanted=true;
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement)
-   enterFullscreen();
+  if(!fsOn()&&!fsFailed)enterFullscreen();
  },true);
  if(window.visualViewport)visualViewport.addEventListener('resize',function(){
   window.dispatchEvent(new Event('resize'));});
@@ -72,7 +112,7 @@
   window.__enterFullscreen();window.__boot.queueStart();});
  var fsBtn=document.getElementById('fsBtn');
  if(fsBtn)fsBtn.addEventListener('click',function(){
-  window.__enterFullscreen();});
+  fsFailed=false;window.__enterFullscreen(true);});
  /* long-press: no text selection, copy/paste callout or context menu on
     game UI (hold CAST etc.) — text inputs keep normal behaviour */
  function isTextField(t){return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA');}
