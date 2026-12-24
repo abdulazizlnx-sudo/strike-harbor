@@ -9,37 +9,46 @@
 const LS_SERVER = "shServer";
 const DEFAULT_SERVER = "harbor-1";
 let servers = [];
-let currentId = localStorage.getItem(LS_SERVER) || DEFAULT_SERVER;
+const GLOBE_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"/></svg>`;
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let currentId = DEFAULT_SERVER;
+try { currentId = localStorage.getItem(LS_SERVER) || DEFAULT_SERVER; } catch { /* storage blocked: default server */ }
 let panelOpen = false;
 
 const style = document.createElement("style");
 style.textContent = `
-#shServerBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;
- transform:translateX(-50%);z-index:260;border:2px solid rgba(255,255,255,.35);
- background:rgba(6,40,61,.82);color:#fff;border-radius:999px;padding:7px 14px;
- font:600 13px system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
-#shServerPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:50%;
- transform:translateX(-50%);z-index:261;width:min(320px,92vw);border-radius:16px;
- background:#fff8ec;color:#173042;box-shadow:0 12px 40px rgba(0,0,0,.35);
- font:14px system-ui,sans-serif;padding:14px;display:none}
+#shServerBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;
+ transform:translateX(-50%);z-index:260;min-height:44px;border:1px solid rgba(140,220,255,.32);
+ background:rgba(6,32,50,.95);color:#f4fbff;border-radius:999px;padding:10px 16px;
+ font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(2,12,22,.34);
+ display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#shServerBtn svg{flex:none;color:#39d3c0}
+#shServerBtn:focus-visible,.shSrvRow button:focus-visible{outline:2px solid #f5b84c;outline-offset:2px}
+#shServerPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:50%;
+ transform:translateX(-50%);z-index:261;width:min(340px,92vw);border-radius:20px;
+ background:rgba(6,34,52,.98);color:#f4fbff;border:1px solid rgba(140,220,255,.28);
+ box-shadow:0 18px 44px rgba(0,0,0,.44);font:14px system-ui,sans-serif;padding:16px;display:none}
 #shServerPanel.open{display:block}
-#shServerPanel h3{margin:0 0 4px;font-size:16px}
-#shServerPanel p{margin:0 0 10px;font-size:12px;opacity:.75}
-.shSrvRow{display:flex;align-items:center;gap:10px;padding:10px;border:2px solid #e5d9c3;
- border-radius:12px;margin-bottom:8px;background:#fff}
-.shSrvRow.cur{border-color:#f2b705;background:#fff3d6}
-.shSrvRow b{flex:1}
-.shSrvRow span{font-size:12px;opacity:.75}
-.shSrvRow button{border:0;border-radius:999px;padding:7px 14px;font-weight:700;
- background:#0b6e99;color:#fff;cursor:pointer}
-.shSrvRow button:disabled{background:#b9ac93;cursor:default}
+#shServerPanel h3{margin:0 0 4px;font-size:17px}
+#shServerPanel p{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:#c4e3f2}
+.shSrvRow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;
+ border:1px solid rgba(140,220,255,.18);border-radius:14px;margin-bottom:8px;
+ background:rgba(255,255,255,.05)}
+.shSrvRow.cur{border-color:#f5b84c;background:rgba(245,184,76,.14);box-shadow:inset 0 0 0 1px #f5b84c}
+.shSrvRow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shSrvRow span{font-size:12px;color:#c4e3f2;white-space:nowrap}
+.shSrvRow button{min-height:44px;border:1px solid rgba(255,255,255,.4);border-radius:12px;
+ padding:10px 16px;font-weight:800;background:#f2b04a;color:#2b1a02;cursor:pointer;font:inherit}
+.shSrvRow button:disabled{background:rgba(255,255,255,.1);border-color:rgba(140,220,255,.24);
+ color:#c4e3f2;cursor:not-allowed}
 `;
 document.head.appendChild(style);
 
 const btn = document.createElement("button");
 btn.id = "shServerBtn";
 btn.type = "button";
-btn.textContent = "🌐 Server…";
+btn.innerHTML = `${GLOBE_SVG}<span>Server…</span>`;
 const panel = document.createElement("div");
 panel.id = "shServerPanel";
 document.body.append(btn, panel);
@@ -48,17 +57,21 @@ function current() {
   return servers.find((s) => s.id === currentId);
 }
 
+let lastRenderKey = "";
 function render() {
+  const key = currentId + "|" + servers.map((s) => `${s.id}:${s.name}:${s.players}/${s.capacity}`).join(",");
+  if (key === lastRenderKey) return;
+  lastRenderKey = key;
   const cur = current();
-  btn.textContent = cur
-    ? `🌐 ${cur.name} · ${cur.players} online`
-    : "🌐 Server…";
+  btn.innerHTML = cur
+    ? `${GLOBE_SVG}<span>${esc(cur.name)} · ${cur.players} online</span>`
+    : `${GLOBE_SVG}<span>Server…</span>`;
   panel.innerHTML = `<h3>Choose a server</h3>
     <p>Pick the same server as your friend to meet in game.</p>` +
     servers.map((s) => `
     <div class="shSrvRow${s.id === currentId ? " cur" : ""}">
-      <b>${s.name}</b><span>${s.players}/${s.capacity} players</span>
-      <button type="button" data-srv="${s.id}" ${s.id === currentId ? "disabled" : ""}>
+      <b>${esc(s.name)}</b><span>${s.players}/${s.capacity} players</span>
+      <button type="button" data-srv="${esc(s.id)}" ${s.id === currentId ? "disabled" : ""}>
         ${s.id === currentId ? "Here" : "Join"}</button>
     </div>`).join("");
   panel.querySelectorAll("button[data-srv]").forEach((el) => {
@@ -66,7 +79,10 @@ function render() {
   });
 }
 
+let refreshing = false;
 async function refresh() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
   try {
     const res = await fetch("/api/servers");
     if (!res.ok) return;
@@ -76,6 +92,7 @@ async function refresh() {
       render();
     }
   } catch { /* offline/dev tanpa API: pill diam saja */ }
+  finally { refreshing = false; }
 }
 
 async function selectOnServer(serverId) {
@@ -93,9 +110,13 @@ async function selectOnServer(serverId) {
   }
 }
 
+let joining = false;
 async function joinServer(serverId) {
+  if (joining) return;
+  joining = true;
+  try {
   currentId = serverId;
-  localStorage.setItem(LS_SERVER, serverId);
+  try { localStorage.setItem(LS_SERVER, serverId); } catch { /* storage blocked */ }
   panelOpen = false;
   panel.classList.remove("open");
   render();
@@ -112,6 +133,7 @@ async function joinServer(serverId) {
     window.__mpAutoStart?.();
   }
   setTimeout(refresh, 1200);
+  } finally { joining = false; }
 }
 
 btn.addEventListener("click", () => {
