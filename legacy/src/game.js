@@ -2657,7 +2657,7 @@ hatBand.userData.head=true;hatBand.position.y=2.72;charGroup.add(hatBand);
    attach); blank along +Y, guides + reel on +Z. Same model in hand,
    tent display and shop thumbnails. */
 let reelSpin=null;
-const ROD_SCALE=.66; /* 21 Dec Tuan night cast: .55 read as a thin line on
+const ROD_SCALE=.74; /* 21 Dec Tuan night cast: .55 read as a thin line on
    phone gameplay camera; .66 + cross-section below keeps Histatu detail
    readable idle/cast/reel without a giant rod (grip->tip ~2.9 units) */
 const ROD_TIP_Y=[4.87,4.87,4.87,4.87,4.87]; /* uniform sample scale .5, all tiers same length as poster */
@@ -2744,8 +2744,8 @@ const histV=(x,y,z)=>new THREE.Vector3(x,y,z);
 function histGuide(r,mat,insertMat){const g=new THREE.Group();
  g.add(histMesh(new THREE.BoxGeometry(r*1.5,.07,.16),mat,0,-r*.82,0));
  for(const s of[-1,1])g.add(histSeg(histV(s*r*.62,-r*.8,0),histV(s*r*.3,-r*.18,0),.035,.03,mat,8));
- g.add(histMesh(new THREE.TorusGeometry(r,.055,12,36),mat));
- g.add(histMesh(new THREE.TorusGeometry(r*.8,.04,10,32),insertMat,0,0,.012));
+ g.add(histMesh(new THREE.TorusGeometry(r,.068,12,36),mat));
+ g.add(histMesh(new THREE.TorusGeometry(r*.8,.05,10,32),insertMat,0,0,.012));
  return g;}
 function histReel(cfg){const g=new THREE.Group();
  const frame=histMetal(cfg.frame,.32),accent=histMetal(cfg.accent,.22);
@@ -2774,6 +2774,7 @@ function histReel(cfg){const g=new THREE.Group();
  if(cfg.gem){const gem=histMesh(new THREE.OctahedronGeometry(.17),
    histM({color:cfg.gem,metalness:.1,roughness:.08,emissive:cfg.gem,emissiveIntensity:.55}),0,-.18,.34);
   gem.scale.z=.55;g.add(gem);}
+ g.scale.setScalar(1.16);
  if(cfg.pearl)g.add(histMesh(new THREE.SphereGeometry(.16,20,14),
    histM({color:0xf6eef2,metalness:.25,roughness:.16}),0,-.18,.3));
  return g;}
@@ -2807,7 +2808,7 @@ function histBlank(mat,rButt=.21,rTip=.045,bend=.16,gnarl=0){const g=new THREE.G
  return g;}
 const histBlankY=f=>Math.sin(f*Math.PI)*.16*.35+f*f*.16;
 function histAddGuides(g,n,mat,ins){for(let i=0;i<n;i++){const f=.3+i/(n-1)*.66;
- const r=.34-(f-.3)*.3,x=f*HIST_L,y=histBlankY(f);
+ const r=.35-(f-.3)*.3,x=f*HIST_L,y=histBlankY(f);
  const gd=histGuide(r,mat,ins);gd.position.set(x,y+r+.1,0);g.add(gd);
  const wrap=histMesh(new THREE.CylinderGeometry(.16-f*.1,.16-f*.1,.17,14),ins,x,y,0);
  wrap.rotation.z=Math.PI/2;g.add(wrap);}}
@@ -2815,7 +2816,7 @@ function histGripWrap(g,mat,x0,x1,r){const m=histMesh(new THREE.CylinderGeometry
  m.rotation.z=Math.PI/2;g.add(m);return m;}
 function histRod1(){const g=new THREE.Group();
  const wood=histM({map:histWoodTex,bumpMap:histWoodTex,bumpScale:.6,roughness:.82});
- g.add(histBlank(wood,.23,.05,.14,.9));
+ g.add(histBlank(wood,.25,.088,.14,.9));
  for(const[f,a]of[[.22,.7],[.42,-.9],[.58,1.9],[.74,-2.4],[.86,.5]]){
   const x=f*HIST_L,y=histBlankY(f),dir=histV(histR(-.25,.1),Math.cos(a),Math.sin(a)).normalize();
   g.add(histSeg(histV(x,y,0),histV(x,y,0).addScaledVector(dir,histR(.34,.52)),.085,.04,wood,10));
@@ -2835,7 +2836,7 @@ function histRod1(){const g=new THREE.Group();
 function histRod2(){const g=new THREE.Group();
  const bark=histM({map:histBarkTex,bumpMap:histBarkTex,bumpScale:1.1,roughness:.94,
   emissive:0xff5a00,emissiveMap:histEmberTex,emissiveIntensity:1.25});
- g.add(histBlank(bark,.22,.045,.15,.55));
+ g.add(histBlank(bark,.24,.082,.15,.55));
  for(let i=0;i<16;i++){const f=histR(.08,.96),a=histR(0,6.28);
   const chunk=histMesh(new THREE.DodecahedronGeometry(histR(.06,.13)),bark,f*HIST_L,histBlankY(f)+Math.cos(a)*.15,Math.sin(a)*.15);
   chunk.scale.set(1.8,.7,.7);chunk.rotation.set(histR(0,3),histR(0,3),histR(0,3));g.add(chunk);}
@@ -2854,8 +2855,8 @@ function histRod2(){const g=new THREE.Group();
  return g;}
 function histRod3(){const g=new THREE.Group();
  const moss=histM({map:histMossTex,bumpMap:histMossTex,bumpScale:.9,roughness:.95});
- g.add(histBlank(moss,.21,.045,.17,.35));
- g.add(histSpiral(histM({color:0x557a2c,roughness:.85,bumpMap:histMossTex,bumpScale:.5}),.27,.1,.25,9.6,13,.052));
+ g.add(histBlank(moss,.23,.082,.17,.35));
+ g.add(histSpiral(histM({color:0x557a2c,roughness:.85,bumpMap:histMossTex,bumpScale:.5}),.27,.1,.25,9.6,13,.068));
  g.add(histSpiral(histM({color:0x7cab42,roughness:.8}),.28,.11,.25,9.6,13,.03,Math.PI));
  const leafM=histM({color:0x46a03c,roughness:.7}),leafM2=histM({color:0x84c654,roughness:.7});
  for(let i=0;i<30;i++){const f=histR(.06,.97),a=histR(0,6.28),lf=histLeaf(i%2?leafM:leafM2,histR(.55,1.05));
@@ -2881,7 +2882,7 @@ function histRod3(){const g=new THREE.Group();
  return g;}
 function histRod4(){const g=new THREE.Group();
  const bone=histM({map:histBoneTex,bumpMap:histBoneTex,bumpScale:.55,roughness:.62});
- g.add(histBlank(bone,.2,.04,.15,.25));
+ g.add(histBlank(bone,.22,.078,.15,.25));
  for(let i=0;i<15;i++){const f=.06+i*.062,x=f*HIST_L,y=histBlankY(f),r=.24-f*.14;
   const vert=histMesh(new THREE.TorusGeometry(r,.062,10,22),bone,x,y,0);vert.rotation.y=Math.PI/2;g.add(vert);
   if(i%2===0){const sp=histMesh(new THREE.ConeGeometry(.075,.5-f*.28,10),bone,x,y+r+.16,0);
@@ -2914,9 +2915,9 @@ function histRod4(){const g=new THREE.Group();
 function histRod5(){const g=new THREE.Group();
  const neb=histM({map:histNebulaTex,bumpMap:histNebulaTex,bumpScale:.3,roughness:.3,metalness:.25,
   emissive:0x5a189a,emissiveMap:histNebulaTex,emissiveIntensity:.55});
- g.add(histBlank(neb,.21,.04,.17,.12));
- g.add(histSpiral(histMetal(0xd4af37,.18),.27,.09,.2,9.7,15,.045));
- g.add(histSpiral(histMetal(0xffe9a8,.15),.28,.1,.2,9.7,15,.022,.5));
+ g.add(histBlank(neb,.23,.082,.17,.12));
+ g.add(histSpiral(histMetal(0xd4af37,.18),.27,.09,.2,9.7,15,.062));
+ g.add(histSpiral(histMetal(0xffe9a8,.15),.28,.1,.2,9.7,15,.034,.5));
  for(const[phase,col]of[[0,0x9d4edd],[2.2,0xff8fab],[4.1,0x6a1fb0]]){
   const pts=[];for(let i=0;i<=60;i++){const f=i/60;
    pts.push(histV(1+f*8.4,histBlankY(.1+f*.84)+Math.sin(f*13+phase)*.34,Math.cos(f*13+phase)*.3));}
@@ -2938,8 +2939,8 @@ function histRod5(){const g=new THREE.Group();
  const rl=histReel({frame:0x3c096c,accent:0xd4af37,knobMat:histM({color:0x5a189a,roughness:.3}),gem:0xc77dff});
  rl.position.set(2.42,-.78,.16);g.add(rl);
  histAddGuides(g,7,histMetal(0xd4af37,.18),histM({color:0xc77dff,emissive:0x7b2cbf,emissiveIntensity:.55,roughness:.3}));
- g.add(histParticles(0xffe9a8,110,1.0,.09));
- g.add(histParticles(0xc77dff,60,1.0,.075));
+ g.add(histParticles(0xffe9a8,110,1.0,.14));
+ g.add(histParticles(0xc77dff,60,1.0,.115));
  histMoonCometCrystals(g);
  return g;}
 
@@ -3060,7 +3061,7 @@ function histRodModel(tier){
     scale the blank was .06u radius at the butt / .012u at the tip, so at
     gameplay distance + night lighting only a brown line survived and
     the theme props vanished. Length/grip/tip positions unchanged. */
- inner.scale.set(s,s*1.75,s*1.75);
+ inner.scale.set(s,s*2.3,s*2.3);
  const basis=new THREE.Matrix4().makeBasis(
   new THREE.Vector3(0,1,0),   /* sample +X (blank) -> game +Y */
   new THREE.Vector3(0,0,-1),  /* sample +Y (guides) -> game -Z */
@@ -3096,7 +3097,7 @@ function makeRodModel(tier){return histRodModel(tier);}
 const rodGroup=new THREE.Group();
 rodGroup.position.set(.14,1.34,.68);
 charGroup.add(rodGroup);
-const ROD_BASE={x:.8,z:-.09};
+const ROD_BASE={x:.68,z:-.4};
 /* 21 Dec rod visibility root cause: at lat -.09 the blank sits in the
    YZ plane aligned with the default behind-character cameras (far +
    third), so it foreshortens into a thin vertical line directly
@@ -9166,7 +9167,7 @@ async function mpLogin(register){
  try{const j=await mpApi(register?'/api/register':'/api/login',{username:user,password:pw});
   MP.token=j.token;MP.user=j.username;localStorage.setItem('shToken',MP.token);
   const s=await mpApi('/api/save');
-  if(s.save&&s.save.level){const _lt=save.tutorial,_ld=save.daily;Object.assign(save,s.save);mergeTutorialDaily(save,_lt,_ld);tutorialInit(save,save.total>0||save.level>1||save.xp>0);dailyInit(save);persist();refreshHUD();renderDaily();updateTutorialHud();
+  if(s.save&&s.save.level){const _lt=save.tutorial,_ld=save.daily;Object.assign(save,s.save);mergeTutorialDaily(save,_lt,_ld);tutorialInit(save,save.total>0||save.level>1||save.xp>0);dailyInit(save);persist();paintRod();applyRodEquip();paintBait();refreshHUD();refreshHotbar();renderDaily();updateTutorialHud();
    toast('☁️ Save server dimuat, Lv.'+save.level);}
   else await mpApi('/api/save',{save});
   toast('🌐 Login multiplayer: '+MP.user);mpConnect();}
@@ -9189,7 +9190,7 @@ async function mpAutoStart(){
   MP.token=j.token;MP.user=j.username;localStorage.setItem('shToken',MP.token);
   const sv=await mpApi('/api/save');
   if(sv.save&&sv.save.level&&(sv.save.level>save.level||sv.save.total>save.total)){
-   const _lt=save.tutorial,_ld=save.daily;Object.assign(save,sv.save);mergeTutorialDaily(save,_lt,_ld);tutorialInit(save,save.total>0||save.level>1||save.xp>0);dailyInit(save);persist();refreshHUD();renderDaily();updateTutorialHud();}
+   const _lt=save.tutorial,_ld=save.daily;Object.assign(save,sv.save);mergeTutorialDaily(save,_lt,_ld);tutorialInit(save,save.total>0||save.level>1||save.xp>0);dailyInit(save);persist();paintRod();applyRodEquip();paintBait();refreshHUD();refreshHotbar();renderDaily();updateTutorialHud();}
   else await mpApi('/api/save',{save});
   mpConnect();
  }catch(e){/* server down: single-player fallback, retry next START */}
