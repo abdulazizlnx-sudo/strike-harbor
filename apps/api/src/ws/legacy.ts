@@ -55,7 +55,12 @@ function cleanState(raw: unknown): Record<string, unknown> | null {
   return {
     x: num(s.x), y: num(s.y), z: num(s.z), h: num(s.h),
     anim: str(s.anim, 32) || "Idle",
-    char: str(s.char, 32),
+    // char = characterId numerik (index xs[] di bundle), BUKAN string.
+    // Dulu di-str() jadi "" -> xs[""] undefined -> Zm() throw, avatar remote
+    // tidak pernah termuat (chat jalan, badan invisible).
+    char: typeof s.char === "number" && Number.isFinite(s.char)
+      ? Math.max(0, Math.min(63, Math.floor(s.char)))
+      : 1,
     nick: str(s.nick, 24),
     boat: typeof s.boat === "number" && Number.isFinite(s.boat) ? s.boat : 0,
     fish: str(s.fish, 32),
